@@ -1,0 +1,336 @@
+/* Landing page made of jelly (components/jelly-landing). Ported from Jellico by Aryan Rana (7frames_aryan), used with permission.
+   Every rule is scoped to .jl, or to <html class="jl-on"> which index.tsx sets only while the landing is open. */
+.jl { --fat: var(--font-bagel), system-ui, sans-serif; --text: var(--font-figtree), system-ui, sans-serif; font: 550 19px/1.45 var(--text); color: var(--ink); }
+.jl .nav .end { display: flex; align-items: center; gap: 4px; }
+.jl .nav .login { white-space: nowrap; padding: 0 16px; font-weight: 700; font-size: 18px; line-height: 46px; text-decoration: none; border-radius: 23px; }
+.jl .nav .login:hover { background: color-mix(in oklab, var(--jelly) 18%, transparent); }
+.jl footer .pages a { font-weight: 550; }
+.jl footer p a { font-weight: 700; text-underline-offset: .18em; }
+@media (max-width: 900px) { .jl .nav .login { display: none; } }
+@property --milk { syntax: '<color>'; inherits: true; initial-value: #fff4f5; }
+@property --ink { syntax: '<color>'; inherits: true; initial-value: #57061f; }
+@property --jelly { syntax: '<color>'; inherits: true; initial-value: #ef1f52; }
+@property --word { syntax: '<color>'; inherits: true; initial-value: #fff1f3; }
+@property --raw { syntax: '<number>'; inherits: true; initial-value: 0; }
+html.jl-on {color-scheme: light;
+  
+  
+  --pad: clamp(16px, 3.4vw, 48px);
+  --boing: linear(0, .009, .035 2.1%, .141, .281 6.7%, .723 12.9%, .938 16.7%, 1.017, 1.077, 1.121, 1.149 24.3%, 1.159, 1.163, 1.161, 1.154 29.9%, 1.129 32.8%, 1.051 39.6%, 1.017 43.1%, .991, .977 51%, .974 53.8%, .975 57.1%, .997 69.8%, 1.003 76.9%, 1.004 83.8%, 1);
+  --flow: .85s ease-in-out;
+  transition: --milk var(--flow), --ink var(--flow), --jelly var(--flow), --word var(--flow);}
+html.jl-on.light {--flow: .5s steps(5);}
+.jl *, .jl *::before, .jl *::after {box-sizing: border-box;}
+html.jl-on {scroll-behavior: smooth; -webkit-text-size-adjust: 100%;}
+html.jl-on:not(.open) {overflow: hidden;}
+html.jl-on:not(.open) :is(.nav, main, footer) {visibility: hidden;}
+html.jl-on body {margin: 0; background: var(--milk); color: var(--ink); font: 550 19px/1.45 var(--text); overflow-x: clip;}
+.jl h1, .jl h2, .jl h3, .jl p, .jl ul, .jl ol {margin: 0; padding: 0; list-style: none;}
+.jl h1, .jl h2, .jl h3 {font: 400 1em/1.02 var(--fat); text-wrap: balance;}
+.jl button, .jl input, .jl a {font: inherit; color: inherit; -webkit-tap-highlight-color: transparent;}
+.jl button {border: 0; background: none; padding: 0; cursor: pointer;}
+.jl :focus-visible {outline: 3px solid var(--ink); outline-offset: 3px; border-radius: 12px;}
+.jl .hidden {position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap;}
+.jl .set {position: fixed; inset: 0; width: 100%; height: 100%; touch-action: pan-y; user-select: none; -webkit-user-select: none;}
+.jl main {position: relative; pointer-events: none;}
+.jl main :is(a, button, form, h1, h2, h3, p) {pointer-events: auto;}
+.jl h1 {font-size: clamp(38px, min(5.2vw, 9svh), 92px); cursor: default;}
+.jl h2 {font-size: clamp(38px, min(5.6vw, 10svh), 92px);}
+.jl .say {display: grid; justify-items: center; gap: clamp(9px, 1.9svh, 20px); max-width: 100%; text-align: center;}
+.jl .sub {max-width: 35em; font-size: clamp(18px, 1.5vw, 23px); line-height: 1.4; text-wrap: balance;}
+.jl .room {position: relative; width: min(1360px, 100%); height: 100%;}
+.jl .room i {position: absolute; pointer-events: none;}
+@media (max-width: 760px) {
+.jl h1, .jl h2 {font-size: clamp(37px, 11.2vw, 60px);}
+.jl .sub {font-size: 17.5px;}
+
+}
+@media (prefers-reduced-motion: reduce) {
+html.jl-on {scroll-behavior: auto;}
+.jl *, .jl *::before, .jl *::after {animation: none !important; transition-duration: .01ms !important;}
+
+}
+.jl .goo {position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; z-index: -1;}
+.jl .goo .s0 {stop-color: color-mix(in oklab, var(--jelly) calc(var(--raw) * 84%), color-mix(in oklab, var(--milk) 34%, white));}
+.jl .goo .s1 {stop-color: color-mix(in oklab, var(--jelly) calc(var(--raw) * 84%), color-mix(in oklab, var(--milk) 58%, white));}
+.jl .goo .s2 {stop-color: color-mix(in oklab, var(--jelly) calc(var(--raw) * 70%), color-mix(in oklab, var(--milk) 26%, white));}
+.jl .goo path {stroke-linecap: round;}
+.jl .goo path:not(.flesh) {fill: none;}
+.jl .goo .rim {stroke: var(--jelly); stroke-width: 5; opacity: .34;}
+.jl .goo .rim.wide {stroke-width: 15; opacity: .13;}
+.jl .goo .glint {stroke: #fff; stroke-width: 4.5;}
+.jl .goo .glow {stroke: #fff; stroke-width: 6; opacity: .42;}
+.jl .goo.dark .s0 {stop-color: color-mix(in oklab, var(--ink) 90%, var(--jelly));}
+.jl .goo.dark .s1 {stop-color: var(--ink);}
+.jl .goo.dark .s2 {stop-color: color-mix(in oklab, var(--ink) 66%, var(--jelly));}
+.jl .goo.dark .rim {opacity: .6; stroke-width: 4;}
+.jl .goo.dark .rim.wide {opacity: .22;}
+.jl .goo.dark .glint {opacity: .5; stroke-width: 3.5;}
+.jl .goo.dark .glow {stroke: var(--jelly); opacity: .55; stroke-width: 4;}
+.jl .press {position: relative; display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; gap: 8px; width: 100%; text-align: center; pointer-events: none;}
+.jl .hint {min-height: 1.45em; font-size: 18px; font-weight: 650;}
+.jl .hero .hint {pointer-events: none;}
+.jl .ask {position: relative; isolation: isolate; display: flex; align-items: center; gap: 10px; height: 78px; width: min(640px, 100%); padding: 0 11px 0 30px; color: var(--word);}
+.jl .ask:focus-within {outline: 3px solid var(--ink); outline-offset: 5px; border-radius: 39px;}
+.jl .line {flex: 1; min-width: 0; height: 100%; display: flex; align-items: center; gap: 11px; text-align: left;}
+.jl .ask label {flex: none; font-weight: 650; font-size: 20px; cursor: text;}
+.jl .ask input {flex: 1; min-width: 0; height: 100%; border: 0; outline: 0; background: none; color: var(--word); font: 400 30px/1 var(--fat); caret-color: var(--jelly);}
+.jl .ask input::placeholder {color: var(--word); opacity: .64;}
+.jl .ask :focus-visible {outline: 3px solid var(--word); outline-offset: -6px; border-radius: 28px;}
+.jl .ask input:focus-visible {outline: 0;}
+.jl .fat {flex: none; display: grid; place-items: center; min-height: 56px; padding: 0 26px; border-radius: 28px; font: 400 22px/1 var(--fat); text-decoration: none; background: var(--word); color: var(--ink); transition: transform .7s var(--boing);}
+.jl .fat.quiet {background: transparent; color: var(--word); padding: 0 12px; margin-right: -6px;}
+.jl .fat:hover {transform: scale(1.05, .95);}
+.jl .fat:active {transform: scale(1.12, .84); transition-duration: .08s;}
+.jl .plate {position: fixed; z-index: 3; left: 0; top: 0; min-height: 44px; padding: 0 16px; border-radius: 22px; translate: -50% 0; font: 400 20px/44px var(--fat); white-space: nowrap; color: var(--ink); will-change: transform;}
+.jl .plate b {display: block; font-weight: 400; animation: pop .6s var(--boing) both;}
+@keyframes pop { from { scale: 0; } }
+.jl .plate[aria-pressed=true] {background: var(--ink); color: var(--word);}
+.jl .plate:hover:is(button):not([aria-pressed=true]) {background: color-mix(in srgb, var(--ink) 13%, transparent);}
+.jl .plate.mate {pointer-events: none; padding: 2px 0 0; line-height: 1.1; font-size: clamp(19px, 1.9vw, 28px); text-align: center;}
+.jl .plate.mate span {display: block; margin-top: 2px; font: 600 clamp(16px, 1.2vw, 18px)/1.3 var(--text);}
+@media (max-width: 1000px) {
+.jl .press {gap: 2px;}
+.jl .hint {min-height: 44px; display: grid; align-content: center; line-height: 1.25;}
+
+}
+@media (max-width: 760px) {
+.jl .ask {height: 80px; padding: 0 12px 0 27px; gap: 6px;}
+.jl .line {flex-direction: column; align-items: stretch; justify-content: center; gap: 0;}
+.jl .ask label {font-size: 16px; line-height: 20px;}
+.jl .ask input {flex: none; height: 34px; font-size: 26px;}
+.jl .fat {min-height: 56px; padding: 0 19px; font-size: 20px;}
+.jl .hint {font-size: 16px;}
+
+}
+.jl .nav {position: fixed; z-index: 5; top: 14px; left: 0; right: 0; margin: auto; width: min(950px, 100% - 2 * var(--pad)); height: 64px; padding: 0 9px 0 28px; display: flex; align-items: center; justify-content: space-between; gap: 12px; isolation: isolate;}
+.jl .nav nav {position: relative; display: flex; isolation: isolate;}
+.jl .nav nav a {display: block; padding: 0 17px; font-weight: 700; font-size: 18px; line-height: 46px; text-decoration: none; white-space: nowrap; border-radius: 23px;}
+.jl .bead {--l: 0px; --r: 0px; position: absolute; z-index: -1; top: 2px; bottom: 2px; left: var(--l); width: calc(var(--r) - var(--l)); border-radius: 23px; opacity: 0; background: color-mix(in oklab, var(--jelly) 26%, transparent);}
+.jl .logo {font: 400 29px/46px var(--fat); text-decoration: none;}
+.jl .cta {position: relative; isolation: isolate; padding: 0 24px; font: 400 19px/46px var(--fat); color: var(--word); text-decoration: none; white-space: nowrap; border-radius: 23px;}
+@media (max-width: 960px) {
+.jl .nav nav a:nth-of-type(even) {display: none;}
+ }
+@media (max-width: 760px) {
+.jl .nav {height: 58px; top: 10px; padding: 0 7px 0 22px; width: calc(100% - 24px);}
+.jl .nav nav {display: none;}
+.jl .logo {font-size: 27px;}
+.jl .cta {padding: 0 20px; line-height: 44px; font-size: 18px;}
+
+}
+.jl .hero, .jl .get {position: relative; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; justify-items: center; padding: clamp(92px, 12.5svh, 118px) var(--pad) 26px;}
+.jl .hero {height: 100svh; min-height: 560px;}
+.jl :is(.hero, .get) .wall {inset: 3% 0 33%;}
+.jl :is(.hero, .get) .spot {left: 0; right: 0; bottom: 8%; margin: auto; width: min(74vw, 560px); height: min(82%, 560px);}
+.jl .credit {position: absolute; left: var(--pad); bottom: 43px; font-size: 16px; font-weight: 650; line-height: 1.3;}
+.jl .credit span {display: block;}
+.jl .knobs {position: absolute; right: var(--pad); bottom: 41px; display: flex; gap: 6px;}
+.jl .knobs button {width: 46px; height: 46px; border-radius: 23px; display: grid; place-items: center; transition: transform .7s var(--boing), background-color .2s;}
+.jl .knobs button:hover {background: color-mix(in srgb, var(--ink) 13%, transparent); transform: scale(1.1, .92);}
+.jl .knobs svg {width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round;}
+@media (max-width: 1000px) {
+.jl .hero {--low: 44px; padding-bottom: var(--low);}
+.jl .hero .hint {padding: 0 48px;}
+.jl .credit {left: 0; right: 0; bottom: 12px; text-align: center;}
+.jl .credit span {display: inline;}
+.jl .knobs {left: 0; right: 0; margin: auto; width: min(640px, 100% - 2 * var(--pad)); padding: 0 12px; justify-content: space-between; bottom: calc(var(--low) + 80px); pointer-events: none;}
+.jl .knobs button {pointer-events: auto; width: 44px; height: 44px;}
+
+}
+@media (max-width: 760px) {
+.jl .hero, .jl .get {padding-top: 84px;}
+.jl .hero {--low: max(36px, env(safe-area-inset-bottom) + 26px);}
+.jl .credit {bottom: max(7px, env(safe-area-inset-bottom));}
+.jl .knobs {width: calc(100% - 28px); padding: 0; bottom: calc(var(--low) + 81px);}
+.jl :is(.hero, .get) .wall {inset: 0 0 66%;}
+.jl :is(.hero, .get) .spot {bottom: 5%; height: min(78%, 560px);}
+
+}
+.jl .who {min-height: 100svh; padding: 104px 0 30px; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto auto; justify-items: center; text-align: center;}
+.jl .who h2 {padding: 0 var(--pad); font-size: clamp(37px, min(4.9vw, 8.4svh), 84px);}
+.jl .reel {position: relative; display: grid; justify-items: center; width: 100%; height: clamp(300px, 56svh, 620px);}
+.jl .reel .wall {inset: 5% 4% 50%;}
+.jl .reel .spot {left: 0; right: 0; bottom: 9%; margin: auto; width: 62vw; height: 64%;}
+.jl .reel ul {position: absolute; inset: 0; overflow: clip; touch-action: pan-y; user-select: none; -webkit-user-select: none; pointer-events: auto; cursor: grab;}
+.jl .reel ul.held, .jl .reel ul.held button {cursor: grabbing;}
+.jl .reel li {position: absolute; left: 0; top: 0;}
+.jl .reel button {position: absolute; width: var(--wide); height: var(--wide); translate: -50% -50%; border-radius: 50%; cursor: inherit;}
+.jl .reel button:not([aria-current]) {cursor: pointer;}
+.jl .reel span {position: absolute; left: 50%; top: calc(100% + .7em); translate: -50% 0; font: 400 clamp(19px, 1.7vw, 25px)/1 var(--fat); white-space: nowrap; opacity: 0; scale: .5; transition: opacity .3s, scale .6s var(--boing);}
+.jl .reel .out span {opacity: var(--name); scale: 1; transition-delay: .7s;}
+.jl .broken .reel {height: auto; align-self: center;}
+.jl .broken .reel ul {position: static; display: flex; flex-wrap: wrap; justify-content: center; gap: 10px 12px; max-width: 900px; padding: 24px var(--pad); cursor: auto;}
+.jl .broken .reel :is(li, button, span) {display: block; position: static; translate: none;}
+.jl .broken .reel button {width: auto; height: auto; padding: 14px 20px; border-radius: 26px; cursor: pointer; background: color-mix(in srgb, var(--word) 45%, transparent);}
+.jl .broken .reel button[aria-current] {background: var(--ink); color: var(--word);}
+.jl .broken .reel span {opacity: 1; scale: 1;}
+.jl .told {display: grid; grid-template-columns: auto minmax(0, 33em) auto; align-items: center; justify-content: center; gap: clamp(14px, 2.4vw, 36px); padding: 0 var(--pad); margin-top: clamp(6px, 1.6svh, 18px);}
+.jl .arrow {position: relative; isolation: isolate; width: 58px; height: 58px; display: grid; place-items: center; color: var(--word); border-radius: 29px;}
+.jl .arrow svg:not(.goo) {width: 28px; height: 28px; fill: none; stroke: currentColor; stroke-width: 3.4; stroke-linecap: round; stroke-linejoin: round; transition: translate .6s var(--boing);}
+.jl .arrow:first-child:hover svg:not(.goo) {translate: -4px 0;}
+.jl .arrow:last-child:hover svg:not(.goo) {translate: 4px 0;}
+.jl .does {min-height: 2.7em; font-size: clamp(20px, 1.9vw, 28px); line-height: 1.35; text-wrap: balance; animation: rise .6s cubic-bezier(.2, .8, .3, 1) both;}
+.jl .does b {font: 400 1.12em/1 var(--fat);}
+@keyframes rise { from { opacity: 0; translate: 0 14px; } }
+.jl .more {margin-top: 12px; padding: 0 var(--pad); text-wrap: balance;}
+.jl .more a {font-weight: 750; text-underline-offset: .18em; text-decoration-thickness: 2px; padding: 11px 5px; margin: -11px -5px;}
+@media (max-width: 760px) {
+.jl .who {padding: 84px 0 22px;}
+.jl .reel {height: clamp(250px, 50svh, 460px);}
+.jl .reel .wall {inset: 5% 14px 58%;}
+.jl .reel .spot {bottom: 5%; width: 56vw; height: 66%;}
+.jl .reel span {display: none;}
+.jl .told {grid-template-columns: minmax(0, 1fr); padding: 0 20px;}
+.jl .arrow {display: none;}
+.jl .does {min-height: 4.05em;}
+
+}
+.jl .day {padding: 104px 0 6svh;}
+.jl .day > .say {padding: 0 var(--pad);}
+.jl .row {display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; gap: clamp(24px, 5vw, 90px); max-width: 1480px; min-height: 92svh; margin: auto; padding: 0 var(--pad);}
+.jl .row .room {height: min(76svh, 700px);}
+.jl .row .wall {inset: 2% 4% 50%;}
+.jl .row .spot {left: 0; right: 0; bottom: 7%; margin: auto; width: 76%; height: 62%;}
+.jl .talk {display: grid; justify-items: start; gap: clamp(11px, 2.1svh, 20px); max-width: 33em; font-size: clamp(18px, 1.5vw, 23px);}
+.jl .talk h3 {margin-top: .25em; font-size: clamp(33px, min(3.9vw, 7svh), 62px);}
+.jl .talk p {text-wrap: pretty;}
+.jl .talk b {font: 400 1.14em/1 var(--fat);}
+.jl .said {position: relative; isolation: isolate; padding: .82em 1.3em .86em; color: var(--word); font: 400 clamp(21px, 2vw, 31px)/1.2 var(--fat);}
+.jl .talk .said {text-wrap: balance;}
+@media (min-width: 761px) {
+.jl .row:nth-of-type(even) .room {order: 1;}
+.jl .said::before, .jl .said::after {content: ''; position: absolute; border-radius: 50%; background: var(--ink); box-shadow: inset 2px 3px 0 -1px #fff8;}
+.jl .said::before {left: -25px; top: 56%; width: 17px; height: 17px;}
+.jl .said::after {left: -43px; top: 78%; width: 10px; height: 10px;}
+.jl .row:nth-of-type(even) .said::before {left: auto; right: -25px;}
+.jl .row:nth-of-type(even) .said::after {left: auto; right: -43px;}
+
+}
+@media (max-width: 760px) {
+.jl .day {padding-top: 84px;}
+.jl .row {grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); gap: 10px; height: 100svh; min-height: 600px; padding: 84px 20px 12px;}
+.jl .row .room {order: 1; height: 100%;}
+.jl .row .wall {inset: 0 0 58%;}
+.jl .row .spot {bottom: 6%; width: 80%; height: 72%;}
+.jl .talk {justify-items: center; text-align: center;}
+.jl .talk p {text-wrap: balance;}
+.jl .talk h3 {font-size: clamp(30px, 8.6vw, 44px);}
+
+}
+.jl .team {height: 330svh;}
+.jl .hold {position: sticky; top: 0; height: 100svh; min-height: 540px; display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); align-items: center; gap: clamp(20px, 3vw, 56px); max-width: 1480px; margin: auto; padding: 92px var(--pad) 26px;}
+.jl .tale h2 span {display: inline-block;}
+.jl .tale h2 {font-size: clamp(38px, min(5vw, 9.4svh), 74px); margin-bottom: clamp(22px, 4.5svh, 44px);}
+.jl .tale li {position: relative; padding: 9px 0 9px 34px; opacity: .66; transition: opacity .35s;}
+.jl .tale li::before {content: ''; position: absolute; left: 0; top: 15px; width: 18px; height: 18px; border-radius: 50%; background: var(--ink); opacity: .35; transition: .5s var(--boing);}
+.jl .tale li.on {opacity: 1;}
+.jl .tale li.on::before {background: var(--jelly); opacity: 1; scale: 1.25;}
+.jl .tale h3 {font-size: clamp(24px, 2.1vw, 31px); line-height: 1.15;}
+.jl .tale li > div {display: grid; grid-template-rows: 0fr; transition: grid-template-rows .5s cubic-bezier(.2, .8, .3, 1);}
+.jl .tale li.on > div {grid-template-rows: 1fr;}
+.jl .tale li p {text-wrap: pretty; overflow: hidden; min-height: 0; max-width: 25em; font-size: clamp(18px, 1.45vw, 21px);}
+.jl .team .spot {inset: 0; margin: auto; width: min(44%, 43svh); height: min(44%, 43svh);}
+.jl .team .mate {width: min(26%, 25svh); height: 25%;}
+.jl .team .mate:nth-of-type(2) {left: 1%; top: 3%;}
+.jl .team .mate:nth-of-type(3) {right: 1%; top: 3%;}
+.jl .team .mate:nth-of-type(4) {left: 1%; bottom: 13%;}
+.jl .team .mate:nth-of-type(5) {right: 1%; bottom: 13%;}
+.jl .bubble {position: absolute; isolation: isolate; left: 50%; bottom: calc(50% + min(22%, 21.5svh) + 50px); translate: -50% 0; padding: 0 34px; font: 400 clamp(21px, 2vw, 30px)/70px var(--fat); white-space: nowrap; color: var(--word); opacity: 0; scale: .2; transform-origin: 50% 160%; transition: scale .3s ease-in, opacity .12s .12s;}
+.jl .bubble.on {opacity: 1; scale: 1; transition: scale .75s var(--boing), opacity .1s;}
+.jl .bubble.his {color: var(--ink);}
+.jl .bubble::before, .jl .bubble::after {content: ''; position: absolute; border-radius: 50%; background: var(--ink); left: 54%; top: calc(100% + 7px); width: 18px; height: 18px; box-shadow: inset 2px 3px 0 -1px #fff8;}
+.jl .bubble::after {left: 51.5%; top: calc(100% + 28px); width: 10px; height: 10px;}
+.jl .bubble.his::before, .jl .bubble.his::after {background: #fff; box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--jelly) 34%, transparent);}
+@media (max-width: 760px) {
+.jl .hold {grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto; gap: 8px; padding: 84px 16px 20px; text-align: center;}
+.jl .tale {display: contents;}
+.jl .tale h2 {order: 0; margin: 0;}
+.jl .hold .room {order: 1;}
+.jl .tale ol {order: 2; display: grid; min-height: 128px; align-content: start;}
+.jl .tale li {grid-area: 1 / 1; padding: 0; opacity: 0;}
+.jl .tale li::before {display: none;}
+.jl .tale li > div {grid-template-rows: 1fr;}
+.jl .tale li p {margin: 6px auto 0; text-wrap: balance;}
+.jl .team .spot {width: 46%; height: 40%;}
+.jl .bubble {font-size: 21px; line-height: 58px; padding: 0 24px; bottom: calc(50% + min(20%, 23vw) + 42px);}
+.jl .team .mate {width: 31%; height: 22%;}
+.jl .team .mate:nth-of-type(2), .jl .team .mate:nth-of-type(3) {top: 2%;}
+.jl .team .mate:nth-of-type(4), .jl .team .mate:nth-of-type(5) {bottom: 14%;}
+
+}
+@media (max-width: 380px) {
+.jl .bubble {font-size: 19px; padding: 0 20px;}
+ }
+.jl .boss {display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; gap: clamp(24px, 5vw, 90px); max-width: 1480px; min-height: 100svh; margin: auto; padding: 96px var(--pad) 40px;}
+.jl .boss .room {height: min(80svh, 720px);}
+.jl .boss .spot {left: 0; right: 0; bottom: 3%; margin: auto; width: 70%; height: 54%;}
+.jl .wish {position: absolute; isolation: isolate; left: 50%; top: 2%; translate: -50% 0; width: min(480px, 100%); min-height: min(30%, 194px); padding: 24px 30px 22px; display: grid; grid-template-rows: 1fr auto; align-items: center; justify-items: center; gap: 16px; text-align: center;}
+.jl .wish p {font: 400 clamp(21px, 1.9vw, 28px)/1.18 var(--fat); text-wrap: balance; animation: rise .6s cubic-bezier(.2, .8, .3, 1) both;}
+.jl .wish div {display: flex; flex-wrap: wrap; justify-content: center; gap: 8px;}
+.jl .wish .fat {min-height: 50px; font-size: 20px; background: var(--ink); color: var(--word);}
+.jl .wish .fat.quiet {background: color-mix(in srgb, var(--ink) 11%, transparent); color: var(--ink); padding: 0 24px; margin: 0;}
+.jl .wish::before, .jl .wish::after {content: ''; position: absolute; border-radius: 50%; left: 54%; top: calc(100% + 8px); width: 18px; height: 18px; background: #fff; box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--jelly) 34%, transparent);}
+.jl .wish::after {left: 51.5%; top: calc(100% + 30px); width: 10px; height: 10px;}
+.jl .vows h2 {font-size: clamp(38px, min(5vw, 9.4svh), 74px); margin-bottom: clamp(18px, 3.6svh, 36px);}
+.jl .vows li {position: relative; padding: 9px 0 9px 34px;}
+.jl .vows li::before {content: ''; position: absolute; left: 0; top: 15px; width: 18px; height: 18px; border-radius: 50%; background: radial-gradient(circle at 34% 30%, #fff 0 13%, transparent 21%), var(--jelly);}
+.jl .vows h3 {font-size: clamp(24px, 2.1vw, 31px); line-height: 1.15;}
+.jl .vows p {margin-top: 4px; max-width: 27em; font-size: clamp(18px, 1.45vw, 21px); text-wrap: pretty;}
+@media (max-width: 760px) {
+.jl .boss {grid-template-columns: minmax(0, 1fr); gap: 14px; padding: 84px 20px 24px;}
+.jl .boss .vows {display: contents;}
+.jl .vows h2 {order: 0; margin: 0; text-align: center;}
+.jl .boss .room {order: 1; height: 400px;}
+.jl .vows ul {order: 2;}
+.jl .boss .spot {height: 46%;}
+.jl .wish {min-height: 166px; padding: 20px 20px 18px;}
+
+}
+.jl .questions {display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); grid-template-rows: auto minmax(0, 1fr); align-content: center; gap: 0 clamp(24px, 4vw, 72px); max-width: 1480px; min-height: 100svh; margin: auto; padding: 108px var(--pad) 40px;}
+.jl .questions h2 {font-size: clamp(38px, min(5vw, 9.4svh), 74px);}
+.jl .questions .room {grid-row: 2; height: auto; min-height: 320px;}
+.jl .questions .wall {left: 0; right: 43%; top: 18%; bottom: 18%;}
+.jl .questions .spot {right: 2%; top: 0; bottom: 0; margin: auto; width: 44%; height: 70%;}
+.jl .answers {grid-area: 1 / 2 / 3; align-self: center; display: grid; gap: 12px; min-height: 560px; align-content: center;}
+.jl .answer {position: relative; isolation: isolate;}
+.jl .answer h3 {font-size: clamp(20px, 1.75vw, 26px); line-height: 1.15; text-wrap: pretty;}
+.jl .answer button {display: flex; align-items: center; justify-content: space-between; gap: 16px; width: 100%; min-height: 68px; padding: 12px 26px 12px 30px; text-align: left; border-radius: 34px;}
+.jl .answer button i {position: relative; flex: none; width: 22px; height: 22px; transition: rotate .7s var(--boing);}
+.jl .answer button i::before, .jl .answer button i::after {content: ''; position: absolute; inset: 9px 0; border-radius: 2px; background: currentColor;}
+.jl .answer button i::after {rotate: 90deg; transition: rotate .5s cubic-bezier(.2, .8, .3, 1);}
+.jl .answer.on button i::after {rotate: 0deg;}
+.jl .answer > div {display: grid; grid-template-rows: 0fr; transition: grid-template-rows .5s cubic-bezier(.2, .8, .3, 1), visibility 0s .5s; visibility: hidden;}
+.jl .answer.on > div {grid-template-rows: 1fr; visibility: visible; transition-delay: 0s;}
+.jl .answer > div > div {min-height: 0; overflow: hidden;}
+.jl .answer p {padding: 0 34px 24px 30px; max-width: 40em; text-wrap: pretty;}
+@media (max-width: 760px) {
+.jl .questions {grid-template-columns: minmax(0, 1fr); grid-template-rows: auto; gap: 8px; align-content: start; padding: 84px 14px 28px;}
+.jl .questions h2 {text-align: center;}
+.jl .questions .room {grid-row: auto; height: 190px; min-height: 0;}
+.jl .questions .wall {left: 8%; right: 42%; top: 12%; bottom: 12%;}
+.jl .questions .spot {right: 8%; width: 42%; height: 84%;}
+.jl .answers {grid-area: auto; min-height: 0; gap: 10px;}
+.jl .answer button {min-height: 64px; padding: 12px 22px 12px 24px;}
+.jl .answer p {padding: 0 24px 22px;}
+
+}
+.jl .get {height: calc(100svh - 138px); min-height: 560px; margin-top: 6svh; padding-bottom: 8px;}
+.jl .address {font-weight: 750; white-space: nowrap; user-select: text; -webkit-user-select: text;}
+.jl .address button {min-width: 64px; padding: 10px 6px; margin: -10px -6px -10px 0; text-align: left; text-decoration: underline; text-underline-offset: .18em; text-decoration-thickness: 2px;}
+.jl #want {font-size: 27px;}
+.jl footer {position: relative; display: grid; justify-items: center; align-content: center; gap: 2px; min-height: 138px; padding: 8px var(--pad) 18px; text-align: center; font-size: 17px;}
+.jl footer nav {display: flex; flex-wrap: wrap; justify-content: center; gap: 0 6px;}
+.jl footer a {padding: 0 13px; font-weight: 650; line-height: 44px; text-decoration: none; border-radius: 22px;}
+.jl footer a:hover {text-decoration: underline; text-underline-offset: .2em; text-decoration-thickness: 2px;}
+.jl footer p {text-wrap: balance;}
+.jl footer b {font-weight: 750;}
+@media (max-width: 760px) {
+.jl .get {height: 100svh; padding-bottom: 12px;}
+.jl .get .spot {height: min(72%, 560px);}
+.jl #want {font-size: 22px;}
+.jl footer {padding: 4px 14px max(18px, env(safe-area-inset-bottom)); font-size: 16px;}
+.jl footer a {padding: 0 9px;}
+
+}
+

@@ -1,0 +1,26 @@
+// Where everybody belongs on the screen, worked out afresh for every frame.
+import gsap from 'gsap';
+import { CORE, type Stage } from '../jelly/engine';
+import { boxOf, find, spotOf } from '../lib/dom';
+import type { Reel } from './reel';
+
+const glide = gsap.parseEase('sine.inOut'), clamp = gsap.utils.clamp;
+
+/** Put everybody in place. Tells which stop he is nearest to, and how far the big job has got. */
+export function place(stage: Stage, reel: Reel) {
+  // Any element marked data-stop is a stop on his way down the page. He floats in the .spot inside it.
+  const H = innerHeight, stops = [...document.querySelectorAll<HTMLElement>('[data-stop]')];
+  // how far down the page we are, counted in stops: each begins as it comes up over the bottom edge, together with the heading above it
+  const begins = (s: HTMLElement) => (s.previousElementSibling?.matches('.say') ? s.parentElement! : s).getBoundingClientRect().top;
+  const at = stops.slice(1).reduce((sum, s) => sum + clamp(0, 1, (H * 0.96 - begins(s)) / (H * 0.9)), 0);
+  const inRow = reel.follow(stage, spotOf(find('.who .spot'))!), spotAt = (s: HTMLElement) => (s.dataset.stop === 'who' ? inRow : spotOf(s.querySelector('.spot')));
+  const from = Math.min(Math.floor(at), stops.length - 2), k = glide(at - from), a = spotAt(stops[from]), b = spotAt(stops[from + 1]);
+  if (a && b) stage.place(CORE, { x: a.x + (b.x - a.x) * k, y: a.y + (b.y - a.y) * k, wide: a.wide + (b.wide - a.wide) * k, push: (a.push ?? 0) * (1 - k) + (b.push ?? 0) * k });
+  document.querySelectorAll<HTMLElement>('.team .mate').forEach((m, i) => { const s = spotOf(m); if (s) stage.place(`t${i}`, { ...s, z: 0.5 }); });
+
+  const yard = boxOf(find('.hero .room'))!;
+  stage.yard = at < 0.3 ? { left: 6, top: yard.y, right: innerWidth - 6, bottom: yard.y + yard.h } : { left: 0, top: 0, right: innerWidth, bottom: 9e3 };
+
+  const team = boxOf(find('.team'))!, done = -team.y / Math.max(1, team.h - H);
+  return { scene: stops[Math.round(at)].dataset.stop!, step: done < 0.24 ? 0 : done < 0.72 ? 1 : 2 };
+}

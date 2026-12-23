@@ -1,0 +1,520 @@
+@import "tailwindcss";
+
+/* ───────── Design tokens (CLAUDE.md) ───────── */
+@theme {
+  --color-brand: #ffa36c;
+  --color-brand-soft: #ffe9d9;
+  --color-brand-deep: #c2622b;
+  --color-violet: #8e92e8;
+  --color-violet-soft: #e9eafd;
+  --color-violet-deep: #5c60c4;
+  --color-mint: #7ddbb5;
+  --color-butter: #ffd96b;
+  --color-blush: #ffb3c7;
+  --color-sky: #8fd3ff;
+  --color-ink: #2b2d33;
+  --color-ink-2: #3a3d45;
+  /* muted darkened slightly from #8A8F9C so small labels pass WCAG AA */
+  --color-muted: #6f7482;
+  --color-app: #fff8f2;
+  --color-line: #f1e3d6;
+  --color-success: #4cc38a;
+  --color-warning: #ffb84d;
+  --color-danger: #f2645c;
+  --color-live: #ff5c5c;
+
+  --radius-card: 32px;
+  --radius-pill: 999px;
+  --shadow-soft: 0 8px 24px rgba(43, 45, 51, 0.08);
+  --shadow-lift: 0 18px 40px -12px rgba(43, 45, 51, 0.22);
+
+  --font-sans: var(--font-jakarta), "Plus Jakarta Sans", sans-serif;
+  --font-hand: var(--font-caveat), "Caveat", cursive;
+
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* ───────── Base ───────── */
+html {
+  -webkit-tap-highlight-color: transparent;
+  scroll-behavior: smooth;
+}
+
+body {
+  min-height: 100dvh;
+  background: linear-gradient(180deg, #ffe7cc 0%, var(--color-app) 420px) fixed;
+  color: var(--color-ink);
+  overflow-x: hidden;
+}
+
+:focus-visible {
+  /* follows each element's own radius; soft halo instead of a hard box */
+  outline: 2px solid var(--color-violet-deep);
+  outline-offset: 3px;
+  box-shadow: 0 0 0 6px rgb(142 146 232 / 0.25);
+}
+
+.fluid-h1 {
+  font-size: clamp(2rem, 1.4rem + 2.6vw, 3.25rem);
+  line-height: 1.02;
+  letter-spacing: -0.035em;
+}
+.fluid-stat {
+  font-size: clamp(2.5rem, 2rem + 2vw, 3.5rem);
+  line-height: 1;
+  letter-spacing: -0.04em;
+}
+
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.pb-safe {
+  padding-bottom: max(16px, env(safe-area-inset-bottom));
+}
+
+.hatch {
+  background-image: repeating-linear-gradient(
+    -45deg,
+    rgb(255 255 255 / 0.28) 0 6px,
+    transparent 6px 12px
+  );
+}
+
+/* ───────── Motion ───────── */
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(18px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes float {
+  0%,
+  100% {
+    transform: translateY(0) rotate(var(--r, 0deg));
+  }
+  50% {
+    transform: translateY(-10px) rotate(calc(var(--r, 0deg) + 3deg));
+  }
+}
+@keyframes twinkle {
+  0%,
+  100% {
+    transform: scale(1) rotate(0deg);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(0.7) rotate(25deg);
+    opacity: 0.55;
+  }
+}
+@keyframes grow-y {
+  from {
+    transform: scaleY(0);
+  }
+  to {
+    transform: scaleY(1);
+  }
+}
+@keyframes grow-x {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+@keyframes pulse-ring {
+  0% {
+    box-shadow: 0 0 0 0 rgb(255 92 92 / 0.55);
+  }
+  100% {
+    box-shadow: 0 0 0 10px rgb(255 92 92 / 0);
+  }
+}
+@keyframes spin-slow {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes drift {
+  0%,
+  100% {
+    transform: translate(0, 0) rotate(0deg);
+  }
+  50% {
+    transform: translate(12px, -16px) rotate(8deg);
+  }
+}
+@keyframes shimmer {
+  to {
+    background-position: -200% 0;
+  }
+}
+@keyframes wiggle {
+  0%,
+  100% {
+    transform: rotate(0);
+  }
+  20% {
+    transform: rotate(-14deg);
+  }
+  40% {
+    transform: rotate(12deg);
+  }
+  60% {
+    transform: rotate(-8deg);
+  }
+  80% {
+    transform: rotate(5deg);
+  }
+}
+
+.animate-in {
+  opacity: 0;
+  animation: fade-up 0.7s var(--ease-out-soft) forwards;
+  animation-delay: calc(var(--i, 0) * 70ms);
+}
+.animate-float {
+  animation: float 5s ease-in-out infinite;
+}
+.animate-twinkle {
+  animation: twinkle 2.6s ease-in-out infinite;
+  transform-origin: center;
+  transform-box: fill-box;
+}
+.animate-grow-y {
+  transform-origin: bottom;
+  animation: grow-y 0.9s var(--ease-spring) both;
+  animation-delay: calc(var(--i, 0) * 90ms + 200ms);
+}
+.animate-grow-x {
+  transform-origin: left;
+  animation: grow-x 1s var(--ease-out-soft) both;
+  animation-delay: calc(var(--i, 0) * 120ms + 250ms);
+}
+.animate-pulse-ring {
+  animation: pulse-ring 1.4s ease-out infinite;
+}
+.animate-spin-slow {
+  animation: spin-slow 14s linear infinite;
+}
+.animate-drift {
+  animation: drift 12s ease-in-out infinite;
+}
+.animate-wiggle:hover,
+.group:hover .group-hover-wiggle {
+  animation: wiggle 0.6s ease-in-out;
+}
+
+.skeleton {
+  background: linear-gradient(
+    90deg,
+    var(--color-line) 25%,
+    var(--color-app) 50%,
+    var(--color-line) 75%
+  );
+  background-size: 200% 100%;
+  animation: shimmer 1.4s linear infinite;
+}
+
+/* Lift-on-hover for cards (pointer devices only) */
+@media (hover: hover) {
+  .lift {
+    transition:
+      transform 0.45s var(--ease-spring),
+      box-shadow 0.45s var(--ease-out-soft);
+  }
+  .lift:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--shadow-lift);
+  }
+}
+
+/* ───────── WOW layer (CSS part; GSAP + Framer Motion do the rest) ───────── */
+@property --angle {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+
+/* GSAP-animated elements start hidden so nothing flashes before hydration.
+   useAnim() shows them under reduced motion; <noscript> in layout shows them without JS. */
+[data-anim] {
+  visibility: hidden;
+}
+
+/* Aurora backdrop */
+@keyframes aurora {
+  0% {
+    transform: translate(0, 0) scale(1);
+  }
+  33% {
+    transform: translate(8vw, 6vh) scale(1.15);
+  }
+  66% {
+    transform: translate(-6vw, 10vh) scale(0.9);
+  }
+  100% {
+    transform: translate(4vw, -6vh) scale(1.05);
+  }
+}
+.aurora-blob {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(90px);
+  opacity: 0.38;
+  animation: aurora 22s ease-in-out infinite alternate;
+  will-change: transform;
+}
+.grain {
+  position: absolute;
+  inset: -50%;
+  opacity: 0.045;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+}
+
+/* Rotating light around a card's border */
+@keyframes spin-angle {
+  to {
+    --angle: 360deg;
+  }
+}
+.glow-border::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  padding: 2px;
+  border-radius: inherit;
+  pointer-events: none;
+  background: conic-gradient(
+    from var(--angle),
+    transparent 0 55%,
+    var(--color-butter) 70%,
+    var(--color-blush) 80%,
+    transparent 92%
+  );
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  animation: spin-angle 4.5s linear infinite;
+}
+
+/* Shine sweep */
+@keyframes shine {
+  0%,
+  65% {
+    transform: translateX(-130%) skewX(-18deg);
+  }
+  100% {
+    transform: translateX(130%) skewX(-18deg);
+  }
+}
+.shine {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+.shine::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: linear-gradient(100deg, transparent 30%, rgb(255 255 255 / 0.55) 50%, transparent 70%);
+  animation: shine 3.6s ease-in-out infinite;
+}
+
+/* Progress ring around avatar */
+@keyframes ring-fill {
+  to {
+    stroke-dashoffset: var(--to);
+  }
+}
+.ring-progress {
+  stroke-dasharray: var(--len);
+  stroke-dashoffset: var(--len);
+  animation: ring-fill 1.8s var(--ease-out-soft) 0.3s forwards;
+}
+
+/* Waving hand */
+@keyframes wave {
+  0%,
+  60%,
+  100% {
+    transform: rotate(0);
+  }
+  10%,
+  30% {
+    transform: rotate(16deg);
+  }
+  20%,
+  40% {
+    transform: rotate(-10deg);
+  }
+}
+.animate-wave {
+  display: inline-block;
+  transform-origin: 70% 80%;
+  animation: wave 2.6s ease-in-out 0.6s infinite;
+}
+
+/* Animated gradient text */
+@keyframes hue-pan {
+  to {
+    background-position: 300% 0;
+  }
+}
+.text-gradient {
+  background: linear-gradient(90deg, var(--color-brand-deep), var(--color-violet-deep), var(--color-brand-deep));
+  background-size: 300% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: hue-pan 6s linear infinite;
+}
+
+/* Equalizer bars */
+@keyframes eq {
+  0%,
+  100% {
+    transform: scaleY(0.35);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
+.eq span {
+  display: inline-block;
+  width: 3px;
+  height: 12px;
+  border-radius: 2px;
+  background: currentColor;
+  transform-origin: bottom;
+  animation: eq 0.9s ease-in-out infinite;
+}
+.eq span:nth-child(2) {
+  animation-delay: -0.3s;
+}
+.eq span:nth-child(3) {
+  animation-delay: -0.6s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    animation-delay: 0ms !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Coupon ticket: rounded card with a notch bitten out of each side */
+.ticket {
+  border-radius: 20px;
+  -webkit-mask:
+    radial-gradient(circle 9px at 0 50%, transparent 98%, black) left / 51% 100% no-repeat,
+    radial-gradient(circle 9px at 100% 50%, transparent 98%, black) right / 51% 100% no-repeat;
+  mask:
+    radial-gradient(circle 9px at 0 50%, transparent 98%, black) left / 51% 100% no-repeat,
+    radial-gradient(circle 9px at 100% 50%, transparent 98%, black) right / 51% 100% no-repeat;
+}
+
+/* ───────── Journey scenes (landing "How it works") ───────── */
+@media (prefers-reduced-motion: no-preference) {
+  .j-flow { animation: j-flow 1.1s linear infinite; }
+  .j-halo { animation: j-halo 2.2s ease-out infinite; }
+  .j-pulse { transform-box: fill-box; transform-origin: center; animation: j-pulse 1.4s ease-out infinite; }
+}
+@keyframes j-pulse { from { transform: scale(1); opacity: 0.8; } to { transform: scale(2.8); opacity: 0; } }
+@keyframes j-flow { to { background-position: 39px 0; } }
+@keyframes j-halo { from { transform: scale(1); opacity: 0.45; } to { transform: scale(2.1); opacity: 0; } }
+
+/* ───────── Orbit hero stage (landing hero, components/site/orbit-hero.tsx) ─────────
+   Stage = rows 150-981 of a 1440-wide design. Desktop scales it to the page width (max 1:1)
+   and pulls it up under the buttons; phones show the centre 760px. */
+.orbit-wrap {
+  position: relative; z-index: 0; container-type: inline-size; overflow: hidden; pointer-events: none;
+  aspect-ratio: 760 / 831; margin-top: -38%; margin-inline: auto;
+  mask-image: linear-gradient(180deg, black 80%, transparent);
+}
+.orbit-stage {
+  position: absolute; left: 50%; top: 0; width: 1440px; height: 831px; transform-origin: 50% 0;
+  --s: tan(atan2(100cqw, 760px)); transform: translateX(-50%) scale(var(--s));
+}
+@media (min-width: 1024px) {
+  .orbit-wrap { aspect-ratio: 1440 / 831; max-height: 831px; margin-top: max(-20%, -290px); }
+  .orbit-stage { --s: tan(atan2(min(100cqw, 1440px), 1440px)); }
+}
+.orbit-scene { position: absolute; inset: 0; perspective: 1980px; perspective-origin: 907px 597px; transform-style: preserve-3d; }
+.orbit-man { position: absolute; left: 359px; top: 312px; width: 720px; height: 537px; transform: translateZ(0); }
+.orbit-ringwrap { position: absolute; left: 729px; top: 539px; width: 0; height: 0; transform-style: preserve-3d; }
+.orbit-orb { position: absolute; inset: 0; transform-style: preserve-3d; transform: rotateX(15.7deg) rotateZ(-2.8deg); }
+.orbit-spin, .orbit-pnl { position: absolute; left: 0; top: 0; transform-style: preserve-3d; }
+.orbit-path {
+  position: absolute; left: -342px; top: -342px; width: 684px; height: 684px; border-radius: 50%;
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--color-ink) 15%, transparent);
+  clip-path: inset(0 0 50% 0); transform: translateY(-52px) rotateX(90deg);
+}
+.orbit-st { position: absolute; overflow: hidden; }
+.orbit-face { position: absolute; left: 0; top: 0; border-radius: 14px; overflow: hidden; }
+.orbit-glass {
+  background: linear-gradient(100deg, color-mix(in oklab, var(--color-line) 55%, white), white 42%, color-mix(in oklab, var(--color-line) 80%, var(--color-app)));
+  box-shadow: inset 0 0 0 1px white, inset 0 -14px 24px color-mix(in oklab, var(--color-ink) 4%, transparent);
+}
+.orbit-tile { background-color: var(--color-line); background-size: cover; background-repeat: no-repeat; box-shadow: inset 0 0 0 2px rgb(255 255 255 / 0.6); }
+.orbit-ink { background: linear-gradient(90deg, var(--color-ink), color-mix(in oklab, var(--color-ink) 50%, white) 65%, var(--color-line)); }
+.orbit-ct { position: absolute; inset: 0; transition: opacity 0.35s; }
+.orbit-pnl[data-bk] .orbit-face { background: color-mix(in oklab, var(--color-line) 70%, var(--color-app)) !important; box-shadow: none; }
+.orbit-pnl[data-bk] .orbit-ct { opacity: 0; }
+.orbit-card {
+  position: relative; width: 201px; height: 197px; border-radius: 24px; background: white; color: var(--color-ink);
+  box-shadow: inset 0 1px 0 white, 0 0 0 1px color-mix(in oklab, var(--color-ink) 4%, transparent), 0 22px 40px -22px color-mix(in oklab, var(--color-brand-deep) 45%, transparent);
+}
+.orbit-float { position: absolute; inset: 0; padding: 30px 30px 0; }
+.orbit-line { stroke: color-mix(in oklab, var(--color-ink) 20%, transparent); stroke-width: 1.1; }
+.orbit-pulse { stroke: var(--color-brand); stroke-width: 2; stroke-linecap: round; stroke-dasharray: 0.07 1.2; stroke-dashoffset: 0.07; opacity: 0; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .orbit-man { animation: orbit-head 1.5s cubic-bezier(.2,.8,.2,1) .35s both; }
+  .orbit-ringwrap { animation: orbit-ringin 1.8s cubic-bezier(.2,.8,.2,1) .6s both; }
+  .orbit-st, .orbit-path { animation: orbit-fade 1.2s ease .8s both; }
+  .orbit-pop-l { animation: orbit-pop-l 1.1s cubic-bezier(.2,1.25,.35,1) 1s both; }
+  .orbit-pop-r { animation: orbit-pop-r 1.1s cubic-bezier(.2,1.25,.35,1) 1.15s both; }
+  .orbit-float { animation: orbit-float 6s ease-in-out 2.2s infinite; }
+  .orbit-float-b { animation-duration: 6.8s; animation-delay: 2.6s; animation-direction: reverse; }
+  .orbit-eq { animation: orbit-eq 1.2s ease-in-out infinite; }
+  .orbit-line { stroke-dasharray: 1; animation: orbit-draw 1.3s cubic-bezier(.5,0,.2,1) 1.4s both; }
+  .orbit-pulse { animation: orbit-pulse 5.5s cubic-bezier(.45,0,.3,1) 2.6s infinite both; }
+  .orbit-badge { animation: orbit-pop .9s cubic-bezier(.2,1.3,.4,1) .9s both; }
+  .orbit-badge-text { animation: orbit-spin 22s linear infinite; }
+  .orbit-twinkle { animation: orbit-twinkle 4s ease-in-out 2s infinite; }
+  .orbit-corner > * { animation: orbit-rise 1s cubic-bezier(.2,.8,.2,1) 1.2s both; }
+}
+@keyframes orbit-head { from { opacity: 0; translate: 0 70px; scale: .96; filter: blur(14px); } to { opacity: 1; translate: 0 0; scale: 1; filter: none; } }
+@keyframes orbit-ringin { from { translate: 0 60px; scale: .72; } to { translate: 0 0; scale: 1; } }
+@keyframes orbit-fade { from { opacity: 0; } }
+@keyframes orbit-pop-l { from { opacity: 0; rotate: -16deg; translate: -30px 20px; scale: .86; filter: blur(8px); } }
+@keyframes orbit-pop-r { from { opacity: 0; rotate: 18deg; translate: 30px 20px; scale: .86; filter: blur(8px); } }
+@keyframes orbit-float { 50% { translate: 0 -9px; rotate: -1.2deg; } }
+@keyframes orbit-eq { 50% { transform: scaleY(.45); } }
+@keyframes orbit-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes orbit-pulse { 0% { stroke-dashoffset: 0.07; opacity: 0; } 8%, 55% { opacity: 1; } 70%, 100% { stroke-dashoffset: -1; opacity: 0; } }
+@keyframes orbit-pop { from { opacity: 0; scale: .6; } }
+@keyframes orbit-spin { to { rotate: 360deg; } }
+@keyframes orbit-twinkle { 50% { scale: .78; rotate: 45deg; } }
+@keyframes orbit-rise { from { opacity: 0; translate: 0 18px; filter: blur(12px); } }
