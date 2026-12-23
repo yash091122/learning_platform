@@ -1,12 +1,14 @@
 import { useRef, useState } from 'react';
-import { Goo } from '../components/Goo';
+import { ButtonGlass, Goo } from '../components/Goo';
 import { VOWS, WISHES } from '../content/story';
+import { useVariant } from '../content/variant';
 import { useJellico } from '../jellico/useJellico';
 import { CORE } from '../jelly/engine';
 import { moldFor } from '../jelly/molds';
 
 /** How he behaves. He asks before he does anything big, and you can try saying yes or no to him. */
 export function YouStayTheBoss() {
+  const { bossTitle } = useVariant();
   const { stage } = useJellico(), [turn, setTurn] = useState(0), [said, setSaid] = useState<'yes' | 'no' | null>(null);
   const first = useRef<HTMLButtonElement>(null), wish = WISHES[turn % WISHES.length];
 
@@ -24,13 +26,13 @@ export function YouStayTheBoss() {
           <Goo most={38} />
           <p aria-live="polite" key={`${turn}${said}`}>{said ? wish[said][1] : wish.ask}</p>
           <div>
-            <button ref={first} className="fat" onClick={() => (said ? more() : answer('yes'))}>{said ? 'What else?' : wish.yes[0]}</button>
-            {!said && <button className="fat quiet" onClick={() => answer('no')}>{wish.no[0]}</button>}
+            <button ref={first} className="fat" onClick={() => (said ? more() : answer('yes'))}><ButtonGlass tinted />{said ? 'What else?' : wish.yes[0]}</button>
+            {!said && <button className="fat quiet" onClick={() => answer('no')}><ButtonGlass />{wish.no[0]}</button>}
           </div>
         </div>
       </div>
       <div className="vows">
-        <h2>You stay in charge.</h2>
+        <h2>{bossTitle}</h2>
         <ul>{VOWS.map(([title, text]) => <li key={title}><h3>{title}</h3><p>{text}</p></li>)}</ul>
       </div>
     </section>

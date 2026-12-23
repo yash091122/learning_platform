@@ -5,7 +5,7 @@ import gsap from 'gsap';
 import { castMold, castWith, RES, ROUND, type Cast } from './bake';
 import { Body, BUBBLES } from './body';
 import type { Flat } from './flat';
-import { BLANK, FLAVOURS, linear, soak, type FlavourName } from './flavours';
+import { BLANK, FLAVOURS, linear, soak, type Flavour, type FlavourName } from './flavours';
 import type { Mold, V3 } from './molds';
 import { ATLAS, BRIDGES, FS, FS_POST, FS_SMALL, MAX, STRIDE, VS, WALL } from './shader';
 import { sound } from './sound';
@@ -57,6 +57,9 @@ const easeOut = gsap.parseEase('back.out(1.35)'), easeIn = gsap.parseEase('back.
 /** Graphics "cards" that are really the processor. They can show him, but not move him. */
 const PRETEND = /swiftshader|llvmpipe|softpipe|software|basic render|warp/i;
 
+/** What he is made of. */
+export type Coat = 'jelly' | 'fur' | 'dots';
+
 export class Stage {
   readonly bodies: Body[] = [];
   private gl!: WebGL2RenderingContext; private wall!: Wall;
@@ -91,7 +94,12 @@ export class Stage {
   yard = { left: 0, top: 0, right: 1, bottom: 9e3 };
 
   /** Find out what this PC can do, and build the stage that suits it. Add ?light to the address to see the one for PCs without a graphics card. */
-  static async open(canvas: HTMLCanvasElement, on: StageEvents) {
+  static async open(canvas: HTMLCanvasElement, on: StageEvents, coat: Coat = 'jelly') {
+    if (coat === 'fur') return new Stage(canvas, on, null, new (await import('./fur')).Fur(canvas));
+    if (coat === 'dots') {
+      const dots = new (await import('./particles')).Particles(canvas); if (dots.able) return new Stage(canvas, on, null, dots);
+      dots.destroy(); return new Stage(canvas, on, null, new (await import('./flat')).Flat(canvas));
+    }
     const light = new URLSearchParams(location.search).has('light'), gl = light ? null : canvas.getContext('webgl2', { antialias: false, alpha: false, powerPreference: 'high-performance', failIfMajorPerformanceCaveat: true });
     const info = gl?.getExtension('WEBGL_debug_renderer_info'), card = info ? String(gl!.getParameter(info.UNMASKED_RENDERER_WEBGL)) : '';
     if (gl && !PRETEND.test(card)) return new Stage(canvas, on, gl, null, /intel|mali|adreno|powervr/i.test(card) ? 0.7 : 1);
@@ -128,7 +136,7 @@ export class Stage {
 
   /** From here on he is put together from pictures. */
   private lighten(flat: Flat) {
-    document.documentElement.classList.add('light'); this.flat = flat; castWith((m) => flat.cast(m)); this.coming = null;
+    if (flat.light) document.documentElement.classList.add('light'); this.flat = flat; castWith((m) => flat.cast(m)); this.coming = null;
     if (this.wall) this.wall.leave(this.w / this.h < 0.8); else this.wall = new Wall(null);
     void Promise.all([flat.ready(ROUND.mold, 'strawberry'), ...this.bodies.map((b) => flat.ready(b.to.mold, b.flavour))]).then(() => { this.wakes(); this.fills(); });
   }
@@ -235,8 +243,8 @@ export class Stage {
   tag(id: string, el: HTMLElement | null) { if (el) this.tags.set(id, el); else this.tags.delete(id); }
 
   /** A new theme: the colour of everything behind him, and the word on it. */
-  theme(flavour: FlavourName, text: string, where: Where) {
-    const m = linear(FLAVOURS[flavour].milk), k = (DIST + WALL) / DIST, [x, y] = this.core.at, hw = (this.w / 2 / this.unit) * k, hh = (this.h / 2 / this.unit) * k;
+  theme(flavour: Flavour, text: string, where: Where) {
+    const m = linear(flavour.milk), k = (DIST + WALL) / DIST, [x, y] = this.core.at, hw = (this.w / 2 / this.unit) * k, hh = (this.h / 2 / this.unit) * k;
     gsap.to(this.milk, { 0: m[0], 1: m[1], 2: m[2], duration: this.calm ? 0 : 0.7 * this.tempo, ease: 'sine.inOut', overwrite: true });
     this.wall.turn(flavour, text, where, this.w / this.h < 0.8, [x * k, y * k], (Math.hypot(hw + Math.abs(x * k), hh + Math.abs(y * k)) + 0.4) * 1.1, this.calm, this.tempo);
   }
@@ -308,6 +316,7 @@ export class Stage {
     if (!(bare || (e.target as Element).closest?.('[data-clear]')) || e.pointerType === 'touch' || this.locked) return;
     const hit = this.pick(x, y), speed = Math.hypot(dx, dy);
     if (bare) this.canvas.style.cursor = hit ? 'grab' : '';
+    if (hit && (hit.body.mood === 'calm' || hit.body.mood === 'love')) hit.body.feel('love', 1); // he likes to be stroked
     // brushing past sets him trembling, and drifting a little
     if (hit && speed > 5) { const k = Math.min(speed, 40) / speed; hit.body.knock(hit.body.toRound(hit.at), [dx * k * 0.008, -dy * k * 0.008, -0.03], 0.6); hit.body.vel[0] += dx * k * 0.004; hit.body.vel[1] -= dy * k * 0.004; }
   };
@@ -338,8 +347,8 @@ export class Stage {
     if (g.carry) { this.letGo(b, g.fling); return; }
     b.pull = null;
     gsap.to(this.press, { depth: 0, duration: 0.2, ease: 'power2.out' });
-    if (g.moved < 7) { if (e.type !== 'pointercancel' && this.time - g.t < 0.4) this.on.tap(b.id); }
-    else sound.boing(Math.min(1, len(sub(g.tip, g.start))), b.scale);
+    if (g.moved < 7) { if (e.type !== 'pointercancel' && this.time - g.t < 0.4) { b.feel('wink', 1.1); this.on.tap(b.id); } }
+    else { b.feel('joy', 1); sound.boing(Math.min(1, len(sub(g.tip, g.start))), b.scale); }
     this.recoil(g);
   };
 
@@ -484,7 +493,7 @@ export class Stage {
     const core = this.core, way = unit(sub(b.at, core.at)), v = b.vel, s = Math.min(1, b.scale / Math.max(core.scale, 0.1));
     core.knock([way[0] * 0.8, way[1] * 0.8, way[2] * 0.8], [clamp(v[0] * 0.4, -2.4, 2.4), clamp(v[1] * 0.4, -2.4, 2.4), -0.6], 0.4 + 0.6 * s);
     core.vel[0] += clamp(v[0] * 0.1, -0.8, 0.8); core.vel[1] += clamp(v[1] * 0.1, -0.8, 0.8);
-    this.ripple(add(core.at, way, core.scale), 0.035 * core.scale); sound.gulp(b.scale);
+    this.ripple(add(core.at, way, core.scale), 0.035 * core.scale); sound.gulp(b.scale); core.feel('joy', 0.9);
     this.shock = Math.max(this.shock, 0.5);
     gsap.fromTo(core, { glow: 0.28 }, { glow: 0, duration: 0.55, ease: 'power2.in', overwrite: 'auto' });
   }
@@ -653,11 +662,11 @@ export class Stage {
     if (!this.calm) { this.hopUp(id); gsap.fromTo(b, { twirl: 0 }, { twirl: Math.PI * 2, duration: 0.9 * this.easy, ease: 'power2.inOut', onComplete: () => { b.twirl = 0; } }); }
   }
   /** A keystroke in the prompt. */
-  tick() { const b = this.core; b.knock([(Math.random() - 0.5) * 0.6, -0.5, 0.7], [(Math.random() - 0.5) * 0.35, 0.4, 0.1], 0.7); sound.type(); }
+  tick() { const b = this.core; b.feel('curious', 1.4); b.knock([(Math.random() - 0.5) * 0.6, -0.5, 0.7], [(Math.random() - 0.5) * 0.35, 0.4, 0.1], 0.7); sound.type(); }
   /** Make him look somewhere, or let him look about by himself again. */
   lookAt(to: [number, number] | null) { this.gaze = to ?? 'pointer'; }
   attend(prompt: boolean) { this.gaze = prompt ? 'prompt' : 'pointer'; }
-  hopUp(id = CORE) { const b = this.find(id); if (b && !b.path && !b.held) { b.vel[1] += 3.2 * Math.max(b.scale, 0.5); b.squash(-2); sound.boing(0.7, b.scale); } }
+  hopUp(id = CORE) { const b = this.find(id); if (b && !b.path && !b.held) { b.vel[1] += 3.2 * Math.max(b.scale, 0.5); b.squash(-2); if (b.mood !== 'wink') b.feel('whee', 0.8); sound.boing(0.7, b.scale); } }
   /** The page was flung past him: he is dragged along a little. */
   drag(v: number) { this.rolled = this.time; for (const b of this.bodies) if (!b.path && !b.held) b.vel[1] += v; }
 

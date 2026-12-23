@@ -6,7 +6,9 @@ import { asked, find, spotOf, still } from '../lib/dom';
 import { intro } from './intro';
 import { place } from './place';
 import type { Reel } from './reel';
+import { FLAVOURS, redWall } from '../jelly/flavours';
 import { font } from '../jelly/font';
+import { useVariant } from '../content/variant';
 
 /** How much longer a change takes on the page than in the opening. 1 is as fast as the opening, 2 is half as fast. */
 const TEMPO = 1.3;
@@ -36,6 +38,7 @@ export function useStage(canvas: RefObject<HTMLCanvasElement | null>, hands: Ref
   const stage = useRef<Stage | null>(null);
   const [open, setOpen] = useState(false), [broken, setBroken] = useState(false), [redrawn, setRedrawn] = useState(0);
   const [scene, setScene] = useState('be'), [step, setStep] = useState(0);
+  const { calm, fur, dots } = useVariant();
 
   useEffect(() => {
     let gone = false, placing = false, s: Stage | null = null, near = 'be', since = 0;
@@ -50,21 +53,21 @@ export function useStage(canvas: RefObject<HTMLCanvasElement | null>, hands: Ref
     };
 
     void (async () => {
-      await document.fonts.load(`200px ${font.fat}`, 'Aa').catch(() => {});
+      await document.fonts.load(`${font.weight} 200px ${font.fat}`, 'Aa').catch(() => {});
       if (gone) return;
-      const straight = still() || !!asked();
+      const straight = calm || still() || !!asked(); // the calm page has no opening
       try {
         const made = await Stage.open(canvas.current!, {
           frame: follow,
           tap: (id) => hands.current?.tap(id), pinch: (id) => hands.current?.pinch(id), returned: (id) => hands.current?.returned(id),
           broken: (e) => { console.error(e); setBroken(true); stop.abort(); },
-        });
+        }, fur ? 'fur' : dots ? 'dots' : 'jelly');
         if (gone) return made.destroy();
         s = stage.current = made;
         if (straight) { placing = true; follow(); s.rest(); }
         else {
           scrollTo(0, 0);
-          await intro(s, stop.signal); if (gone) return;
+          await intro(s, stop.signal, dots ? redWall() : FLAVOURS.strawberry); if (gone) return;
           // from the middle of the screen down to his place, while a drop of him flies up and becomes the navigation
           const was = s.core.size * s.core.part; placing = true; follow(); s.locked = false;
           if (stop.signal.aborted) s.rest();
@@ -80,7 +83,7 @@ export function useStage(canvas: RefObject<HTMLCanvasElement | null>, hands: Ref
       if (!gone) setOpen(true);
     })();
     return () => { gone = true; stop.abort(); removeEventListener('keydown', hurry); s?.destroy(); stage.current = null; };
-  }, [canvas, hands, reel]);
+  }, [canvas, hands, reel, calm, fur, dots]);
 
   useEffect(() => {
     const again = () => setRedrawn((n) => n + 1);

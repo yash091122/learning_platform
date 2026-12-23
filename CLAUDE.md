@@ -1,11 +1,11 @@
-# Project brief: Placement Course Platform (<NAME>)
+# Project brief: Placement Course Platform (Gradnex)
 
 ## Role
 Senior full-stack engineer and product designer. Production-quality, fully responsive web app. Minimal, readable, typed code. Prefer simple solutions. Do not add features that were not asked for.
 
 ## Product
 Students buy placement-prep courses and attend live classes taught by tutors on fixed weekly days and times. Roles: Student, Tutor, Admin. Core: course catalog, batches with weekly schedule, payments, own live classroom (no Zoom), recordings, materials, assignments, quizzes, progress, certificates, notifications, AI doubt solver, dashboards, admin panel.
-Product name: <NAME> (placeholder, to be confirmed).
+Product name: Gradnex (in code: `BRAND` in `apps/web/src/lib/site.ts`).
 
 ## Tech stack (fixed)
 - Frontend: Next.js (App Router) + TypeScript + Tailwind CSS (v4: tokens live in `apps/web/src/app/globals.css` under `@theme`)

@@ -5,14 +5,17 @@ import { SplitText } from 'gsap/SplitText';
 import { useLayoutEffect, type RefObject } from 'react';
 import { asked, find, still } from '../lib/dom';
 import { jelly } from '../lib/skin';
+import { useVariant } from '../content/variant';
 
 gsap.registerPlugin(useGSAP, SplitText);
 
 export function useArrival(page: RefObject<HTMLElement | null>, open: boolean) {
+  const { calm } = useVariant();
   useLayoutEffect(() => { if (!open) return; document.documentElement.classList.add('open'); asked()?.scrollIntoView(); }, [open]);
 
   useGSAP((_, safe) => {
     if (!open || still() || asked()) return;
+    if (calm) { gsap.from('.hero h1, .hero .sub, .hero .press', { y: 16, opacity: 0, duration: 0.6, ease: 'power3.out', stagger: 0.08 }); return; }
     const { chars } = SplitText.create('.hero h1', { type: 'words,chars' }); gsap.set('.nav', { opacity: 0 });
     gsap.timeline()
       .from(chars, { yPercent: 130, scaleY: 0.2, opacity: 0, duration: 0.85, ease: 'elastic.out(1,0.65)', stagger: { each: 0.011, from: 'center' }, transformOrigin: '50% 100%' }, 0.2)

@@ -17,6 +17,11 @@ export interface Pull { at: V3; to: V3; grip: number }
 /** A way through the air: where to be, so many seconds after setting off. */
 export interface Path { at(t: number): V3; end: number; t: number; done?: () => void }
 
+/** What he feels. Only the furry ones show it (fur.ts). */
+export type Mood = 'calm' | 'happy' | 'joy' | 'wink' | 'wow' | 'whee' | 'sleepy' | 'curious' | 'love';
+/** What crosses his mind when nothing is going on. */
+const MUSINGS: Mood[] = ['happy', 'curious', 'love', 'wink', 'happy', 'sleepy'];
+
 const limit = (v: number, most: number) => Math.max(-most, Math.min(most, v));
 
 export class Body {
@@ -44,6 +49,8 @@ export class Body {
   blink = 0; happy = 0;
   /** 0 before his eyes have opened for the first time. */
   open = 1; private blinkIn = 1 + Math.random() * 3;
+
+  mood: Mood = 'calm'; private moodFor = 2 + Math.random() * 4;
 
   // what it is made into: two casts and how far it has got from one to the other
   from: Cast; to: Cast; fromSlot = -1; toSlot = -1; morph = 1; round = 0;
@@ -89,6 +96,9 @@ export class Body {
   squash(v: number) { this.av[4] -= v; this.av[0] += v * 0.5; this.av[8] += v * 0.5; this.qv[7] -= v * 0.25; }
 
   shiver(v: number) { v *= 0.5; for (let i = 0; i < 9; i++) this.av[i] += (Math.random() - 0.5) * v; for (let i = 0; i < 18; i++) this.qv[i] += (Math.random() - 0.5) * v * 0.8; }
+
+  /** Feel something for a while. */
+  feel(mood: Mood, seconds: number) { this.mood = mood; this.moodFor = seconds; }
 
   /** Follow a path. Resolves at the end of it. */
   fly(end: number, at: (t: number) => V3) { return new Promise<void>((done) => { this.held = null; this.path?.done?.(); this.path = { at, end, t: 0, done }; }); }
@@ -171,6 +181,8 @@ export class Body {
     this.yaw.step(dt); this.pitch.step(dt); this.roll.step(dt);
     if (b <= 0 && this.spin) { const near = Math.round(this.spin / 6.283) * 6.283; this.spin += (near - this.spin) * Math.min(1, dt * 5); if (Math.abs(near - this.spin) < 0.002) this.spin = 0; }
     for (const i of [0, 1] as const) this.look[i] += (this.lookTo[i] - this.look[i]) * Math.min(1, dt * 7);
+    this.moodFor -= dt;
+    if (this.moodFor < 0) { if (this.mood !== 'calm' || calm) this.feel('calm', 2.5 + Math.random() * 4); else this.feel(MUSINGS[Math.floor(Math.random() * MUSINGS.length)], 1.3 + Math.random()); }
     this.blinkIn -= dt;
     if (this.blinkIn < 0) { this.blink = Math.min(1, this.blink + dt * 12); if (this.blinkIn < -0.12) this.blinkIn = Math.random() < 0.2 ? 0.16 : 2 + Math.random() * 4; } else this.blink = Math.max(0, this.blink - dt * 9);
   }

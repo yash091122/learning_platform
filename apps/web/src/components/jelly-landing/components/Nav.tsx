@@ -33,7 +33,7 @@ export function Nav() {
       </nav>
       <div className="end">
         <Link className="login" href="/login">Log in</Link>
-        <Link className="cta" href="/signup"><Goo dark /><span>Sign up free</span></Link>
+        <Link className="cta" href="/signup"><Goo dark tinted /><span>Sign up free</span></Link>
       </div>
     </header>
   );

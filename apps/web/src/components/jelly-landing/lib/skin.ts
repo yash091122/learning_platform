@@ -12,11 +12,14 @@ export class Skin {
   private ptr = { x: -999, y: -999, vx: 0, vy: 0, over: false };
   private ro: ResizeObserver; private host: HTMLElement;
   private paths: SVGPathElement[]; private glints: SVGPathElement[]; private glow: SVGPathElement;
+  /** The glass behind it, which has to be cut to the same outline. */
+  private pane: HTMLElement | null;
 
   /** `most` is the largest its corners may be, for things that are taller than one line. */
   constructor(svg: SVGSVGElement, private most = Infinity) {
     this.host = svg.parentElement!;
     this.paths = [...svg.querySelectorAll<SVGPathElement>('.edge')]; this.glints = [...svg.querySelectorAll<SVGPathElement>('.glint')]; this.glow = svg.querySelector<SVGPathElement>('.glow')!;
+    this.pane = this.host.querySelector<HTMLElement>(':scope > .pane');
     this.ro = new ResizeObserver(() => this.lay()); this.ro.observe(this.host);
     this.host.addEventListener('pointerdown', this.press); this.host.addEventListener('pointerleave', this.leave);
     addEventListener('pointermove', this.move, { passive: true });
@@ -82,8 +85,8 @@ export class Skin {
   };
 
   /** A smooth line through the weights, or through a stretch of them, moved inwards. */
-  private line(from: number, to: number, inset: number, closed: boolean) {
-    const { n, x, y, nx, ny, u } = this, f = (v: number) => v.toFixed(1);
+  private line(from: number, to: number, inset: number, closed: boolean, shift = 0) {
+    const { n, x, y, nx, ny, u } = this, f = (v: number) => (v + shift).toFixed(1);
     const px = (i: number) => { const k = ((i % n) + n) % n; return x[k] + nx[k] * (u[k] - inset); }, py = (i: number) => { const k = ((i % n) + n) % n; return y[k] + ny[k] * (u[k] - inset); };
     let d = closed ? `M${f((px(from) + px(from - 1)) / 2)} ${f((py(from) + py(from - 1)) / 2)}` : `M${f(px(from))} ${f(py(from))}`;
     for (let i = from; i < to; i++) d += `Q${f(px(i))} ${f(py(i))} ${f((px(i) + px(i + 1)) / 2)} ${f((py(i) + py(i + 1)) / 2)}`;
@@ -92,6 +95,7 @@ export class Skin {
   private draw() {
     const edge = this.line(0, this.n, 0, true), deep = Math.min(10, this.h * 0.16), [a, b] = this.top;
     for (const p of this.paths) p.setAttribute('d', edge);
+    if (this.pane) this.pane.style.clipPath = `path('${this.line(0, this.n, 0, true, 20)}')`;
     const cut = a + Math.round((b - a) * 0.84);
     this.glints[0].setAttribute('d', this.line(a, cut, deep, false)); this.glints[1].setAttribute('d', this.line(Math.max(cut + 1, b - 1), b + 1, deep, false));
     this.glow.setAttribute('d', this.line(this.low[0], Math.max(this.low[1], this.low[0] + 1), deep * 0.8, false));

@@ -1,13 +1,15 @@
 import { useState } from 'react';
 import { Goo } from '../components/Goo';
 import { QUESTIONS } from '../content/story';
+import { useVariant } from '../content/variant';
 
 /** One answer is open at a time. He stands in for the question mark. */
 export function Questions() {
+  const { questionsTitle } = useVariant();
   const [on, setOn] = useState<number | null>(0);
   return (
     <section className="questions" id="questions" data-stop="questions">
-      <h2>Fair questions.</h2>
+      <h2>{questionsTitle}</h2>
       <div className="room"><i className="wall" /><i className="spot" /></div>
       <div className="answers">
         {QUESTIONS.map(([question, answer], i) => (

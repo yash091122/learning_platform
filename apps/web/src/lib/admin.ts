@@ -4,6 +4,7 @@
 
 import { BOY, GIRL } from "./avatars";
 import { COURSES, HOME_FAQ, TESTIMONIALS, TUTORS, getCourse, getTutor, type Batch, type Course } from "./catalog";
+import { BRAND } from "./site";
 import { tutorCourses, type TCourse } from "./tutor";
 
 /* ───────── staff roles and permissions ───────── */
@@ -288,7 +289,7 @@ export const team: Member[] = [
 
 /* ───────── platform settings ───────── */
 export const settingsSeed = {
-  name: "<NAME>",
+  name: BRAND,
   supportEmail: "help@example.com",
   supportPhone: "+91 90000 00000",
   gstin: "29ABCDE1234F1Z5",

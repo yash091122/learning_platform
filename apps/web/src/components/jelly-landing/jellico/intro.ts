@@ -2,6 +2,7 @@
 // As the last one lands the colour floods out of him, and the page can arrive. Three seconds.
 import gsap from 'gsap';
 import { CORE, type Look, type Stage } from '../jelly/engine';
+import type { Flavour } from '../jelly/flavours';
 import { moldFor } from '../jelly/molds';
 import { sound } from '../jelly/sound';
 import { PARADE } from '../content/roles';
@@ -9,8 +10,8 @@ import { PARADE } from '../content/roles';
 /** Each piece takes one job on the way out and another on the way round. */
 const JOBS = [['DSA', 'Interview'], ['Aptitude', 'Resume'], ['Core CS', 'HR round'], ['System design', 'Tests'], ['Progress', 'Companies'], ['Doubts', 'Live class']];
 
-/** Resolves once he is whole again and the page may arrive. */
-export async function intro(stage: Stage, stop: AbortSignal) {
+/** Resolves once he is whole again and the page may arrive. `wall` is the colour that floods out of him. */
+export async function intro(stage: Stage, stop: AbortSignal, wall: Flavour) {
   const core = stage.core, over = () => stop.aborted;
   const until = (what: Promise<void>) => Promise.race([what, new Promise<void>((done) => { if (stop.aborted) done(); stop.addEventListener('abort', () => done(), { once: true }); })]);
   const beat = (s: number) => new Promise<void>((done) => { if (stop.aborted) return done(); const t = gsap.delayedCall(s, done); stop.addEventListener('abort', () => { t.kill(); done(); }, { once: true }); });
@@ -32,5 +33,5 @@ export async function intro(stage: Stage, stop: AbortSignal) {
   core.squash(3); gsap.to(core, { part: 0.84, duration: 0.13, ease: 'power2.in', overwrite: 'auto' });
   await beat(0.13); if (over()) return;
   await until(stage.whirl(looks));
-  if (!over()) stage.theme('strawberry', '', () => null);
+  if (!over()) stage.theme(wall, '', () => null);
 }

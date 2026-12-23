@@ -6,6 +6,7 @@ import { CORE, type Stage } from '../jelly/engine';
 import { moldFor } from '../jelly/molds';
 import { still } from '../lib/dom';
 import type { Reel } from './reel';
+import { useVariant } from '../content/variant';
 import type { Hands } from './useStage';
 
 /** A piece of him that was pulled off by hand. */
@@ -47,13 +48,14 @@ export function useRoles(stage: RefObject<Stage | null>, reel: Reel, open: boole
   }, [be]);
   const together = useCallback(async () => { setPicked(null); setTyped(''); await stage.current?.gather(); setPieces([]); }, [stage]);
 
+  const { calm } = useVariant(), stay = calm ? STAY * 2 : STAY;
   // at the top he tries things on by himself, unless somebody is typing or playing with him
   useEffect(() => {
     if (!auto || !open || typed || pieces.length || scene !== 'be') return;
-    let t = 0; const go = () => { const s = stage.current; if (s && !document.hidden && s.idleFor > 3.5) next(); t = window.setTimeout(go, STAY * 1000); };
-    t = window.setTimeout(go, turn.current < 0 ? 1800 : STAY * 600);
+    let t = 0; const go = () => { const s = stage.current; if (s && !document.hidden && s.idleFor > 3.5) next(); t = window.setTimeout(go, stay * 1000); };
+    t = window.setTimeout(go, turn.current < 0 ? 1800 : stay * 600);
     return () => clearTimeout(t);
-  }, [stage, auto, open, typed, pieces.length, scene, next]);
+  }, [stage, auto, open, typed, pieces.length, scene, next, stay]);
 
   // in the row he has to be one of them, and whoever comes to the middle is him
   useEffect(() => {

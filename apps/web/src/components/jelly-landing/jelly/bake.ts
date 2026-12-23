@@ -22,6 +22,8 @@ export interface Cast {
   dense: number;
   eyes: [V3, V3];
   eyeR: number;
+  /** How the mold was centred (c) and scaled (f) to his size. */
+  fit?: { c: number[]; f: number };
 }
 
 type Field = (x: number, y: number, z: number) => number;
@@ -131,7 +133,7 @@ function placed(p: Part): Field {
   };
 }
 
-function melt(parts: Part[]): Field {
+export function melt(parts: Part[]): Field {
   const fs = parts.map(placed), ks = parts.map((p) => p.k ?? 0.08), cut = parts.map((p) => !!p.cut);
   return (x, y, z) => {
     let d = fs[0](x, y, z);
@@ -236,7 +238,11 @@ let instead: ((mold: Mold) => Promise<Cast>) | null = null;
 export const castWith = (other: typeof instead) => { instead = other; };
 
 export function castMold(mold: Mold): Promise<Cast> {
-  if (instead) return instead(mold);
+  return instead ? instead(mold) : castHere(mold);
+}
+
+/** Cast it right here, whoever else could say. */
+export function castHere(mold: Mold): Promise<Cast> {
   const key = mold.glyph ? `g:${mold.glyph}` : mold.parts ? `p:${JSON.stringify(mold.parts)}` : '';
   if (!key) return Promise.resolve(ROUND);
   let c = casts.get(key);
@@ -284,7 +290,7 @@ async function cast(mold: Mold): Promise<Cast> {
   }
   const ends = extent(vol);
   const face = mold.face ? findEyes(vol, [(mold.face[0] - c[0]) * f, (mold.face[1] - c[1]) * f, mold.face[2] * f]) : findEyes(vol);
-  return { mold, vol, ...ends, ...face };
+  return { mold, vol, ...ends, ...face, fit: { c, f } };
 }
 
 /** How far down it reaches, and how pale it would look. */

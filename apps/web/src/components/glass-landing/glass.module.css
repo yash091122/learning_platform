@@ -1,0 +1,47 @@
+/* Host: any element that holds a <GlassLayer /> */
+.host {
+  position: relative;
+  isolation: isolate;
+  --sway: 0px 0px;
+}
+.host > :not(.pane, .art) { translate: var(--sway); }
+
+.pane,
+.art {
+  position: absolute;
+  pointer-events: none;
+}
+.pane {
+  inset: -12px;
+  z-index: -2;
+  clip-path: inset(12px round 28px); /* until the script draws the real edge */
+  background: var(--tint);
+  -webkit-backdrop-filter: blur(9px) saturate(1.6);
+  backdrop-filter: blur(9px) saturate(1.6);
+}
+.art {
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  filter: drop-shadow(0 10px 14px color-mix(in srgb, var(--deep) 24%, transparent));
+}
+
+.clear {
+  --tint: color-mix(in srgb, var(--color-violet-soft) 42%, transparent);
+  --deep: var(--color-violet-deep);
+}
+.peach {
+  --tint: color-mix(in srgb, var(--color-brand) 84%, transparent);
+  --deep: var(--color-brand-deep);
+}
+
+.edge { fill: none; stroke: color-mix(in srgb, var(--deep) 45%, white); stroke-width: 1.5; }
+.shine { stroke: white; stroke-width: 5; filter: blur(1.5px); transform: translate(1px, 3px); opacity: 0.9; }
+.rim { stroke: var(--deep); stroke-width: 7; filter: blur(4px); transform: translateY(-2px); opacity: 0.5; }
+
+@media (forced-colors: active) {
+  .host { border: 1px solid ButtonText; }
+  .art { display: none; }
+}

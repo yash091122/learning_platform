@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Caveat, Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
 import { Providers } from "@/components/providers";
+import { BRAND } from "@/lib/site";
 
 const jakarta = Plus_Jakarta_Sans({
   variable: "--font-jakarta",
@@ -18,7 +19,7 @@ const caveat = Caveat({
 });
 
 export const metadata: Metadata = {
-  title: { default: "<NAME> · Live placement prep", template: "%s · <NAME>" },
+  title: { default: `${BRAND} · Live placement prep`, template: `%s · ${BRAND}` },
   description: "Live placement-prep classes with real tutors, every week.",
 };
 

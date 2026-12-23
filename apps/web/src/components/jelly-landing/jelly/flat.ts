@@ -34,8 +34,10 @@ const colour = (f: FlavourName) => (f === 'ice' ? 'blueberry' : f);
 
 export class Flat {
   readonly canvas = sheet(2);
-  private g = this.canvas.getContext('2d', { alpha: false })!;
-  private k = 1; private w = 1; private h = 1;
+  /** Pages may save themselves some work when he is drawn this way. */
+  readonly light: boolean = true;
+  protected g = this.canvas.getContext('2d', { alpha: false })!;
+  protected k = 1; protected w = 1; protected h = 1;
   private masters = new Map<string, Promise<void>>(); private raw = new Map<string, CanvasImageSource>();
   private pics = new Map<string, Pic>(); private shades = new Map<string, Pic>();
   private casts = new Map<string, Cast>();
@@ -136,7 +138,7 @@ export class Flat {
     return { x: x0, y: y0, w: Math.max(0, Math.min(this.w, x1) - x0), h: Math.max(0, Math.min(this.h, y1) - y0) };
   }
 
-  private body(b: Body, s: Scene, dt: number) {
+  protected body(b: Body, s: Scene, dt: number) {
     const { g, k } = this, [X, Y, u] = s.see(b.at), size = b.scale * u, m = b.m; if (size < 0.5) return;
     // the same stretch and lean as ever, seen from the front. Turning round makes him narrow, but he is never thinner than he is deep.
     const turn = b.yaw.x + b.spin + b.twirl - TURNED, wide = Math.hypot(Math.cos(turn), DEEP * Math.sin(turn)), high = Math.hypot(Math.cos(b.pitch.x), DEEP * Math.sin(b.pitch.x));

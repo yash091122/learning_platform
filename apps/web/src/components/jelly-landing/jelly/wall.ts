@@ -1,7 +1,7 @@
 // The wall far behind him: one plain colour with a word printed on it. When the theme changes, the new colour
 // spreads out from behind him like something spilled, and the new word is already printed on it.
 import gsap from 'gsap';
-import { BLANK, FLAVOURS, linear, type FlavourName } from './flavours';
+import { BLANK, linear, type Flavour } from './flavours';
 import type { V3 } from './molds';
 import { font } from './font';
 
@@ -32,14 +32,13 @@ export class Wall {
   private next: (() => void) | null = null;
 
   /** Change the colour and the word. `from` is where on the wall it starts, `reach` how far it has to go, `slow` how much longer than in the opening it may take. */
-  turn(flavour: FlavourName, text: string, where: Where, tall: boolean, from: [number, number], reach: number, still: boolean, slow: number) {
+  turn(flavour: Flavour, text: string, where: Where, tall: boolean, from: [number, number], reach: number, still: boolean, slow: number) {
     const w = this.wipe;
     if (this.moving && !still) {
       if (!this.next) { gsap.killTweensOf(w); gsap.to(w, { r: Math.max(reach, w.r), ring: 0, duration: 0.14 * slow * slow, ease: slow > 1 ? 'sine.inOut' : 'power1.in', onComplete: () => { w.r = 99; const go = this.next; this.next = null; go?.(); } }); }
       this.next = () => this.turn(flavour, text, where, tall, from, reach, still, slow); return;
     }
-    const f = FLAVOURS[flavour];
-    this.worlds = [this.worlds[1], { css: f.milk, milk: linear(f.milk), ink: linear(f.word), word: text.trim() ? this.print(text, tall) : null, where }];
+    this.worlds = [this.worlds[1], { css: flavour.milk, milk: linear(flavour.milk), ink: linear(flavour.word), word: text.trim() ? this.print(text, tall) : null, where }];
     gsap.killTweensOf(w);
     if (still) { w.r = 99; w.ring = 0; return; }
     w.x = from[0]; w.y = from[1]; w.r = 0.2; w.ring = 1;
@@ -66,15 +65,15 @@ export class Wall {
   /** A word, as large as it is ever needed. Long names take two lines on a tall screen. */
   print(text: string, tall: boolean): Print {
     const key = `${text}|${tall}|${this.most}`, had = this.prints.get(key); if (had) { had.used = ++this.clock; return had; }
-    const c = this.canvas(8, 8), g = c.getContext('2d', { willReadFrequently: true })!, font = (px: number) => { g.font = `${px}px ${Wall.font}, system-ui, sans-serif`; };
+    const c = this.canvas(8, 8), g = c.getContext('2d', { willReadFrequently: true })!, setFont = (px: number) => { g.font = `${font.weight} ${px}px ${Wall.font}, system-ui, sans-serif`; };
     const lines = tall && text.length > 9 ? halves(text) : [text], leap = 0.86;
     const span = (t: string) => { const m = g.measureText(t); return m.actualBoundingBoxLeft + m.actualBoundingBoxRight; };
-    font(200);
-    const size = Math.min((200 * this.most) / Math.max(...lines.map(span), 1), this.most * 0.36); font(size);
+    setFont(200);
+    const size = Math.min((200 * this.most) / Math.max(...lines.map(span), 1), this.most * 0.36); setFont(size);
     const pad = 20, all = lines.map((t) => g.measureText(t)), up = all[0].actualBoundingBoxAscent;
     c.width = Math.ceil(Math.max(...lines.map(span))) + pad * 2;
     c.height = Math.ceil(up + all[all.length - 1].actualBoundingBoxDescent + (lines.length - 1) * size * leap) + pad * 2;
-    font(size); g.fillStyle = '#fff';
+    setFont(size); g.fillStyle = '#fff';
     lines.forEach((t, i) => g.fillText(t, (c.width - span(t)) / 2 + all[i].actualBoundingBoxLeft, pad + up + i * size * leap));
     return this.keep(key, c, text);
   }

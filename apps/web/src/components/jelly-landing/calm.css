@@ -1,0 +1,62 @@
+/* The calmer landing (/landing-new-2). Only what differs from jelly.css: app font, smaller headings, quieter gloss. */
+.jl.calm { --fat: var(--font-jakarta), system-ui, sans-serif; --text: var(--fat); --boing: cubic-bezier(.22, 1, .36, 1); font: 500 18px/1.55 var(--text); }
+.jl.calm :is(h1, h2, h3) { font-weight: 700; line-height: 1.12; letter-spacing: -.03em; }
+.jl.calm :is(.logo, .cta, .fat, .plate, .plate b, .said, .bubble, .wish p, .does b, .talk b, .reel span, .ask input) { font-weight: 700; letter-spacing: -.02em; }
+.jl.calm h1 { font-size: clamp(36px, min(4.6vw, 8svh), 68px); }
+.jl.calm :is(h2, .who h2, .tale h2, .vows h2, .questions h2) { font-size: clamp(30px, min(3.8vw, 7svh), 54px); }
+.jl.calm .talk h3 { font-size: clamp(26px, min(2.9vw, 5.4svh), 42px); }
+.jl.calm :is(.tale, .vows) h3 { font-size: clamp(20px, 1.6vw, 24px); }
+.jl.calm .answer h3 { font-size: 18px; letter-spacing: -.01em; }
+.jl.calm .sub { font-size: clamp(17px, 1.35vw, 20px); }
+.jl.calm .does { font-size: clamp(18px, 1.6vw, 23px); }
+.jl.calm .does b, .jl.calm .talk b { font-size: 1em; }
+.jl.calm .said { font-size: clamp(17px, 1.4vw, 21px); }
+.jl.calm .bubble { font-size: clamp(17px, 1.5vw, 22px); }
+.jl.calm .wish p { font-size: clamp(18px, 1.5vw, 23px); line-height: 1.3; }
+.jl.calm :is(.nav nav a, .login, .cta) { font-size: 16px; font-weight: 600; }
+.jl.calm .logo { font-size: 22px; }
+.jl.calm .fat, .jl.calm .wish .fat { font-size: 17px; }
+.jl.calm .ask input, .jl.calm #want { font-size: 20px; }
+.jl.calm .ask label { font-size: 17px; font-weight: 500; }
+.jl.calm .hint { font-size: 16px; font-weight: 500; }
+.jl.calm .credit { font-size: 15px; font-weight: 600; }
+.jl.calm .address { font-weight: 700; }
+.jl.calm .fat:hover { transform: scale(1.03); }
+.jl.calm .fat:active { transform: scale(.97); }
+
+/* one peach button per screen */
+.jl.calm .ask .fat:not(.quiet) { background: var(--color-brand); color: var(--color-ink); }
+
+/* plain skin on buttons and panels: no painted glints */
+.jl.calm .goo :is(.glint, .glow) { display: none; }
+.jl.calm .goo :is(.s0, .s1, .s2) { stop-color: #fff; }
+.jl.calm .goo .rim { opacity: .2; stroke-width: 3; }
+.jl.calm .goo .rim.wide { display: none; }
+.jl.calm .goo.dark :is(.s0, .s1, .s2) { stop-color: var(--ink); }
+.jl.calm .goo.dark .rim { display: none; }
+
+/* sections without him */
+/* solid, so he passes behind them and never under the text */
+.jl.calm .plain { padding: clamp(56px, 9svh, 96px) max(var(--pad), (100% - 1200px) / 2); border-radius: 36px; background: var(--color-app); }
+.jl.calm .top { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px 24px; }
+.jl.calm .top > a, .jl.calm .more a { display: inline-block; line-height: 44px; margin: 0; padding: 0; font-weight: 700; text-decoration: underline; text-underline-offset: .2em; }
+.jl.calm .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr)); gap: 16px; margin-top: 24px; }
+.jl.calm .card { position: relative; display: flex; flex-direction: column; gap: 8px; padding: 24px; border: 1.5px solid var(--color-line); border-radius: 28px; background: #fff; font-size: 16px; pointer-events: auto; transition: box-shadow .3s; }
+.jl.calm .card:hover { box-shadow: var(--shadow-soft); }
+.jl.calm .card h3 { font-size: 21px; line-height: 1.25; letter-spacing: -.02em; }
+.jl.calm .card h3 a { text-decoration: none; }
+.jl.calm .card h3 a::after { content: ''; position: absolute; inset: 0; border-radius: 28px; }
+.jl.calm .card .small { font-size: 14px; font-weight: 700; color: var(--color-brand-deep); }
+.jl.calm .card .foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 12px; margin-top: auto; padding-top: 16px; }
+.jl.calm .card .foot span { color: var(--color-muted); }
+.jl.calm footer { font-size: 15px; }
+
+@media (max-width: 760px) {
+  .jl.calm .ask input, .jl.calm #want { font-size: 19px; }
+  .jl.calm .ask label { font-size: 14px; }
+  .jl.calm .fat { padding: 0 18px; font-size: 16px; }
+  .jl.calm .reel { height: clamp(230px, 46svh, 420px); }
+}
+@media (max-width: 380px) {
+  .jl.calm .bubble { padding: 0 18px; font-size: 16px; }
+}

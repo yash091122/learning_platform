@@ -1,5 +1,5 @@
-/* Site-wide constants. Change BRAND once the product name is final. */
-export const BRAND = "<NAME>";
+/* Site-wide constants. */
+export const BRAND = "Gradnex";
 
 export const CONTACT = {
   email: "hello@example.com",

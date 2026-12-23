@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
-import { Goo } from '../components/Goo';
+import { ButtonGlass, Goo } from '../components/Goo';
 import { PARADE } from '../content/roles';
 import { useJellico } from '../jellico/useJellico';
 import { HIMSELF } from '../jellico/useRoles';
@@ -23,7 +23,7 @@ export function GetJellico() {
         <form className="ask" onSubmit={(e) => { e.preventDefault(); go(); }}>
           <Goo dark />
           <div className="line"><label htmlFor="want">I want to crack</label><input id="want" value={want} placeholder={eg} maxLength={60} autoComplete="off" autoCapitalize="none" spellCheck={false} enterKeyHint="search" onChange={(e) => { setWant(e.target.value); stage.current?.tick(); }} /></div>
-          <button type="submit" className="fat">Find batches</button>
+          <button type="submit" className="fat"><ButtonGlass tinted />Find batches</button>
         </form>
       </div>
     </section>

@@ -128,7 +128,7 @@ html.jl-on {scroll-behavior: auto;}
 .jl .knobs {position: absolute; right: var(--pad); bottom: 41px; display: flex; gap: 6px;}
 .jl .knobs button {width: 46px; height: 46px; border-radius: 23px; display: grid; place-items: center; transition: transform .7s var(--boing), background-color .2s;}
 .jl .knobs button:hover {background: color-mix(in srgb, var(--ink) 13%, transparent); transform: scale(1.1, .92);}
-.jl .knobs svg {width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round;}
+.jl .knobs svg:not(.goo) {width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round;}
 @media (max-width: 1000px) {
 .jl .hero {--low: 44px; padding-bottom: var(--low);}
 .jl .hero .hint {padding: 0 48px;}

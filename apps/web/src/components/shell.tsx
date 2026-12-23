@@ -40,6 +40,7 @@ import { AppSearch, NotificationBell } from "./student/header-tools";
 import { useStaff } from "./admin/kit";
 import { refunds, applications, type Perm } from "@/lib/admin";
 import { SESSION_KEY, type Session } from "@/lib/mock-auth";
+import { BRAND } from "@/lib/site";
 import { useStored } from "@/lib/use-now";
 import { AccessDenied, MaintenanceGate } from "./system";
 import { InstallPrompt } from "./install-prompt";
@@ -373,7 +374,7 @@ function Logo({ href }: { href: string }) {
         <BoltIcon width={22} height={22} />
       </motion.span>
       <span className="text-xl font-extrabold tracking-tight">
-        &lt;NAME&gt;
+        {BRAND}
       </span>
     </Link>
   );

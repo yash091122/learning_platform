@@ -21,6 +21,7 @@ import {
   type Priority,
   type Ticket,
 } from "@/lib/admin";
+import { BRAND } from "@/lib/site";
 import { useNow, useStored } from "@/lib/use-now";
 import { BellIcon, ChatIcon, DotsIcon, EyeIcon, MailIcon, WhatsAppIcon } from "../icons";
 import { Button, Checkbox, Dialog, EmptyState, Field, SelectField, TextArea, useToast } from "../kit";
@@ -391,7 +392,7 @@ export function AdminBroadcasts() {
           <AnimatePresence initial={false}>
             {channels.includes("Email") && (
               <motion.div key="e" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, height: 0 }} className="rounded-card bg-white p-5">
-                <p className="text-xs text-muted">Email · from {"<NAME>"}</p>
+                <p className="text-xs text-muted">Email · from {BRAND}</p>
                 <p className="mt-1 font-extrabold">{title || "Subject"}</p>
                 <p className="mt-2 whitespace-pre-line text-sm">{(body || "Your message").replaceAll("{first_name}", "Aarav")}</p>
               </motion.div>

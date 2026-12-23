@@ -1,9 +1,10 @@
 // The colour of everything. The stage paints the wall behind him; the page takes its own colours from the same flavour.
 import { useEffect, type RefObject } from 'react';
-import type { Look } from '../content/story';
+import { BRAND, type Look } from '../content/story';
 import { CORE, type Stage } from '../jelly/engine';
-import { FLAVOURS } from '../jelly/flavours';
+import { FLAVOURS, redWall } from '../jelly/flavours';
 import { moldFor } from '../jelly/molds';
+import { useVariant } from '../content/variant';
 import { boxOf, find } from '../lib/dom';
 
 /** Him, small, for the browser tab: in whatever colour he is now. */
@@ -11,13 +12,15 @@ const badge = (c: string) => `data:image/svg+xml,${encodeURIComponent(`<svg xmln
 
 /** `wall` is the stop whose wall the big word is printed on. */
 export function useTheme(stage: RefObject<Stage | null>, open: boolean, { flavour, word, mold }: Look, wall: string, redrawn: number) {
+  const { fur, dots } = useVariant();
   useEffect(() => {
     if (!open) return;
-    stage.current?.theme(flavour, word, () => boxOf(find(`[data-stop="${wall}"] .wall`)));
-    const root = document.documentElement.style, c = FLAVOURS[flavour];
+    const red = dots && word === BRAND, c = red ? redWall() : FLAVOURS[flavour];
+    stage.current?.theme(c, word, () => boxOf(find(`[data-stop="${wall}"] .wall`)));
+    const root = document.documentElement.style; document.documentElement.classList.toggle('red', red);
     for (const k of ['milk', 'ink', 'jelly', 'word'] as const) root.setProperty(`--${k}`, c[k]);
-    find('meta[name=theme-color]')?.setAttribute('content', c.milk); find('link[rel=icon]')?.setAttribute('href', badge(c.jelly));
-  }, [stage, open, flavour, word, wall, redrawn]);
+    find('meta[name=theme-color]')?.setAttribute('content', c.milk); if (!fur && !dots) find('link[rel=icon]')?.setAttribute('href', badge(c.jelly));
+  }, [stage, open, flavour, word, wall, redrawn, fur, dots]);
 
   useEffect(() => { if (open) void stage.current?.become(CORE, moldFor(mold), flavour); }, [stage, open, mold, flavour]);
 }
