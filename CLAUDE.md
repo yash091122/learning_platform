@@ -94,6 +94,7 @@ Responsive at 360/768/1440; all four states; keyboard accessible; no console err
   - Forms: Zod schemas in `src/lib/validation.ts` (to be shared with the API). Shared form/UI kit: `components/kit.tsx` (Button, Field, PasswordField, Dialog/bottom sheet, Accordion, toasts, etc.).
   - Fonts: Plus Jakarta Sans + Caveat (`font-hand`) for handwritten notes.
   - Icons: `components/icons.tsx`, built from the SVG set in `public/icons` (currentColor). Avatars: `public/avatars/*.webp` (compressed from `public/avatar` SVGs); pick with `BOY(n)` / `GIRL(n)` from `lib/avatars.ts` so faces match names.
+- Logo: `BrandMark` in `components/icons.tsx` (path and downloadable-document version in `lib/site.ts`, colour `--color-logo`). Tab and app icons: `app/favicon.ico`, `app/apple-icon.png`, `public/icon-*.png`.
 - Shared components currently live in `apps/web/src/components`; move to `packages/ui` in the shared-UI phase.
 - Animation stack: Tailwind CSS v4 + Framer Motion (`motion` package, import from `motion/react`) + GSAP (`gsap`, `@gsap/react`; ScrollTrigger, SplitText, DrawSVG — all free).
   - Framer Motion: springs, hover/tap, shared-layout indicators (`layoutId`), AnimatePresence lists, pointer parallax, magnetic buttons, digit flips. Configured via `<MotionConfig reducedMotion="user">` in `components/providers.tsx`.

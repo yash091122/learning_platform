@@ -1,4 +1,5 @@
 import type { SVGProps } from "react";
+import { LOGO_PATH } from "@/lib/site";
 
 type P = SVGProps<SVGSVGElement>;
 
@@ -131,6 +132,13 @@ export const ExternalIcon = (p: P) => (
   <svg {...base(p)}>
     <path d="M14 4h6v6M20 4l-9 9" />
     <path d="M18 14v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4" />
+  </svg>
+);
+/* The Gradnex logo, in its own colours. */
+export const BrandMark = (p: P) => (
+  <svg viewBox="0 0 800 800" aria-hidden="true" {...p}>
+    <rect width="800" height="800" rx="190" className="fill-logo" />
+    <path d={LOGO_PATH} className="fill-white" />
   </svg>
 );
 export const BoltIcon = (p: P) => (

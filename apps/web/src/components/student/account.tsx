@@ -7,7 +7,7 @@ import { AnimatePresence, motion } from "motion/react";
 import { useState, type MouseEvent } from "react";
 import { download, invoiceHtml } from "@/lib/checkout";
 import { student } from "@/lib/data";
-import { BRAND, rupees, shortDate } from "@/lib/site";
+import { BRAND, LOGO_SVG, rupees, shortDate } from "@/lib/site";
 import {
   CATALOG_SLUG,
   certificates,
@@ -107,7 +107,7 @@ function EarnedCard({ c }: { c: Extract<Cert, { earned: true }> }) {
     download(
       `${c.certId}.html`,
       `<!doctype html><meta charset="utf-8"><title>${c.certId}</title><body style="font-family:system-ui,sans-serif;text-align:center;padding:80px;border:12px double #c2622b;margin:24px">
-<p style="letter-spacing:4px;color:#6f7482">CERTIFICATE OF COMPLETION</p><h1 style="font-size:44px;margin:16px 0">${esc(student.fullName)}</h1>
+${LOGO_SVG}<p style="letter-spacing:4px;color:#6f7482">CERTIFICATE OF COMPLETION</p><h1 style="font-size:44px;margin:16px 0">${esc(student.fullName)}</h1>
 <p>has completed</p><h2>${esc(course.title)}</h2><p>taught by ${esc(course.tutor)} · ${shortDate(c.issued)}</p>
 <p style="color:#6f7482;margin-top:48px">${esc(BRAND)} · ID ${c.certId} · verify at ${esc(verifyUrl())}</p><script>print()</script></body>`,
       "text/html",

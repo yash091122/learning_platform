@@ -10,7 +10,7 @@ import {
 } from "motion/react";
 import { useMemo, useState, useSyncExternalStore, type ReactNode } from "react";
 import {
-  BoltIcon,
+  BrandMark,
   BookIcon,
   CloseIcon,
   MenuIcon,
@@ -33,11 +33,11 @@ export function Logo({ dark }: { dark?: boolean }) {
       aria-label={`${BRAND} home`}
     >
       <motion.span
-        className="grid h-10 w-10 place-items-center rounded-[14px] bg-brand text-ink shadow-[0_8px_18px_-8px_var(--color-brand-deep)]"
+        className="block h-10 w-10"
         whileHover={{ rotate: [0, -14, 10, 0], scale: 1.06 }}
         transition={{ duration: 0.5 }}
       >
-        <BoltIcon width={20} height={20} />
+        <BrandMark className="h-full w-full" />
       </motion.span>
       <span
         className={`text-lg font-extrabold tracking-tight ${dark ? "text-white" : ""}`}

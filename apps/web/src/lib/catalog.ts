@@ -312,7 +312,7 @@ export const COURSES: Course[] = [
         ["Stories", ["STAR method", "Conflict and failure", "Leadership without a title"]],
         ["Practice", ["Group discussion", "Mock HR round", "Offer and salary talk"]],
       ]),
-      batches: batches(199900, [{ days: [4], time: "20:45", start: "2027-01-08", seats: [30, 12], weeks: 5 }]),
+      batches: batches(199900, [{ days: [4], time: "20:45", start: "2027-01-07", seats: [30, 12], weeks: 5 }]),
     },
     3,
   ),

@@ -2,6 +2,7 @@
 
 /* ───────── Design tokens (CLAUDE.md) ───────── */
 @theme {
+  --color-logo: #fd0101;
   --color-brand: #ffa36c;
   --color-brand-soft: #ffe9d9;
   --color-brand-deep: #c2622b;

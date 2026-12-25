@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { BrainIcon, ChatIcon, CodeIcon, FileIcon, ServerIcon, TargetIcon } from "@/components/icons";
+import { BrainIcon, BrandMark, ChatIcon, CodeIcon, FileIcon, ServerIcon, TargetIcon } from "@/components/icons";
 import { Accordion } from "@/components/kit";
 import { Avatar } from "@/components/ui";
 import { activeCourses, HOME_FAQ, TUTORS, type Course } from "@/lib/catalog";
@@ -163,7 +163,7 @@ export function Footer() {
   return (
     <footer className="mx-auto grid max-w-[1200px] gap-8 py-12 sm:grid-cols-2 lg:grid-cols-4">
       <div>
-        <p className="text-xl font-extrabold">{BRAND}</p>
+        <p className="flex items-center gap-2 text-xl font-extrabold"><BrandMark className="h-9 w-9" />{BRAND}</p>
         <a href={`mailto:${CONTACT.email}`} className="mt-1 flex min-h-11 items-center hover:underline">{CONTACT.email}</a>
       </div>
       {Object.entries(FOOTER_LINKS).map(([group, links]) => (

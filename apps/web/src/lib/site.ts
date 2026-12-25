@@ -1,5 +1,9 @@
 /* Site-wide constants. */
 export const BRAND = "Gradnex";
+/** The logo on an 800 x 800 red square: a ring cut at a slant, and the slanted bar of the G. */
+export const LOGO_PATH = "M598 199A272 272 0 1 0 598 583L519 504A160 160 0 1 1 519 278ZM407 392H567L678 503H519Z";
+/** The logo for documents people download, which cannot use our components. */
+export const LOGO_SVG = `<svg xmlns="http://www.w3.org/2000/svg" width="44" height="44" viewBox="0 0 800 800"><rect width="800" height="800" rx="190" fill="#fd0101"/><path d="${LOGO_PATH}" fill="#fff"/></svg>`;
 
 export const CONTACT = {
   email: "hello@example.com",

@@ -5,7 +5,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { AnimatePresence, motion } from "motion/react";
 import { useEffect, useState, type ReactNode } from "react";
 import { calendarFile, checkoutItem, download, firstClass, getOrder, pollOrder, quote, retryOrder, OFFERS, type Order } from "@/lib/checkout";
-import { BRAND, CONTACT, dayPattern, istTime, rupees, shortDate } from "@/lib/site";
+import { BRAND, CONTACT, dayPattern, istTime, LOGO_SVG, rupees, shortDate } from "@/lib/site";
 import { CalendarIcon, CheckIcon, FileIcon, WhatsAppIcon } from "../icons";
 import { Button, ButtonLink, EmptyState } from "../kit";
 import { burstConfetti, RollingDigits } from "../motion";
@@ -319,7 +319,7 @@ function invoiceHtml(order: Order) {
   const esc = (s: string) => s.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
   return `<!doctype html><meta charset="utf-8"><title>Invoice ${order.id}</title>
 <body style="font-family:system-ui,sans-serif;max-width:640px;margin:40px auto;color:#2b2d33">
-<h1 style="margin:0">${esc(BRAND)}</h1><p>Tax invoice · ${order.id}<br>${new Date(order.paidAt ?? Date.now()).toLocaleString("en-IN")}</p>
+${LOGO_SVG}<h1 style="margin:8px 0 0">${esc(BRAND)}</h1><p>Tax invoice · ${order.id}<br>${new Date(order.paidAt ?? Date.now()).toLocaleString("en-IN")}</p>
 <p><b>Billed to</b><br>${esc(order.payer?.name ?? "")}<br>${esc(order.payer?.email ?? "")}<br>+91 ${esc(order.payer?.phone ?? "")}</p>
 <p><b>${esc(item.course.title)}</b><br>${dayPattern(item.batch.days)} · ${istTime(item.batch.time)} IST · starts ${shortDate(item.batch.start)}</p>
 <table style="width:100%;border-collapse:collapse" cellpadding="6">
