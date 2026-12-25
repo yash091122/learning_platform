@@ -2,20 +2,25 @@
 import gsap from 'gsap';
 import { CORE, type Stage } from '../jelly/engine';
 import { boxOf, find, spotOf } from '../lib/dom';
+import { shelfId } from '../content/shelf';
 import type { Reel } from './reel';
 
 const glide = gsap.parseEase('sine.inOut'), clamp = gsap.utils.clamp;
 
 /** Put everybody in place. Tells which stop he is nearest to, and how far the big job has got. */
-export function place(stage: Stage, reel: Reel) {
+export function place(stage: Stage, reel: Reel, face: boolean) {
   // Any element marked data-stop is a stop on his way down the page. He floats in the .spot inside it.
   const H = innerHeight, stops = [...document.querySelectorAll<HTMLElement>('[data-stop]')];
   // how far down the page we are, counted in stops: each begins as it comes up over the bottom edge, together with the heading above it
   const begins = (s: HTMLElement) => (s.previousElementSibling?.matches('.say') ? s.parentElement! : s).getBoundingClientRect().top;
-  const at = stops.slice(1).reduce((sum, s) => sum + clamp(0, 1, (H * 0.96 - begins(s)) / (H * 0.9)), 0);
-  const inRow = reel.follow(stage, spotOf(find('.who .spot'))!), spotAt = (s: HTMLElement) => (s.dataset.stop === 'who' ? inRow : spotOf(s.querySelector('.spot')));
+  // he stays on his course card until it has left the screen, and only then goes on
+  const at = stops.slice(1).reduce((sum, s, i) => sum + (stops[i].dataset.stop === 'courses' ? clamp(0, 1, (H * 0.45 - begins(s)) / (H * 0.4)) : clamp(0, 1, (H * 0.96 - begins(s)) / (H * 0.9))), 0);
+  const mid = spotOf(find('.who .spot'))!, mind = face && at < 0.5 ? reel.think(stage, boxOf(find('.bust'))!, clamp(0, 1, 1 - at * 3)) : null, inRow = mind ? reel.spot(mid, 0) : reel.follow(stage, mid);
+  if (!mind) reel.clouds = [];
+  const spotAt = (s: HTMLElement) => (s.dataset.stop === 'who' ? inRow : mind && s === stops[0] ? mind : spotOf(s.querySelector('.spot')));
   const from = Math.min(Math.floor(at), stops.length - 2), k = glide(at - from), a = spotAt(stops[from]), b = spotAt(stops[from + 1]);
-  if (a && b) stage.place(CORE, { x: a.x + (b.x - a.x) * k, y: a.y + (b.y - a.y) * k, wide: a.wide + (b.wide - a.wide) * k, push: (a.push ?? 0) * (1 - k) + (b.push ?? 0) * k });
+  if (a && b) stage.place(CORE, { x: a.x + (b.x - a.x) * k, y: a.y + (b.y - a.y) * k, wide: a.wide + (b.wide - a.wide) * k, push: (a.push ?? 0) * (1 - k) + (b.push ?? 0) * k, z: (a.z ?? 0) * (1 - k) + (b.z ?? 0) * k, rides: !k && stops[from].dataset.stop === 'courses' });
+  document.querySelectorAll('.course .spot').forEach((c, i) => { if (i) stage.place(shelfId(i), { ...spotOf(c)!, rides: true }); });
   document.querySelectorAll<HTMLElement>('.team .mate').forEach((m, i) => { const s = spotOf(m); if (s) stage.place(`t${i}`, { ...s, z: 0.5 }); });
 
   const yard = boxOf(find('.hero .room'))!;

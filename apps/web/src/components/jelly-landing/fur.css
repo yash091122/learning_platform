@@ -45,3 +45,108 @@ html.jl-on.red .jl.dots :is(.hero .say, .hero .hint, .credit, .get .say, .get .h
 html.jl-on.red .jl.dots :is(.get .hint, footer) :focus-visible { outline-color: var(--word); }
 /* and the glass on it is milkier, so dark lettering stays easy to read */
 html.jl-on.red .jl.dots :is(.nav, .ask, .knobs button) > .pane { background: linear-gradient(180deg, rgb(255 255 255 / .72), rgb(255 255 255 / .5) 45%, rgb(255 255 255 / .62)); }
+
+/* On the page with the student, headings are JetBrains Mono. Its letters are wide, so they are set tighter and a little smaller. */
+.jl.glass.face :is(h1, h2, h3) { font-family: var(--font-mono-head), ui-monospace, monospace; font-weight: 800; letter-spacing: -.055em; }
+.jl.face :is(h1, h2) { font-size: clamp(38px, min(4.8vw, 8.4svh), 84px); }
+/* Its wall is white and red: all lettering is dark, on clean white glass, and what matters most is solid red. */
+.jl.face :is(.nav, .ask, .knobs button, .answer, .said, .bubble, .wish, .arrow, .courses .all) > .pane:not(.tinted) { background: linear-gradient(180deg, rgb(255 255 255 / .97), rgb(255 255 255 / .9) 45%, rgb(255 255 255 / .95)); }
+.jl.face .goo .flesh { opacity: 0; }
+.jl.face .goo .rim.wide { opacity: .07; }
+.jl.face .goo { filter: drop-shadow(0 0 1px rgb(26 5 9 / .3)) drop-shadow(0 8px 14px rgb(26 5 9 / .12)); }
+.jl.face .case span { box-shadow: 0 0 0 1px rgb(26 5 9 / .1); }
+.jl.face :has(> .pane:not(.tinted)) > .goo :is(.glow, .glint) { opacity: 0; }
+.jl.face .pane.tinted { background: var(--jelly); }
+.jl.glass.dots.face :has(> .pane.tinted) { color: #fff; }
+.jl.glass.face .plate[aria-pressed=true] { color: #fff; }
+.jl.face :is(.tale li, .tale li.on, .vows li)::before { background: var(--ink); }
+@media (min-width: 761px) { .jl.face .tale li:not(.on) { opacity: .8; } }
+@media (max-width: 760px) { .jl.face :is(h1, h2) { font-size: clamp(30px, 9.8vw, 54px); } }
+
+/* What is on the student's mind. The glass is drawn on the canvas; its name hangs on it like the chips on the course cards. */
+@media (min-width: 1000px) { .jl.face .hero .wall { left: calc(50% - min(360px, 24vw)); right: calc(50% - min(360px, 24vw)); } } /* room for the thoughts on both sides, see `think` */
+.jl .thoughts li { position: absolute; left: 0; top: 0; }
+.jl .thoughts button { position: absolute; width: var(--wide); height: var(--wide); translate: -50% -50%; border-radius: 50%; }
+.jl .thoughts span { position: absolute; left: 50%; top: calc(100% - 9px); translate: -50% 0; padding: 0 12px; border-radius: 14px; font-weight: 600; font-size: 14px; line-height: 27px; white-space: nowrap; background: #fff; box-shadow: 0 0 0 1px rgb(26 5 9 / .1), 0 5px 12px rgb(26 5 9 / .1); transition: scale .7s var(--boing), background .3s, color .3s; }
+.jl .thoughts [aria-current] span { background: var(--ink); color: #fff; font-size: 17px; line-height: 34px; padding: 0 16px; border-radius: 17px; }
+@media (hover: hover) { .jl .thoughts button:hover span { scale: 1.12; } }
+@media (max-width: 760px) { .jl .thoughts button:not([aria-current]) span { opacity: 0; } .jl .thoughts [aria-current] span { font-size: 15px; line-height: 29px; padding: 0 13px; } }
+
+/* The courses: small posters. The red and the icon are on the canvas (jelly/window.ts); the card is a rim of glass round them, with the words on top. */
+.jl .courses { padding: 104px var(--pad) 6svh; display: grid; justify-items: center; grid-template-columns: minmax(0, 1fr); }
+.jl .courses > ul { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px; width: min(1120px, 100%); margin: clamp(24px, 4svh, 44px) 0 32px; }
+.jl .course { position: relative; isolation: isolate; display: flex; flex-direction: column; gap: 6px; height: 336px; padding: 26px 26px 18px; pointer-events: auto; font-size: 16px; line-height: 1.4; transition: translate .7s var(--boing); }
+/* the rim is white, the rest is open to the canvas. The pane is 20px larger than the card on every side */
+.jl .course > .pane { -webkit-backdrop-filter: none; backdrop-filter: none; background: none; }
+.jl .course > .pane::before { content: ''; position: absolute; inset: 28px; border-radius: 30px; box-shadow: 0 0 0 100vmax #fff, inset 0 0 0 1px rgb(26 5 9 / .06); }
+.jl .course > .goo .flesh { opacity: 0; }
+.jl .course h3 { font-size: 23px; line-height: 1.12; }
+.jl .course h3 a { text-decoration: none; }
+.jl .course h3 a::after { content: ''; position: absolute; inset: 0; z-index: 1; border-radius: 38px; }
+.jl .course h3 a:focus-visible { outline: 0; }
+.jl .course h3 a:focus-visible::after { outline: 3px solid var(--ink); outline-offset: 4px; }
+.jl .course .left { align-self: flex-start; margin-top: 4px; padding: 0 12px; border-radius: 15px; font-weight: 600; font-size: 14px; line-height: 30px; background: #fff; box-shadow: inset 0 0 0 1px rgb(26 5 9 / .1); }
+.jl .course .spot { position: absolute; inset: 94px 22px 97px 44%; transition: inset .7s var(--boing); }
+/* the price and the button, in a bar like the one at the top of the page */
+.jl .course .deal { display: flex; align-items: center; justify-content: space-between; gap: 12px; height: 60px; margin: auto -8px 0; padding: 0 6px 0 20px; border-radius: 30px; background: #fff; box-shadow: 0 6px 16px color-mix(in srgb, var(--jelly) 9%, transparent), inset 0 0 0 1px rgb(26 5 9 / .07), inset 0 -8px 14px color-mix(in srgb, var(--jelly) 8%, transparent); }
+.jl .course .deal b { font: 700 26px/1.1 var(--fat); }
+.jl .course .deal s { font-size: 15px; opacity: .75; }
+/* the button opens up and says what it does when somebody points at the card */
+.jl .course .go { position: relative; isolation: isolate; flex: none; display: flex; align-items: center; justify-content: flex-end; width: 48px; height: 48px; padding-right: 12px; border-radius: 24px; transition: width .7s var(--boing); }
+.jl .course .go em { position: absolute; right: 42px; font: 700 17px/1 var(--fat); opacity: 0; translate: 10px 0; transition: opacity .15s, translate .5s var(--boing); }
+.jl .course .go svg:not(.goo) { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2.8; stroke-linecap: round; stroke-linejoin: round; }
+/* the red floods the card when somebody points at it, and the words turn white */
+.jl .course :is(h3, .when) { transition: color .3s; }
+.jl .course:is(:hover, :focus-within) :is(h3, .when) { color: #fff; }
+.jl .courses .all { padding: 0 34px; min-height: 60px; }
+.jl .course:focus-within .go { width: 102px; }
+.jl .course:focus-within .go em { opacity: 1; translate: 0 0; }
+@media (hover: hover) {
+  .jl .course:hover { translate: 0 -8px; }
+  .jl .course:hover .spot { inset: 84px 16px 93px 42%; }
+  .jl .course:hover .go { width: 102px; }
+  .jl .course:hover .go em { opacity: 1; translate: 0 0; transition-delay: .1s; }
+  .jl .course:hover .go svg:not(.goo) { animation: onward .5s cubic-bezier(.3, .8, .3, 1); }
+}
+@media (prefers-reduced-motion: reduce) { .jl .course, .jl .course * { animation: none !important; transition: none !important; } }
+@keyframes onward { 45% { translate: 22px 0; opacity: 0; } 46% { translate: -22px 0; opacity: 0; } }
+@media (max-width: 1000px) { .jl .courses > ul { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+/* on a phone they are a row to swipe through */
+@media (max-width: 700px) {
+  .jl .courses { padding: 84px 0 4svh; }
+  .jl .courses .say { padding: 0 20px; }
+  .jl .courses > ul { display: flex; gap: 14px; width: 100%; margin: 6px 0 14px; padding: 16px 20px 22px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding: 0 20px; scrollbar-width: none; pointer-events: auto; }
+  .jl .course { flex: 0 0 min(300px, 82%); scroll-snap-align: start; padding: 24px 22px 18px; }
+  .jl .course h3 { font-size: 20px; }
+  .jl .course .spot { inset: 120px 30px 98px 48%; }
+  .jl .course .deal { padding-left: 16px; gap: 6px; white-space: nowrap; }
+  .jl .course .deal b { font-size: 23px; }
+}
+/* the smallest phones: the logo and the button have to fit side by side */
+@media (max-width: 350px) {
+  .jl.face .nav { padding-left: 16px; gap: 8px; }
+  .jl.face .nav .logo { font-size: 21px; gap: 7px; }
+  .jl.face .nav .cta { padding: 0 15px; font-size: 16px; }
+}
+
+/* The waves of /landing-new-6. Where they cannot be drawn, their colours stand still. */
+.jl .waves { background: linear-gradient(#fff3f3, #ffb9b9 33%, #ff7d7d 66%, #f75050); }
+.jl .backdrop canvas { display: block; width: 100%; height: 100%; }
+/* a red button would drown in them */
+.jl.sea .courses .all > .pane.tinted { background: var(--ink); }
+
+/* /landing-new-8 by night: smoked glass instead of white, and what is most important is still solid red. */
+.jl.night { --smoke: rgb(28 17 19 / .82); --edge: rgb(255 220 216 / .16); }
+.jl.night :is(.nav, .ask, .knobs button, .answer, .said, .bubble, .wish, .arrow, .wish .fat, .ask .fat.quiet) > .pane:not(.tinted) { background: var(--smoke); }
+.jl.night .goo { filter: drop-shadow(0 10px 18px rgb(0 0 0 / .35)); }
+.jl.night .goo .rim { stroke: var(--edge); }
+.jl.night .goo .rim.wide { stroke: var(--jelly); opacity: .1; }
+.jl.night :has(> .pane.tinted) > .goo .rim:not(.wide) { stroke: rgb(255 255 255 / .35); }
+.jl.night .plate:is(button) { background: var(--smoke); box-shadow: inset 0 0 0 1px var(--edge); }
+.jl.glass.face.night .plate[aria-pressed=true] { background: var(--ink); color: var(--milk); }
+.jl.night :is(.said, .bubble, .wish)::before, .jl.night :is(.said, .bubble, .wish)::after { background: var(--smoke); box-shadow: inset 0 0 0 1px var(--edge); }
+.jl.night .thoughts span { background: var(--smoke); box-shadow: inset 0 0 0 1px var(--edge); }
+.jl.night .thoughts [aria-current] span { background: var(--ink); color: var(--milk); }
+.jl.night .course > .pane::before { box-shadow: 0 0 0 100vmax #211517, inset 0 0 0 1px var(--edge); }
+.jl.night .course :is(.left, .deal) { background: rgb(20 12 13 / .86); box-shadow: inset 0 0 0 1px var(--edge); }
+@media (prefers-reduced-transparency: reduce) { .jl.night .pane:not(.tinted) { background: #1c1113; } }

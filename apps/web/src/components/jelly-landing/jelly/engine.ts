@@ -5,6 +5,7 @@ import gsap from 'gsap';
 import { castMold, castWith, RES, ROUND, type Cast } from './bake';
 import { Body, BUBBLES } from './body';
 import type { Flat } from './flat';
+import type { Photo } from './particles';
 import { BLANK, FLAVOURS, linear, soak, type Flavour, type FlavourName } from './flavours';
 import type { Mold, V3 } from './molds';
 import { ATLAS, BRIDGES, FS, FS_POST, FS_SMALL, MAX, STRIDE, VS, WALL } from './shader';
@@ -28,7 +29,7 @@ export interface StageEvents {
 }
 export interface Look { id: string; mold: Mold; flavour: FlavourName }
 /** A place on the screen: its middle, and how wide whoever floats there is. `z` is how far in front of the others, `push` how fast a hand is moving the place sideways. */
-export interface Spot { x: number; y: number; wide: number; z?: number; push?: number }
+export interface Spot { x: number; y: number; wide: number; z?: number; push?: number; /** It is fixed to the page: whoever floats there scrolls along with it. */ rides?: boolean }
 /** What somebody in the row is called, by how many places to the right of him they stand. */
 export const inRow = (k: number) => (k ? `row${k}` : CORE);
 
@@ -94,10 +95,10 @@ export class Stage {
   yard = { left: 0, top: 0, right: 1, bottom: 9e3 };
 
   /** Find out what this PC can do, and build the stage that suits it. Add ?light to the address to see the one for PCs without a graphics card. */
-  static async open(canvas: HTMLCanvasElement, on: StageEvents, coat: Coat = 'jelly') {
+  static async open(canvas: HTMLCanvasElement, on: StageEvents, coat: Coat = 'jelly', photo?: Photo) {
     if (coat === 'fur') return new Stage(canvas, on, null, new (await import('./fur')).Fur(canvas));
     if (coat === 'dots') {
-      const dots = new (await import('./particles')).Particles(canvas); if (dots.able) return new Stage(canvas, on, null, dots);
+      const dots = new (await import('./particles')).Particles(canvas, photo); if (dots.able) return new Stage(canvas, on, null, dots);
       dots.destroy(); return new Stage(canvas, on, null, new (await import('./flat')).Flat(canvas));
     }
     const light = new URLSearchParams(location.search).has('light'), gl = light ? null : canvas.getContext('webgl2', { antialias: false, alpha: false, powerPreference: 'high-performance', failIfMajorPerformanceCaveat: true });
@@ -233,7 +234,8 @@ export class Stage {
       const s = this.spots.get(b.id), core = this.core;
       if (s) {
         const far = (DIST - (s.z ?? 0)) / DIST / this.unit;
-        b.home = this.world(s.x, s.y, s.z ?? 0); b.size = (s.wide / 2) * far; b.along = (s.push ?? 0) * far;
+        const was = b.home; b.home = this.world(s.x, s.y, s.z ?? 0); if (s.rides && !b.path && !b.fresh) for (const i of [0, 1]) b.pos[i] += (b.home[i] - was[i]) * 0.9;
+        b.carded = !!s.rides && !b.path; b.size = (s.wide / 2) * far; b.along = (s.push ?? 0) * far;
         if (b.fresh) { b.fresh = false; b.path = null; b.pos = [...b.home]; b.vel = [0, 0, 0]; }
       }
       else if (b.off) { b.home = [core.home[0] + b.off[0], core.home[1] + b.off[1], b.off[2]]; b.size = core.size; }
@@ -254,7 +256,7 @@ export class Stage {
   async prepare(mold: Mold, flavour: FlavourName) { await (this.flat ? this.flat.ready(mold, flavour) : castMold(mold)); }
 
   private aimCamera() {
-    const live = this.calm ? 0 : 1, yaw = (this.ptr.lx - 0.5) * 0.11 * live, pitch = (this.ptr.ly - 0.5) * 0.06 * live;
+    const live = this.calm || this.flat?.steady ? 0 : 1, yaw = (this.ptr.lx - 0.5) * 0.11 * live, pitch = (this.ptr.ly - 0.5) * 0.06 * live;
     const cp = Math.cos(pitch), sp = Math.sin(pitch), cy = Math.cos(yaw), sy = Math.sin(yaw);
     this.fw = [-sy * cp, -sp, -cy * cp]; this.rt = [cy, 0, -sy]; this.up = cross(this.rt, this.fw);
     this.eye = [-this.fw[0] * DIST, -this.fw[1] * DIST, -this.fw[2] * DIST];
@@ -469,7 +471,7 @@ export class Stage {
     const c = await castMold(mold);
     if (!this.bodies.includes(b) || this.asked.get(b) !== turn) return;
     if (flavour) this.paint(b, flavour, this.calm ? 0 : 0.3 * this.tempo);
-    b.work = mold.work ?? 'hop';
+    b.work = c.mold.work ?? 'hop';
     if (b.to === c) return;
     this.tweens.get(b)?.kill();
     if (b.morph > 0.5) { b.from = b.to; b.fromSlot = b.toSlot; }
@@ -597,7 +599,7 @@ export class Stage {
     const turn = (this.asked.get(last) ?? 0) + 1; this.asked.set(last, turn); last.fresh = true;
     void castMold(fresh.mold).then((k) => {
       if (this.asked.get(last) !== turn) return;
-      this.tweens.get(last)?.kill(); last.from = last.to = k; last.fromSlot = last.toSlot = this.slotOf(k); last.morph = 1; last.round = last.twirl = 0; last.work = fresh.mold.work ?? 'hop';
+      this.tweens.get(last)?.kill(); last.from = last.to = k; last.fromSlot = last.toSlot = this.slotOf(k); last.morph = 1; last.round = last.twirl = 0; last.work = k.mold.work ?? 'hop';
     });
     this.paint(last, fresh.flavour);
     return true;

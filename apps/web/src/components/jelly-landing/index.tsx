@@ -2,12 +2,12 @@
 
 // The landing page, made of jelly. Ported from Jellico by Aryan Rana (7frames_aryan), used with permission.
 // One WebGL canvas behind the whole page draws him; the sections tell him where to be. Styles: jelly.css.
-import { Bagel_Fat_One, Figtree, Fredoka } from "next/font/google";
+import { Bagel_Fat_One, Figtree, Fredoka, JetBrains_Mono } from "next/font/google";
 import { useEffect, useLayoutEffect, useRef } from "react";
 import { Liquid } from "./components/Goo";
 import { NamePlates } from "./components/NamePlates";
 import { Nav } from "./components/Nav";
-import { CALM, DOTS, FURRY, PLAYFUL, useVariant, VariantContext, type Variant } from "./content/variant";
+import { CALM, DAY, DOTS, FACE, FURRY, NERVES, NIGHT, PLAYFUL, WAVES, useVariant, VariantContext, type Variant } from "./content/variant";
 import { dress } from "./jelly/flavours";
 import { font } from "./jelly/font";
 import { JellicoProvider } from "./jellico/JellicoProvider";
@@ -19,6 +19,7 @@ import { Hero } from "./sections/Hero";
 import { HisDay } from "./sections/HisDay";
 import { HowHeSplits } from "./sections/HowHeSplits";
 import { MeetTutors } from "./sections/MeetTutors";
+import { PickCourse } from "./sections/PickCourse";
 import { Questions } from "./sections/Questions";
 import { StartingSoon } from "./sections/StartingSoon";
 import { WhoHeCanBe } from "./sections/WhoHeCanBe";
@@ -30,18 +31,20 @@ import "./fur.css";
 const bagel = Bagel_Fat_One({ weight: "400", subsets: ["latin"], variable: "--font-bagel", preload: true });
 /* Bold lettering on /landing-new-3 and -4. Variable weight, 300 to 700. */
 const fredoka = Fredoka({ subsets: ["latin"], variable: "--font-fredoka", preload: false });
+/* Headings and the big word on /landing-new-5. */
+const mono = JetBrains_Mono({ subsets: ["latin"], variable: "--font-mono-head", preload: false });
 const figtree = Figtree({ subsets: ["latin"], variable: "--font-figtree" });
 
 const THEME = ["--milk", "--ink", "--jelly", "--word"];
 
 /** Colours and lettering for the drawing code. A layout effect, so it is done before the stage is built. */
-function useDress({ calm, fur, glass }: Variant) {
+function useDress({ calm, fur, glass, face }: Variant) {
   useLayoutEffect(() => {
     dress({ calm, fur });
     const jakarta = () => getComputedStyle(document.documentElement).getPropertyValue("--font-jakarta");
-    font.fat = calm ? jakarta() : (glass ? fredoka : bagel).style.fontFamily;
-    font.weight = calm ? 800 : glass ? 700 : 400;
-  }, [calm, fur, glass]);
+    font.fat = calm ? jakarta() : (face ? mono : glass ? fredoka : bagel).style.fontFamily;
+    font.weight = calm || face ? 800 : glass ? 700 : 400;
+  }, [calm, fur, glass, face]);
 }
 
 let fresh = true;
@@ -78,7 +81,7 @@ function Landing({ variant }: { variant: Variant }) {
   useTopOnReload();
   return (
     <VariantContext value={variant}>
-      <div className={`jl ${variant.calm ? "calm" : variant.fur ? "fur" : variant.dots ? "dots" : ""} ${variant.glass ? "glass" : ""} ${bagel.variable} ${fredoka.variable} ${figtree.variable}`}>
+      <div className={`jl ${variant.calm ? "calm" : variant.fur ? "fur" : variant.dots ? "dots" : ""} ${variant.glass ? "glass" : ""} ${variant.face ? "face" : ""} ${variant.backdrop === "waves" ? "sea" : ""} ${variant.grains ?? ""} ${bagel.variable} ${fredoka.variable} ${mono.variable} ${figtree.variable}`}>
         {variant.glass && <Liquid />}
         <JellicoProvider>
           <Page />
@@ -100,6 +103,26 @@ export function ParticleLanding() {
   return <Landing variant={DOTS} />;
 }
 
+export function FaceLanding() {
+  return <Landing variant={FACE} />;
+}
+
+export function WavesLanding() {
+  return <Landing variant={WAVES} />;
+}
+
+export function NervesLanding() {
+  return <Landing variant={NERVES} />;
+}
+
+export function NightLanding() {
+  return <Landing variant={NIGHT} />;
+}
+
+export function DayLanding() {
+  return <Landing variant={DAY} />;
+}
+
 export function CalmLanding() {
   return <Landing variant={CALM} />;
 }
@@ -107,7 +130,7 @@ export function CalmLanding() {
 function Page() {
   const page = useRef<HTMLDivElement>(null),
     { open, broken } = useJellico(),
-    { calm } = useVariant();
+    { calm, face } = useVariant();
   useArrival(page, open);
   return (
     <div ref={page} className={broken ? "broken" : undefined}>
@@ -117,6 +140,7 @@ function Page() {
         <Hero />
         <WhoHeCanBe />
         {calm && <StartingSoon />}
+        {face && <PickCourse />}
         <HisDay />
         <HowHeSplits />
         <YouStayTheBoss />

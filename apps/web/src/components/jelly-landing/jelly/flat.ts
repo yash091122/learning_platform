@@ -36,7 +36,9 @@ export class Flat {
   readonly canvas = sheet(2);
   /** Pages may save themselves some work when he is drawn this way. */
   readonly light: boolean = true;
-  protected g = this.canvas.getContext('2d', { alpha: false })!;
+  /** The camera keeps still when the pointer moves, because what is on the page has to stay round what is drawn. */
+  protected fixed = false; get steady() { return this.fixed; }
+  protected g: CanvasRenderingContext2D;
   protected k = 1; protected w = 1; protected h = 1;
   private masters = new Map<string, Promise<void>>(); private raw = new Map<string, CanvasImageSource>();
   private pics = new Map<string, Pic>(); private shades = new Map<string, Pic>();
@@ -45,8 +47,8 @@ export class Flat {
   private tints = new WeakMap<Body, { now: FlavourName; was: FlavourName; t: number }>();
   private shown = ''; private last: Box | null = null; private then = 0;
 
-  /** It lies over the other canvas, which goes on catching the pointer. */
-  constructor(under: HTMLCanvasElement) { this.canvas.className = under.className; this.canvas.style.pointerEvents = 'none'; this.canvas.ariaHidden = 'true'; under.after(this.canvas); }
+  /** It lies over the other canvas, which goes on catching the pointer. `clear`: there is something to see behind the wall. */
+  constructor(under: HTMLCanvasElement, clear = false) { this.g = this.canvas.getContext('2d', { alpha: clear })!; this.canvas.className = under.className; this.canvas.style.pointerEvents = 'none'; this.canvas.ariaHidden = 'true'; under.after(this.canvas); }
   destroy() { this.canvas.remove(); }
 
   resize(w: number, h: number, k: number) { this.w = w; this.h = h; this.k = k; this.canvas.width = Math.round(w * k); this.canvas.height = Math.round(h * k); this.shown = ''; }
@@ -89,9 +91,9 @@ export class Flat {
   async ready(mold: Mold, flavour: FlavourName) { await this.cast(mold); this.pic(nameOf(mold), flavour); }
 
   /** His colour in the air behind him. */
-  private shade(f: FlavourName) {
+  protected shade(f: FlavourName, hex = FLAVOURS[f].jelly) {
     const had = this.shades.get(f); if (had) return had;
-    const c = sheet(64), g = c.getContext('2d')!, r = g.createRadialGradient(32, 32, 0, 32, 32, 32), hex = FLAVOURS[f].jelly;
+    const c = sheet(64), g = c.getContext('2d')!, r = g.createRadialGradient(32, 32, 0, 32, 32, 32);
     for (const [at, a] of [[0, '4a'], [0.35, '38'], [0.7, '12'], [1, '00']] as const) r.addColorStop(at, hex + a);
     g.fillStyle = r; g.fillRect(0, 0, 64, 64); this.shades.set(f, c); return c;
   }
@@ -115,16 +117,23 @@ export class Flat {
       g.clip(); this.world(wall, next); g.restore();
     } else this.world(wall, next);
 
-    for (const b of s.bodies) { const [x, y, u] = s.see(b.at), r = b.scale * u * 1.75; g.drawImage(this.shade(b.flavour), x - r + b.scale * u * 0.16, y - r + b.scale * u * 0.3, 2 * r, 2 * r); }
+    for (const b of s.bodies) if (!b.carded) { const [x, y, u] = s.see(b.at), r = b.scale * u * 1.75; g.drawImage(this.shade(b.flavour), x - r + b.scale * u * 0.16, y - r + b.scale * u * 0.3, 2 * r, 2 * r); }
     for (const n of s.strands) this.strand(n, s);
     const all = [...s.bodies.map((b) => ({ z: b.at[2], draw: () => this.body(b, s, dt) })), ...s.drops.map((d) => ({ z: d.pos[2], draw: () => this.drop(d, s) }))];
     for (const one of all.sort((a, b) => a.z - b.z)) one.draw();
     g.restore();
   }
 
+  /** How strongly the big word is printed. */
+  protected printed = 0.93;
+  /** The big word, as it is painted on the wall. */
+  protected lettering(pic: HTMLCanvasElement): HTMLCanvasElement { return pic; }
+  /** The wall itself, without its word. */
+  protected ground(css: string) { this.g.fillStyle = css; this.g.fillRect(0, 0, this.w, this.h); }
+
   private world(wall: Wall, one: Wall['worlds'][number]) {
-    const { g } = this, b = wall.box(one); g.fillStyle = one.css; g.fillRect(0, 0, this.w, this.h);
-    if (b && one.word?.pic && b.y < this.h && b.y + b.h > 0) { g.globalAlpha = 0.93; g.drawImage(one.word.pic, b.x, b.y, b.w, b.h); g.globalAlpha = 1; }
+    const { g } = this, b = wall.box(one); this.ground(one.css);
+    if (b && one.word?.pic && b.y < this.h && b.y + b.h > 0) { g.globalAlpha = this.printed; g.drawImage(this.lettering(one.word.pic), b.x, b.y, b.w, b.h); g.globalAlpha = 1; }
   }
 
   /** The part of the screen that anything of him is in. */
