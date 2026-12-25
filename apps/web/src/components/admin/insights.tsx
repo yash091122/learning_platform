@@ -19,7 +19,7 @@ import {
 import { fill, MESSAGES, SAMPLE } from "@/lib/messages";
 import { BRAND } from "@/lib/site";
 import { useNow, useStored } from "@/lib/use-now";
-import { CheckIcon, ExternalIcon, LockIcon } from "../icons";
+import { BrandMark, CheckIcon, ExternalIcon, LockIcon } from "../icons";
 import {
   Button,
   EmptyState,
@@ -622,8 +622,9 @@ export function AdminSettings() {
         />
         <div>
           <p className="mb-1.5 text-sm font-semibold">Logo</p>
-          <p className="flex min-h-12 items-center rounded-2xl bg-white px-4 text-sm text-muted">
-            Upload arrives with file storage (R2). Using the bolt mark for now.
+          <p className="flex min-h-12 items-center gap-3 rounded-2xl bg-white px-4 text-sm text-muted">
+            <BrandMark className="h-7 w-7 shrink-0" />
+            Changing it here arrives with file storage (R2).
           </p>
         </div>
       </div>

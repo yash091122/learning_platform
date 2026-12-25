@@ -9,6 +9,7 @@ import {
   BellIcon,
   BookIcon,
   BoltIcon,
+  BrandMark,
   CalendarIcon,
   ChartIcon,
   ChatIcon,
@@ -367,11 +368,11 @@ function Logo({ href }: { href: string }) {
   return (
     <Link href={href} className="group flex items-center gap-2.5 rounded-2xl">
       <motion.span
-        className="grid h-11 w-11 place-items-center rounded-2xl bg-brand text-ink shadow-soft"
+        className="block h-11 w-11"
         whileHover={{ rotate: [0, -12, 12, 0], scale: 1.08 }}
         transition={{ duration: 0.5 }}
       >
-        <BoltIcon width={22} height={22} />
+        <BrandMark className="h-full w-full" />
       </motion.span>
       <span className="text-xl font-extrabold tracking-tight">
         {BRAND}

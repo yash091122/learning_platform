@@ -7,7 +7,7 @@ import { AnimatePresence, motion } from "motion/react";
 import { useState, type ComponentType, type SVGProps } from "react";
 import { BRAND } from "@/lib/site";
 import {
-  BoltIcon,
+  BrandMark,
   CheckIcon,
   LinkedInIcon,
   LinkIcon,
@@ -107,9 +107,7 @@ export function ShareSheet({
             className="absolute -right-8 -top-10 -z-10 h-32 w-32 rounded-full bg-white/20"
           />
           <span className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider opacity-80">
-            <span className="grid h-6 w-6 place-items-center rounded-lg bg-white/30">
-              <BoltIcon width={13} height={13} />
-            </span>
+            <BrandMark className="h-6 w-6" />
             {card.eyebrow}
           </span>
           <p className="mt-2 text-xl font-extrabold leading-tight">

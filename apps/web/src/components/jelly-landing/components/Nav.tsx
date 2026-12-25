@@ -1,6 +1,7 @@
 import gsap from 'gsap';
 import { useEffect, useRef } from 'react';
 import Link from 'next/link';
+import { BrandMark } from '@/components/icons';
 import { BRAND } from '../content/story';
 import { useJellico } from '../jellico/useJellico';
 import { Goo } from './Goo';
@@ -19,12 +20,12 @@ function slide(bead: HTMLElement, to: HTMLElement | null) {
 
 export function Nav() {
   const { scene, open } = useJellico(), links = useRef<HTMLElement>(null), bead = useRef<HTMLSpanElement>(null);
-  const here = scene.split('-')[0], home = () => slide(bead.current!, links.current!.querySelector<HTMLElement>('[aria-current]'));
+  const here = scene === 'courses' ? 'who' : scene.split('-')[0], home = () => slide(bead.current!, links.current!.querySelector<HTMLElement>('[aria-current]'));
   useEffect(home, [here, open]);
   return (
     <header className="nav" onPointerLeave={home}>
       <Goo />
-      <a className="logo" href="#be">{BRAND}</a>
+      <a className="logo" href="#be"><BrandMark className="mark" />{BRAND}</a>
       <nav ref={links} aria-label="On this page">
         <span ref={bead} className="bead" />
         {LINKS.map(([id, text]) => (

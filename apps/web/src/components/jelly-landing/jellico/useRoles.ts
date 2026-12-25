@@ -35,35 +35,38 @@ export interface Roles {
 }
 
 export function useRoles(stage: RefObject<Stage | null>, reel: Reel, open: boolean, scene: string): Roles {
-  const [role, setRole] = useState(HIMSELF), [pieces, setPieces] = useState<Piece[]>([]), [picked, setPicked] = useState<string | null>(null);
+  const { calm, face, called } = useVariant();
+  const [role, setRole] = useState(face ? PARADE[0] : HIMSELF), [pieces, setPieces] = useState<Piece[]>([]), [picked, setPicked] = useState<string | null>(null);
   const [typed, setTyped] = useState(''), [taught, setTaught] = useState(0), [auto, setAuto] = useState(() => !still());
   const turn = useRef(-1), now = useRef(role); now.current = role;
 
   const be = useCallback((r: Role, who: string | null = null) => {
-    if (!who) { setRole(r); const i = PARADE.indexOf(r); if (i >= 0) turn.current = i; return; }
+    if (!who) { setRole(r); reel.word = called(r); const i = PARADE.indexOf(r); if (i >= 0) turn.current = i; return; }
     setTaught(2); void stage.current?.become(who, moldFor(r.mold), r.flavour); setPieces((p) => p.map((x) => (x.id === who ? { ...x, role: r } : x)));
-  }, [stage]);
+  }, [stage, reel, called]);
   const next = useCallback((who: string | null = null) => {
+    if (face) return reel.go(1); // on to his next thought
     turn.current = (turn.current + 1) % PARADE.length; be(PARADE[turn.current], who);
-  }, [be]);
+  }, [be, face, reel]);
   const together = useCallback(async () => { setPicked(null); setTyped(''); await stage.current?.gather(); setPieces([]); }, [stage]);
 
-  const { calm } = useVariant(), stay = calm ? STAY * 2 : STAY;
+  const stay = calm ? STAY * 2 : STAY;
   // at the top he tries things on by himself, unless somebody is typing or playing with him
   useEffect(() => {
-    if (!auto || !open || typed || pieces.length || scene !== 'be') return;
+    reel.turning = face && auto && !typed;
+    if (face || !auto || !open || typed || pieces.length || scene !== 'be') return;
     let t = 0; const go = () => { const s = stage.current; if (s && !document.hidden && s.idleFor > 3.5) next(); t = window.setTimeout(go, stay * 1000); };
     t = window.setTimeout(go, turn.current < 0 ? 1800 : stay * 600);
     return () => clearTimeout(t);
-  }, [stage, auto, open, typed, pieces.length, scene, next, stay]);
+  }, [stage, reel, face, auto, open, typed, pieces.length, scene, next, stay]);
 
-  // in the row he has to be one of them, and whoever comes to the middle is him
+  // in the row, and on the student's mind, he has to be one of them, and whoever comes to the middle is him
   useEffect(() => {
-    if (scene !== 'who') return;
+    if (scene !== 'who' && !(face && scene === 'be')) return;
     const r = PARADE.includes(now.current) ? now.current : PARADE.find((p) => p.mold === now.current.mold) ?? PARADE[Math.max(turn.current, 0)];
     if (r !== now.current) { setTyped(''); be(r); }
-    reel.start(r); reel.onTurn = be;
-  }, [reel, scene, be]);
+    reel.start(r); reel.word = called(r); reel.called = called; reel.onTurn = be;
+  }, [reel, scene, be, face, called]);
 
   // and he becomes what is typed, as it is typed
   useEffect(() => {
@@ -80,6 +83,7 @@ export function useRoles(stage: RefObject<Stage | null>, reel: Reel, open: boole
       const s = stage.current; if (!s || !open) return;
       s.hopUp(id);
       if (id.startsWith('t')) return; // somebody from the team, hard at work
+      if (face && scene === 'be') { setTyped(''); reel.go(id === CORE ? 1 : Number(id.replace('row', ''))); return; }
       if (id === CORE) { if (!picked && scene === 'be') { setTyped(''); next(); } setPicked(null); } else if (picked === id) { setTyped(''); next(id); } else { setPicked(id); setTyped(''); }
     },
     pinch(id) { setPieces((p) => [...p, { id, role: now.current }]); setPicked(id); setTyped(''); setTaught((n) => Math.max(n, 1)); },

@@ -40,6 +40,8 @@ export class Body {
   along = 0;
   /** Just joined the row as somebody new: no need to fly there from the other end. */
   fresh = false;
+  /** It stands on a card, which has a shadow of its own. */
+  carded = false;
 
   yaw = new Spring(0, 1.6, 0.35); pitch = new Spring(0, 2, 0.3); roll = new Spring(0, 2.1, 0.22);
   spin = 0; twirl = 0;

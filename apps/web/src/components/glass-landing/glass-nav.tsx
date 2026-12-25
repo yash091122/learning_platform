@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
+import { BrandMark } from "@/components/icons";
 import { BRAND, PUBLIC_NAV } from "@/lib/site";
 import { GlassLayer } from "./glass-layer";
 import s from "./glass.module.css";
@@ -27,7 +28,7 @@ export function GlassNav() {
     <header className="sticky top-4 z-20 mx-auto w-full max-w-[1040px]">
       <nav aria-label="Main" className={`${s.host} flex min-h-16 items-center justify-between gap-2 px-3`}>
         <GlassLayer />
-        <Link href="/" className={`${LINK} text-lg font-extrabold`}>{BRAND}</Link>
+        <Link href="/" className={`${LINK} gap-2 text-lg font-extrabold`}><BrandMark className="h-8 w-8" />{BRAND}</Link>
         <ul className="hidden items-center lg:flex">
           {PUBLIC_NAV.map(({ href, label }) => <li key={href}><Link href={href} className={LINK}>{label}</Link></li>)}
         </ul>

@@ -3,6 +3,7 @@ import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { ButtonGlass, Goo } from '../components/Goo';
 import { PARADE } from '../content/roles';
+import { batchesFor } from '../content/shelf';
 import { useJellico } from '../jellico/useJellico';
 import { HIMSELF } from '../jellico/useRoles';
 
@@ -10,7 +11,7 @@ import { HIMSELF } from '../jellico/useRoles';
 export function GetJellico() {
   const { stage, role } = useJellico(), router = useRouter(), [want, setWant] = useState('');
   const eg = (role === HIMSELF ? PARADE[0] : role).word;
-  const go = () => { stage.current?.cheer(); router.push(`/courses?q=${encodeURIComponent(want.trim() || eg)}`); };
+  const go = () => { stage.current?.cheer(); router.push(want.trim() ? `/courses?q=${encodeURIComponent(want.trim())}` : batchesFor(eg)); };
   return (
     <section className="get" id="get" data-stop="get">
       <div className="say">
