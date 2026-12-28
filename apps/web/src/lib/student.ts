@@ -24,14 +24,14 @@ export function to24(t: string) {
 export function untilText(ms: number) {
   const abs = Math.abs(ms);
   const m = Math.round(abs / 60000);
-  const txt = m < 60 ? `${m} min` : m < 60 * 24 ? `${Math.round(m / 60)} hr` : `${Math.round(m / 1440)} days`;
+  const txt = m < 60 ? `${m} min` : m < 60 * 24 ? `${Math.round(m / 60)} hr` : m < 60 * 36 ? "1 day" : `${Math.round(m / 1440)} days`;
   return ms >= 0 ? `in ${txt}` : `${txt} ago`;
 }
 const dateFmt = new Intl.DateTimeFormat("en-IN", { weekday: "short", day: "numeric", month: "short" });
 const timeFmt = new Intl.DateTimeFormat("en-IN", { hour: "numeric", minute: "2-digit" });
 export const fmtDate = (t: number) => dateFmt.format(t);
-export const fmtTime = (t: number) => timeFmt.format(t);
-export const fmtDateTime = (t: number) => `${dateFmt.format(t)}, ${timeFmt.format(t)}`;
+export const fmtTime = (t: number) => timeFmt.format(t).replace(/\s/, "\u00a0");
+export const fmtDateTime = (t: number) => `${dateFmt.format(t)}, ${fmtTime(t)}`;
 export const clock = (secs: number) => {
   const s = Math.max(0, Math.floor(secs));
   const h = Math.floor(s / 3600);
@@ -360,7 +360,8 @@ export const threads: Thread[] = [
     ],
   },
 ];
-export const AI_DAILY_LIMIT = 20;
+/** Unlimited for the demo; the real limit is 20 a day. */
+export const AI_DAILY_LIMIT: number = Infinity;
 
 /* ───────── certificates ───────── */
 export type Cert =

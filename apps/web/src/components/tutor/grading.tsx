@@ -16,6 +16,7 @@ import { Avatar } from "../ui";
 import { Bar, Chip, PageHead, Panel, PillTabs } from "../student/kit";
 import { Uploader, type UpFile } from "../student/uploader";
 import { gradeOf, useGrades, type Grade } from "./kit";
+import { Glass } from "../glass";
 
 type NewAssignment = TAssignment & { createdLocal: true };
 function useAssignments() {
@@ -48,7 +49,8 @@ export function AssignmentsHome() {
             const due = now ? now + a.dueDay * DAY_MS : 0;
             return (
               <motion.li key={a.id} layout initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0, transition: { delay: i * 0.04 } }}>
-                <Link href={`/tutor/assignments/${a.id}`} className="group block rounded-card border-[1.5px] border-white bg-white/85 p-5 transition-transform hover:-translate-y-1">
+                <Link href={`/tutor/assignments/${a.id}`} className="wob relative group block rounded-card p-5 transition-transform hover:-translate-y-1">
+                  <Glass most={32} />
                   <div className="flex items-start justify-between gap-3">
                     <span className="min-w-0">
                       <span className="block text-xs font-bold uppercase tracking-wider text-muted">{b.name}</span>
@@ -222,40 +224,43 @@ export function GradingScreen({ id }: { id: string }) {
       ) : (
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-[260px_minmax(0,1fr)_320px] lg:items-start">
           {/* left: submissions, pending first */}
-          <nav aria-label="Submissions" className={`${mobileView ? "hidden" : ""} rounded-card border-[1.5px] border-white bg-white/80 p-2 lg:block lg:max-h-[calc(100dvh-10rem)] lg:overflow-y-auto`}>
-            <ul className="space-y-1">
-              {subs.map((s) => {
-                const st = getTStudent(s.studentId)!;
-                const g = gradeOf(s, grades);
-                const on = current?.id === s.id;
-                return (
-                  <li key={s.id} className="flex items-center gap-1">
-                    <span className="pl-1">
-                      <Checkbox label={<span className="sr-only">Select {st.name}</span>} checked={picked.includes(s.id)} onChange={(c) => setPicked(c ? [...picked, s.id] : picked.filter((x) => x !== s.id))} />
-                    </span>
-                    <button
-                      onClick={() => (setSel(s.id), setMobileView(true))}
-                      aria-current={on ? "true" : undefined}
-                      className={`relative flex min-h-14 min-w-0 flex-1 items-center gap-2 rounded-2xl px-2 text-left text-sm ${on ? "text-white" : "hover:bg-app"}`}
-                    >
-                      {on && <motion.span layoutId="sub-sel" className="absolute inset-0 rounded-2xl bg-ink" transition={{ type: "spring", stiffness: 420, damping: 32 }} />}
-                      <span className="relative">
-                        <Avatar seed={st.seed} size={30} ring={false} />
+          <div className={`wob relative ${mobileView ? "hidden" : ""} lg:block`}>
+            <Glass most={32} />
+            <nav aria-label="Submissions" className="rounded-card p-2 lg:max-h-[calc(100dvh-10rem)] lg:overflow-y-auto">
+              <ul className="space-y-1">
+                {subs.map((s) => {
+                  const st = getTStudent(s.studentId)!;
+                  const g = gradeOf(s, grades);
+                  const on = current?.id === s.id;
+                  return (
+                    <li key={s.id} className="flex items-center gap-1">
+                      <span className="pl-1">
+                        <Checkbox label={<span className="sr-only">Select {st.name}</span>} checked={picked.includes(s.id)} onChange={(c) => setPicked(c ? [...picked, s.id] : picked.filter((x) => x !== s.id))} />
                       </span>
-                      <span className="relative min-w-0 flex-1">
-                        <span className="block truncate font-bold">{st.name}</span>
-                        <span className={`block text-xs ${on ? "text-white/60" : "text-muted"}`}>
-                          {s.ago}
-                          {s.late && " · late"}
+                      <button
+                        onClick={() => (setSel(s.id), setMobileView(true))}
+                        aria-current={on ? "true" : undefined}
+                        className={`relative flex min-h-14 min-w-0 flex-1 items-center gap-2 rounded-2xl px-2 text-left text-sm ${on ? "text-white" : "hover:bg-app"}`}
+                      >
+                        {on && <motion.span layoutId="sub-sel" className="absolute inset-0 rounded-2xl bg-ink" transition={{ type: "spring", stiffness: 420, damping: 32 }} />}
+                        <span className="relative">
+                          <Avatar seed={st.seed} size={30} ring={false} />
                         </span>
-                      </span>
-                      <span className="relative text-xs font-extrabold">{g ? (g.status === "returned" ? "↩" : `${g.marks}/${a.maxMarks}`) : <span className="h-2 w-2 rounded-full bg-brand inline-block" aria-label="Not graded" />}</span>
-                    </button>
-                  </li>
-                );
-              })}
-            </ul>
-          </nav>
+                        <span className="relative min-w-0 flex-1">
+                          <span className="block truncate font-bold">{st.name}</span>
+                          <span className={`block text-xs ${on ? "text-white/60" : "text-muted"}`}>
+                            {s.ago}
+                            {s.late && " · late"}
+                          </span>
+                        </span>
+                        <span className="relative text-xs font-extrabold">{g ? (g.status === "returned" ? "↩" : `${g.marks}/${a.maxMarks}`) : <span className="h-2 w-2 rounded-full bg-brand inline-block" aria-label="Not graded" />}</span>
+                      </button>
+                    </li>
+                  );
+                })}
+              </ul>
+            </nav>
+          </div>
 
           {current && (
             <>
@@ -376,7 +381,7 @@ function MarksPanel({ a, late, existing, onPublish, onNext }: { a: TAssignment; 
       ) : (
         <Field label="Marks" type="number" min={0} max={a.maxMarks} value={total} onChange={(e) => setTotal(Math.min(a.maxMarks, Number(e.target.value)))} />
       )}
-      <div className="mt-4 flex items-end justify-between rounded-2xl bg-ink p-4 text-white">
+      <div className="mt-4 flex items-end justify-between rounded-2xl bg-press p-4 text-white">
         <span className="text-sm text-white/70">
           Total
           {penalty > 0 && <span className="block text-xs text-warning">−{penalty} late penalty</span>}

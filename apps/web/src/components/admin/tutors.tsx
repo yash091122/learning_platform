@@ -13,6 +13,7 @@ import { Button, Dialog, EmptyState, Field, TextArea, useToast } from "../kit";
 import { Chip, PageHead, Panel, PillTabs } from "../student/kit";
 import { Avatar } from "../ui";
 import { ago, Confirm, csv, DataTable, Guard, StatusChip, useAudit, usePatches } from "./kit";
+import { Glass } from "../glass";
 
 const APP_CHIP: Record<AppStatus, ["brand" | "violet" | "butter" | "mint" | "danger", string]> = { new: ["brand", "New"], review: ["violet", "In review"], info: ["butter", "Needs info"], approved: ["mint", "Approved"], rejected: ["danger", "Rejected"] };
 const APP_TABS = ["New", "In review", "Needs info", "Approved", "Rejected", "All"] as const;
@@ -43,7 +44,8 @@ export function TutorApplications() {
             <ul className="space-y-2.5">
               {shown.map((a, i) => (
                 <motion.li key={a.id} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.04 }}>
-                  <button onClick={() => setOpenId(a.id)} aria-current={a.id === openId} className={`flex w-full items-center gap-3 rounded-[24px] border-[1.5px] p-4 text-left transition-colors ${a.id === openId ? "border-ink bg-white" : "border-white bg-white/80 hover:bg-white"}`}>
+                  <button onClick={() => setOpenId(a.id)} aria-current={a.id === openId} className={`wob relative flex w-full items-center gap-3 rounded-[24px] p-4 text-left ${a.id === openId ? "[--rim:var(--color-ink)]" : ""}`}>
+                    <Glass most={24} />
                     <Avatar seed={a.seed} size={44} ring={false} />
                     <span className="min-w-0 flex-1">
                       <b className="block truncate">{a.name}</b>

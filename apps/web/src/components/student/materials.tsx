@@ -1,5 +1,6 @@
 "use client";
 
+import { Liquid } from "../liquid-glass";
 import { AnimatePresence, motion } from "motion/react";
 import { useMemo, useState } from "react";
 import { courses } from "@/lib/data";
@@ -7,6 +8,7 @@ import { courseTone, materials, type Material } from "@/lib/student";
 import { ExternalIcon, EyeIcon, LockIcon, UploadIcon } from "../icons";
 import { Button, Dialog, EmptyState, useToast } from "../kit";
 import { Chip, CourseTag, KindIcon, SearchBox } from "./kit";
+import { Glass } from "../glass";
 
 export function MaterialList({ courseId }: { courseId?: string }) {
   const [q, setQ] = useState("");
@@ -38,14 +40,15 @@ export function MaterialList({ courseId }: { courseId?: string }) {
           {groups.map(([cid, sessions], gi) => (
             <motion.section key={cid} initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: gi * 0.08 }} aria-label={courses.find((c) => c.id === cid)?.title}>
               {!courseId && (
-                <h2 className="mb-3 flex items-center gap-2 text-lg font-extrabold">
+                <h2 className="mb-3 flex flex-wrap items-center gap-x-2 text-lg [&>:first-child]:shrink-0 [&>:first-child]:whitespace-nowrap font-extrabold">
                   <CourseTag id={cid} tone={courseTone(cid)} />
                   <span>{courses.find((c) => c.id === cid)?.title}</span>
                 </h2>
               )}
               <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                 {[...sessions.entries()].map(([session, items]) => (
-                  <div key={session} className="rounded-card border-[1.5px] border-white bg-white/75 p-4 backdrop-blur sm:p-5">
+                  <div key={session} className="wob relative rounded-card p-4 sm:p-5">
+                    <Glass most={32} />
                     <p className="text-xs font-bold uppercase tracking-wider text-muted">Class · {session}</p>
                     <ul className="mt-3 space-y-2">
                       {items.map((m) => (
@@ -61,7 +64,7 @@ export function MaterialList({ courseId }: { courseId?: string }) {
                               {!m.download && m.kind !== "link" && " · View only"}
                             </p>
                           </div>
-                          <button onClick={() => open(m)} aria-label={`${m.kind === "link" ? "Open" : "Preview"} ${m.name}`} className="grid h-11 w-11 place-items-center rounded-full bg-ink/5 hover:bg-ink hover:text-white">
+                          <button onClick={() => open(m)} aria-label={`${m.kind === "link" ? "Open" : "Preview"} ${m.name}`} className="grid h-11 w-11 place-items-center rounded-full bg-ink/5 hover:bg-ink hover:text-white"><Liquid clear />
                             {m.kind === "link" ? <ExternalIcon width={17} height={17} /> : <EyeIcon width={18} height={18} />}
                           </button>
                           {m.kind !== "link" &&
@@ -70,7 +73,7 @@ export function MaterialList({ courseId }: { courseId?: string }) {
                                 onClick={() => toast({ tone: "success", text: `Downloading ${m.name}` })}
                                 aria-label={`Download ${m.name}`}
                                 className="grid h-11 w-11 place-items-center rounded-full bg-brand text-ink hover:bg-brand-deep hover:text-white"
-                              >
+                              ><Liquid />
                                 <UploadIcon width={17} height={17} className="rotate-180" />
                               </button>
                             ) : (

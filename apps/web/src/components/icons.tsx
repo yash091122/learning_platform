@@ -1,4 +1,5 @@
 import type { SVGProps } from "react";
+import { LOGO_PATH } from "@/lib/site";
 
 type P = SVGProps<SVGSVGElement>;
 
@@ -133,6 +134,13 @@ export const ExternalIcon = (p: P) => (
     <path d="M18 14v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4" />
   </svg>
 );
+/* The Gradnex logo, in its own colours. */
+export const BrandMark = (p: P) => (
+  <svg viewBox="0 0 800 800" aria-hidden="true" {...p}>
+    <rect width="800" height="800" rx="190" className="fill-logo" />
+    <path d={LOGO_PATH} className="fill-white" />
+  </svg>
+);
 export const BoltIcon = (p: P) => (
   <svg {...base({ fill: "currentColor", stroke: "none", ...p })}>
     <path d="M13.5 2 5 13.5h6L10 22l9-12h-6.2z" />
@@ -148,6 +156,11 @@ export const DotsIcon = (p: P) => (
     <circle cx="5" cy="12" r="2" />
     <circle cx="12" cy="12" r="2" />
     <circle cx="19" cy="12" r="2" />
+  </svg>
+);
+export const MinusIcon = (p: P) => (
+  <svg {...base(p)}>
+    <path d="M5 12h14" />
   </svg>
 );
 export const ChevronDown = (p: P) => (
@@ -267,6 +280,16 @@ export const WifiOffIcon = (p: P) => (
 export const ChevronRight = (p: P) => (
   <svg {...base(p)}>
     <path d="M9 5l7 7-7 7" />
+  </svg>
+);
+export const VoiceIcon = (p: P) => (
+  <svg {...base(p)}>
+    <path d="M3 10.5v3M7.5 7.5v9M12 4v16M16.5 7.5v9M21 10.5v3" />
+  </svg>
+);
+export const ThumbIcon = (p: P) => (
+  <svg {...base(p)}>
+    <path d="M7 10v11M7 10l4.2-7.2a2.4 2.4 0 0 1 3 3L13.4 9H19a2 2 0 0 1 2 2.4l-1.5 7.9A2 2 0 0 1 17.5 21H4a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1h3" />
   </svg>
 );
 export const PlusIcon = (p: P) => (

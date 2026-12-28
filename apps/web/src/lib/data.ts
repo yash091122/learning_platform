@@ -8,6 +8,7 @@ export type Tone = "dark" | "violet" | "peach" | "mint";
 export type Course = {
   id: string;
   category: string;
+  cover: string; // the catalog course whose pictures its card shows
   overline: string;
   title: string;
   tone: Tone;
@@ -24,12 +25,11 @@ export type Course = {
 
 const mod = (title: string, lessons: string[]) => ({ title, lessons });
 
-export const categories = ["All", "DSA", "Aptitude", "System Design", "Interviews"] as const;
-
 export const courses: Course[] = [
   {
     id: "dsa-mastery",
     status: "ongoing",
+    cover: "dsa-placement-sprint",
     batch: "Mon, Wed, Fri · 7 PM",
     pending: ["1 assignment", "1 test"],
     category: "DSA",
@@ -53,6 +53,7 @@ export const courses: Course[] = [
   {
     id: "quant-aptitude",
     status: "ongoing",
+    cover: "quant-and-reasoning",
     batch: "Tue, Thu · 9 PM",
     pending: ["1 test"],
     category: "Aptitude",
@@ -75,6 +76,7 @@ export const courses: Course[] = [
   {
     id: "system-design",
     status: "ongoing",
+    cover: "system-design-for-freshers",
     batch: "Tue, Sat · 6:30 PM",
     pending: ["1 assignment"],
     category: "System Design",
@@ -96,8 +98,9 @@ export const courses: Course[] = [
   {
     id: "hr-interviews",
     status: "ongoing",
+    cover: "hr-and-behavioral-lab",
     batch: "Thu · 8:45 PM",
-    pending: ["1 late"],
+    pending: ["1 late assignment"],
     category: "Interviews",
     overline: "Speak with confidence",
     title: "HR & behavioural interview lab",
@@ -116,8 +119,9 @@ export const courses: Course[] = [
   {
     id: "core-cs",
     status: "upcoming",
+    cover: "core-cs-crash-course",
     batch: "Mon, Wed · 8 PM · starts in 9 days",
-    category: "DSA",
+    category: "Core CS",
     overline: "Starts soon",
     title: "Core CS: OS, DBMS & networks",
     tone: "violet",
@@ -135,8 +139,9 @@ export const courses: Course[] = [
   {
     id: "resume-clinic",
     status: "completed",
+    cover: "resume-that-gets-shortlisted",
     batch: "Sat · 11 AM · finished",
-    category: "Interviews",
+    category: "Resume",
     overline: "Completed",
     title: "Resume clinic: get shortlisted",
     tone: "mint",
@@ -154,12 +159,6 @@ export const courses: Course[] = [
 
 export const ongoingCourses = courses.filter((c) => c.status === "ongoing");
 export const getStudentCourse = (id: string) => courses.find((c) => c.id === id);
-
-export const monthly = [
-  { month: "Sept", lessons: 23, tone: "brand" },
-  { month: "Oct", lessons: 43, tone: "violet" },
-  { month: "Nov", lessons: 12, tone: "muted" },
-] as const;
 
 export const weekly = [
   { day: "Mon", value: 39 },
@@ -207,7 +206,5 @@ export const scheduleByDay: Record<number, ClassItem[]> = {
 
 /* Stat card mini charts: last 7 days, Monday first. */
 export const weekDays = ["M", "T", "W", "T", "F", "S", "S"];
-export const lessonsByDay = [8, 12, 6, 14, 10, 16, 12];
-export const hoursByDay = [4, 6, 5, 8, 7, 9, 11];
 export const attendanceByWeek = [84, 88, 86, 90, 89, 93, 92];
 export const testsByWeek = [1, 2, 1, 3, 2, 2, 3];

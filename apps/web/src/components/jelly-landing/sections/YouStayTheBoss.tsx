@@ -8,13 +8,14 @@ import { moldFor } from '../jelly/molds';
 
 /** How he behaves. He asks before he does anything big, and you can try saying yes or no to him. */
 export function YouStayTheBoss() {
-  const { bossTitle } = useVariant();
+  const { bossTitle, face } = useVariant();
   const { stage } = useJellico(), [turn, setTurn] = useState(0), [said, setSaid] = useState<'yes' | 'no' | null>(null);
   const first = useRef<HTMLButtonElement>(null), wish = WISHES[turn % WISHES.length];
 
   const answer = (a: 'yes' | 'no') => {
     const s = stage.current; setSaid(a); first.current?.focus({ preventScroll: true }); // the other button is about to go
-    void s?.become(CORE, moldFor(wish[a][2])); if (a === 'yes') s?.cheer(); else s?.hopUp();
+    const shape = face && wish[a][2] === 'clock' ? 'calendar' : wish[a][2]; // among the solid things the clock is a pair of flashcards
+    void s?.become(CORE, moldFor(shape)); if (a === 'yes') s?.cheer(); else s?.hopUp();
   };
   const more = () => { setSaid(null); setTurn(turn + 1); void stage.current?.become(CORE, moldFor('ball')); };
 

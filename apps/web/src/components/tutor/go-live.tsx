@@ -2,6 +2,7 @@
 
 /* T-08 Go Live setup: class info, stream setup (browser or OBS), pre-checks, backup link, then Start class. */
 
+import { Liquid } from "../liquid-glass";
 import { useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "motion/react";
 import { useEffect, useRef, useState } from "react";
@@ -118,10 +119,10 @@ export function GoLiveSetup({ s }: { s: TSession }) {
             <AnimatePresence mode="wait">
               {mode === "Browser" ? (
                 <motion.div key="b" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="mt-4 space-y-4">
-                  <div className="relative aspect-video overflow-hidden rounded-3xl bg-ink">
+                  <div className="relative grid min-h-60 overflow-hidden rounded-3xl bg-ink sm:aspect-video">
                     <video ref={video} autoPlay muted playsInline className={`h-full w-full -scale-x-100 object-cover ${cam.stream ? "" : "hidden"}`} />
                     {!cam.stream && (
-                      <div className="absolute inset-0 grid place-items-center p-6 text-center text-white">
+                      <div className="grid place-items-center p-6 text-center text-white sm:absolute sm:inset-0">
                         <div>
                           <VideoIcon width={36} height={36} className="mx-auto opacity-70" />
                           <p className="mt-3 font-bold">{cam.error === "denied" ? "Camera and mic are blocked" : cam.error === "missing" ? "No camera or mic found" : cam.error === "unsupported" ? "This browser cannot stream" : "Preview your camera"}</p>
@@ -133,7 +134,7 @@ export function GoLiveSetup({ s }: { s: TSession }) {
                       </div>
                     )}
                     {testing && cam.stream && (
-                      <span className="absolute left-3 top-3 inline-flex items-center gap-1.5 rounded-pill bg-violet px-3 py-1 text-xs font-extrabold text-white">
+                      <span className="absolute left-3 top-3 inline-flex items-center gap-1.5 rounded-pill bg-violet-deep px-3 py-1 text-xs font-extrabold text-white">
                         <EyeIcon width={13} height={13} /> Private test stream
                       </span>
                     )}
@@ -290,7 +291,7 @@ function CopyRow({ label, value, secret }: { label: string; value: string; secre
             }
           }}
           className="min-h-10 rounded-pill bg-ink px-4 text-sm font-bold text-white"
-        >
+        ><Liquid />
           Copy
         </button>
       </div>

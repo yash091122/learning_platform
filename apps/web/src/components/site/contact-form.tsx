@@ -5,6 +5,7 @@ import { useRef, useState } from "react";
 import { contactSchema, fieldErrors } from "@/lib/validation";
 import { Button, Field, SelectField, TextArea, useToast } from "../kit";
 import { burstConfetti } from "../motion";
+import { Glass } from "../glass";
 
 const TOPICS = ["Pick a topic", "Choosing a course", "Payments and refunds", "Live classes", "Certificates", "Something else"];
 const COOLDOWN = 60_000; // the API rate-limits too; this just stops double sends
@@ -42,7 +43,8 @@ export function ContactForm() {
   };
 
   return (
-    <div className="relative rounded-[32px] border-[1.5px] border-white bg-white/85 p-5 shadow-[0_30px_60px_-40px_rgb(43_45_51/0.6)] backdrop-blur sm:p-8">
+    <div className="wob relative rounded-[32px] p-5 sm:p-8">
+      <Glass most={32} />
       <AnimatePresence mode="wait">
         {ticket ? (
           <motion.div key="ok" initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} className="py-8 text-center" role="status">

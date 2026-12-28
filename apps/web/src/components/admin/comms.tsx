@@ -2,6 +2,7 @@
 
 /* AD-15 Content (CMS), AD-16 Broadcasts, AD-18 Support tickets */
 
+import { Liquid } from "../liquid-glass";
 import Link from "next/link";
 import { AnimatePresence, motion, Reorder } from "motion/react";
 import { Fragment, useRef, useState, type ReactNode } from "react";
@@ -28,6 +29,7 @@ import { Button, Checkbox, Dialog, EmptyState, Field, SelectField, TextArea, use
 import { Chip, PageHead, Panel, PillTabs } from "../student/kit";
 import { Avatar, Segmented, Toggle } from "../ui";
 import { ago, Confirm, Guard, StatusChip, useAudit, usePatches, useStaff } from "./kit";
+import { Glass } from "../glass";
 
 /* ═════════ tiny markdown: **bold**, *italic*, ## heading, - list, [text](https://…). Rendered as React, never as HTML. */
 function inline(text: string): ReactNode[] {
@@ -391,7 +393,8 @@ export function AdminBroadcasts() {
           </p>
           <AnimatePresence initial={false}>
             {channels.includes("Email") && (
-              <motion.div key="e" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, height: 0 }} className="rounded-card bg-white p-5">
+              <motion.div key="e" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, height: 0 }} className="wob relative rounded-card p-5">
+                <Glass most={32} />
                 <p className="text-xs text-muted">Email · from {BRAND}</p>
                 <p className="mt-1 font-extrabold">{title || "Subject"}</p>
                 <p className="mt-2 whitespace-pre-line text-sm">{(body || "Your message").replaceAll("{first_name}", "Aarav")}</p>
@@ -423,7 +426,8 @@ export function AdminBroadcasts() {
         {list.map((raw) => {
           const b = stats(raw);
           return (
-            <li key={b.id} className="rounded-card border-[1.5px] border-white bg-white/85 p-5">
+            <li key={b.id} className="wob relative rounded-card p-5">
+              <Glass most={32} />
               <div className="flex flex-wrap items-start justify-between gap-2">
                 <div className="min-w-0">
                   <p className="font-extrabold">{b.title}</p>
@@ -502,7 +506,8 @@ export function AdminSupport() {
                 const overdue = (t.priority === "urgent" && t.hoursAgo > 1) || (t.priority === "high" && t.hoursAgo > 4);
                 return (
                   <li key={t.id}>
-                    <button onClick={() => setOpenId(t.id)} aria-current={t.id === openId} className={`w-full rounded-[24px] border-[1.5px] p-4 text-left transition-colors ${t.id === openId ? "border-ink bg-white" : "border-white bg-white/80 hover:bg-white"}`}>
+                    <button onClick={() => setOpenId(t.id)} aria-current={t.id === openId} className={`wob relative w-full rounded-[24px] p-4 text-left ${t.id === openId ? "[--rim:var(--color-ink)]" : ""}`}>
+                      <Glass most={24} />
                       <span className="flex items-center justify-between gap-2 text-xs text-muted">
                         <span className="font-mono">{t.id}</span>
                         <span className={overdue && t.status !== "closed" ? "font-bold text-danger" : ""}>{ago(t.hoursAgo)}</span>
@@ -559,12 +564,12 @@ function TicketThread({ t, onBack, onPatch }: { t: T; onBack: () => void; onPatc
       </div>
       <div className="mt-3 flex flex-wrap gap-2">
         {u && (
-          <Link href={`/admin/users/${u.id}`} className="inline-flex min-h-11 items-center gap-2 rounded-pill bg-white px-3 text-sm font-bold hover:bg-app">
+          <Link href={`/admin/users/${u.id}`} className="inline-flex min-h-11 items-center gap-2 rounded-pill bg-white px-3 text-sm font-bold hover:bg-app"><Liquid clear />
             <Avatar seed={u.seed} size={26} ring={false} /> {u.name}
           </Link>
         )}
         {t.orderId && (
-          <Link href={`/admin/payments?q=${t.orderId}`} className="inline-flex min-h-11 items-center rounded-pill bg-white px-3 font-mono text-xs font-bold hover:bg-app">
+          <Link href={`/admin/payments?q=${t.orderId}`} className="inline-flex min-h-11 items-center rounded-pill bg-white px-3 font-mono text-xs font-bold hover:bg-app"><Liquid clear />
             {t.orderId}
           </Link>
         )}

@@ -1,5 +1,6 @@
 "use client";
 
+import { Liquid } from "../liquid-glass";
 import Link from "next/link";
 import { AnimatePresence, motion } from "motion/react";
 import { useState } from "react";
@@ -8,12 +9,13 @@ import { shortDate } from "@/lib/site";
 import { SearchIcon, ShareIcon } from "../icons";
 import { Button, EmptyState } from "../kit";
 import { ShareSheet } from "../share";
+import { Glass } from "../glass";
 
 const TONE = {
-  peach: "bg-brand",
-  violet: "bg-violet",
-  dark: "bg-ink text-white",
-  mint: "bg-mint",
+  peach: "bg-[linear-gradient(150deg,var(--color-brand-soft),var(--color-blush))]",
+  violet: "bg-[linear-gradient(150deg,white,var(--color-butter))]",
+  dark: "bg-[linear-gradient(150deg,var(--color-ink-2),var(--color-ink))] text-white",
+  mint: "bg-[linear-gradient(150deg,var(--color-violet-soft),var(--color-butter))]",
 } as const;
 
 export function ShareButton({
@@ -31,8 +33,8 @@ export function ShareButton({
       <button
         aria-label={`Share “${title}”`}
         onClick={() => setOpen(true)}
-        className={`relative z-10 grid h-11 w-11 place-items-center rounded-full bg-white/90 text-ink transition-transform hover:scale-110 ${className}`}
-      >
+        className={`z-10 grid h-11 w-11 place-items-center rounded-full bg-white/90 text-ink ${className}`}
+      ><Liquid clear />
         <ShareIcon width={18} height={18} />
       </button>
       <ShareSheet
@@ -144,7 +146,8 @@ export function BlogIndex() {
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: i * 0.06 }}
                 >
-                  <article className="group relative flex h-full flex-col rounded-[28px] border-[1.5px] border-white bg-white/80 p-2 transition-shadow hover:shadow-lift">
+                  <article className="wob group relative flex h-full flex-col rounded-[28px] p-2">
+                    <Glass most={28} />
                     <div
                       className={`relative h-28 rounded-[22px] ${TONE[p.tone]}`}
                     >

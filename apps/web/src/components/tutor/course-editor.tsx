@@ -3,6 +3,7 @@
 /* T-03 Course editor (Basics, Syllabus, Pricing, Media, Details, SEO) with autosave and a
    submit checklist. T-04 Syllabus builder lives in the Syllabus tab. */
 
+import { Liquid } from "../liquid-glass";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { AnimatePresence, motion, Reorder, useDragControls } from "motion/react";
@@ -16,6 +17,7 @@ import { burstConfetti } from "../motion";
 import { Chip, PageHead, Panel } from "../student/kit";
 import { useTCourses } from "./course-store";
 import { COURSE_CHIP, money, TONE_BG } from "./kit";
+import { Glass } from "../glass";
 
 const TABS = ["Basics", "Syllabus", "Pricing", "Media", "Details", "SEO"] as const;
 type Tab = (typeof TABS)[number];
@@ -322,7 +324,8 @@ function ModuleRow({ m, i, open, onToggle, onChange, onRemove, onBulk }: { m: Mo
   const mins = m.lectures.reduce((a, l) => a + (l.mins || 0), 0);
   const setLec = (id: string, patch: Partial<Lecture>) => onChange({ lectures: m.lectures.map((l) => (l.id === id ? { ...l, ...patch } : l)) });
   return (
-    <Reorder.Item value={m} dragListener={false} dragControls={drag} className="rounded-card border-[1.5px] border-white bg-white/80 backdrop-blur" whileDrag={{ scale: 1.02, boxShadow: "0 24px 48px -20px rgb(43 45 51 / 0.45)" }}>
+    <Reorder.Item value={m} dragListener={false} dragControls={drag} className="wob relative rounded-card" whileDrag={{ scale: 1.02 }}>
+      <Glass most={32} />
       <div className="flex items-center gap-2 p-3">
         <Handle onPointerDown={(e) => drag.start(e)} label={`Drag to move module ${i + 1}`} />
         <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-brand-soft text-sm font-extrabold text-brand-deep">{String(i + 1).padStart(2, "0")}</span>
@@ -349,10 +352,10 @@ function ModuleRow({ m, i, open, onToggle, onChange, onRemove, onBulk }: { m: Mo
                 ))}
               </Reorder.Group>
               <div className="mt-3 flex flex-wrap gap-2">
-                <button onClick={() => onChange({ lectures: [...m.lectures, { id: rid(), title: "", desc: "", mins: 60 }] })} className="inline-flex min-h-11 items-center gap-1.5 rounded-pill bg-ink px-4 text-sm font-bold text-white">
+                <button onClick={() => onChange({ lectures: [...m.lectures, { id: rid(), title: "", desc: "", mins: 60 }] })} className="inline-flex min-h-11 items-center gap-1.5 rounded-pill bg-ink px-4 text-sm font-bold text-white"><Liquid />
                   <PlusIcon width={15} height={15} /> Lecture
                 </button>
-                <button onClick={onBulk} className="inline-flex min-h-11 items-center rounded-pill bg-ink/5 px-4 text-sm font-bold hover:bg-ink/10">
+                <button onClick={onBulk} className="inline-flex min-h-11 items-center rounded-pill bg-ink/5 px-4 text-sm font-bold hover:bg-ink/10"><Liquid clear />
                   Paste a list
                 </button>
                 <button onClick={onRemove} className="ml-auto inline-flex min-h-11 items-center rounded-pill px-4 text-sm font-bold text-danger hover:bg-danger/10">
@@ -496,7 +499,7 @@ function Media({ c, set }: Edit) {
             )}
           </div>
           <div className="space-y-2">
-            <label className="flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-pill bg-ink px-4 text-sm font-bold text-white focus-within:ring-4 focus-within:ring-brand-soft">
+            <label className="flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-pill bg-ink px-4 text-sm font-bold text-white focus-within:ring-4 focus-within:ring-brand-soft"><Liquid />
               <UploadIcon width={16} height={16} /> Upload image
               <input type="file" accept="image/png,image/jpeg,image/webp" className="sr-only" onChange={(e) => pick(e.target.files?.[0])} />
             </label>

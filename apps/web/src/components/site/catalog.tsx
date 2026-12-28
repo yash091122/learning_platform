@@ -1,31 +1,28 @@
 "use client";
 
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
+/* The catalog: search, a row of topics, and the course cards. The rest of the filters wait in a sheet.
+   Everything chosen is kept in the address, so a link opens the same list. */
+import { usePathname, useSearchParams } from "next/navigation";
 import { AnimatePresence, motion } from "motion/react";
-import { useMemo, useState, type ReactNode } from "react";
-import { activeCourses, CATEGORIES, TUTORS, type Course } from "@/lib/catalog";
-import { CloseIcon, FilterIcon, SearchIcon, StarIcon } from "../icons";
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { activeCourses, CATEGORIES, type Category, type Course } from "@/lib/catalog";
+import { CloseIcon, FilterIcon, SearchIcon } from "../icons";
 import { Button, Dialog, EmptyState, Field, TextArea, useToast } from "../kit";
-import { CourseTile, CourseTileSkeleton } from "./course-tile";
+import { CourseCardSkeleton } from "../course-card";
+import { CourseTile } from "./course-tile";
 
-const PAGE = 12;
+const PAGE = 24;
 const PRICES = [
   { id: "u3", label: "Under ₹3,000", test: (p: number) => p < 300000 },
   { id: "3-5", label: "₹3,000 – ₹5,000", test: (p: number) => p >= 300000 && p <= 500000 },
   { id: "5p", label: "Above ₹5,000", test: (p: number) => p > 500000 },
 ];
-const RATINGS = [
-  { id: "4.8", label: "4.8 and up" },
-  { id: "4.5", label: "4.5 and up" },
-];
-const LEVELS = ["Beginner", "Intermediate", "Advanced"];
-const LANGS = ["English", "Hinglish", "Hindi"];
-const SORTS = [
-  { id: "relevance", label: "Most relevant" },
-  { id: "rating", label: "Top rated" },
-  { id: "price-asc", label: "Lowest price" },
-  { id: "price-desc", label: "Highest price" },
-  { id: "start", label: "Starts soonest" },
+const SORTS: { id: string; label: string; by: (a: Course, b: Course) => number }[] = [
+  { id: "relevance", label: "Most relevant", by: (a, b) => b.students * b.rating - a.students * a.rating },
+  { id: "rating", label: "Top rated", by: (a, b) => b.rating - a.rating },
+  { id: "price-asc", label: "Lowest price", by: (a, b) => a.pricePaise - b.pricePaise },
+  { id: "price-desc", label: "Highest price", by: (a, b) => b.pricePaise - a.pricePaise },
+  { id: "start", label: "Starts soonest", by: (a, b) => firstStart(a).localeCompare(firstStart(b)) },
 ];
 
 /* "2027-01" → "Jan 2027" */
@@ -36,236 +33,173 @@ const monthLabel = (ym: string) => {
 const MONTHS = [...new Set(activeCourses.flatMap((c) => c.batches.map((b) => b.start.slice(0, 7))))].sort();
 const firstStart = (c: Course) => c.batches.filter((b) => b.seatsLeft > 0).map((b) => b.start).sort()[0] ?? "9999";
 
-type Key = "category" | "price" | "rating" | "level" | "lang" | "start" | "tutor";
-const MULTI: Key[] = ["category", "level", "lang"];
+type Key = "price" | "level" | "lang" | "start";
+const same = (v: string) => ({ id: v, label: v });
+const FILTERS: { key: Key; title: string; options: { id: string; label: string }[]; test: (c: Course, v: string) => boolean }[] = [
+  { key: "price", title: "Price", options: PRICES, test: (c, v) => PRICES.find((p) => p.id === v)?.test(c.pricePaise) ?? true },
+  { key: "level", title: "Level", options: ["Beginner", "Intermediate", "Advanced"].map(same), test: (c, v) => c.level === v },
+  { key: "lang", title: "Language", options: ["English", "Hinglish", "Hindi"].map(same), test: (c, v) => c.language === v },
+  { key: "start", title: "Starts in", options: MONTHS.map((id) => ({ id, label: monthLabel(id) })), test: (c, v) => c.batches.some((b) => b.start.startsWith(v)) },
+];
 
 export function Catalog() {
   const params = useSearchParams();
-  const router = useRouter();
   const pathname = usePathname();
   const [sheet, setSheet] = useState(false);
   const [request, setRequest] = useState(false);
 
   const q = params.get("q") ?? "";
-  const sort = params.get("sort") ?? "relevance";
-  const shown = Number(params.get("n") ?? PAGE);
-  const list = (k: Key) => (params.get(k) ?? "").split(",").filter(Boolean);
+  const topic = params.get("category");
+  const sort = SORTS.find((s) => s.id === params.get("sort")) ?? SORTS[0];
+  const shown = Number(params.get("n")) || PAGE;
 
+  /* The list is all here, so the address changes without asking the server. */
   const update = (patch: Record<string, string | null>) => {
-    const next = new URLSearchParams(params);
-    for (const [k, v] of Object.entries(patch)) {
+    const next = new URLSearchParams(window.location.search);
+    for (const [k, v] of Object.entries({ n: null, ...patch })) {
       if (v) next.set(k, v);
       else next.delete(k);
     }
-    if (!("n" in patch)) next.delete("n");
-    const s = next.toString();
-    router.replace(s ? `${pathname}?${s}` : pathname, { scroll: false });
+    window.history.replaceState(null, "", next.size ? `${pathname}?${next}` : pathname);
   };
-  const toggle = (k: Key, v: string) => {
-    if (!MULTI.includes(k)) return update({ [k]: params.get(k) === v ? null : v });
-    const cur = list(k);
-    update({ [k]: (cur.includes(v) ? cur.filter((x) => x !== v) : [...cur, v]).join(",") || null });
-  };
+  const reset = () => window.history.replaceState(null, "", pathname);
 
-  const results = useMemo(() => {
-    const s = q.trim().toLowerCase();
-    const cats = list("category");
-    const levels = list("level");
-    const langs = list("lang");
-    const price = PRICES.find((p) => p.id === params.get("price"));
-    const rating = Number(params.get("rating") ?? 0);
-    const start = params.get("start");
-    const tutor = params.get("tutor");
-    const out = activeCourses.filter(
+  const words = q.trim().toLowerCase();
+  const on = FILTERS.flatMap((f) => {
+    const v = params.get(f.key);
+    const option = f.options.find((o) => o.id === v);
+    return option ? [{ ...f, ...option }] : [];
+  });
+  const results = activeCourses
+    .filter(
       (c) =>
-        (!s || `${c.title} ${c.short} ${c.category} ${c.learn.join(" ")}`.toLowerCase().includes(s)) &&
-        (!cats.length || cats.includes(c.category)) &&
-        (!levels.length || levels.includes(c.level)) &&
-        (!langs.length || langs.includes(c.language)) &&
-        (!price || price.test(c.pricePaise)) &&
-        c.rating >= rating &&
-        (!start || c.batches.some((b) => b.start.startsWith(start))) &&
-        (!tutor || c.tutor === tutor),
-    );
-    const by: Record<string, (a: Course, b: Course) => number> = {
-      rating: (a, b) => b.rating - a.rating,
-      "price-asc": (a, b) => a.pricePaise - b.pricePaise,
-      "price-desc": (a, b) => b.pricePaise - a.pricePaise,
-      start: (a, b) => firstStart(a).localeCompare(firstStart(b)),
-      relevance: (a, b) => b.students * b.rating - a.students * a.rating,
-    };
-    return out.sort(by[sort] ?? by.relevance);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [params]);
-
-  /* active chips */
-  const chips: { k: Key; v: string; label: string }[] = [
-    ...list("category").map((v) => ({ k: "category" as Key, v, label: v })),
-    ...list("level").map((v) => ({ k: "level" as Key, v, label: v })),
-    ...list("lang").map((v) => ({ k: "lang" as Key, v, label: v })),
-    ...(params.get("price") ? [{ k: "price" as Key, v: params.get("price")!, label: PRICES.find((p) => p.id === params.get("price"))?.label ?? "" }] : []),
-    ...(params.get("rating") ? [{ k: "rating" as Key, v: params.get("rating")!, label: `Rated ${params.get("rating")}+` }] : []),
-    ...(params.get("start") ? [{ k: "start" as Key, v: params.get("start")!, label: `Starts ${monthLabel(params.get("start")!)}` }] : []),
-    ...(params.get("tutor") ? [{ k: "tutor" as Key, v: params.get("tutor")!, label: TUTORS.find((t) => t.slug === params.get("tutor"))?.name ?? "" }] : []),
-  ];
-  const clearAll = () => router.replace(q ? `${pathname}?q=${encodeURIComponent(q)}` : pathname, { scroll: false });
-
-  const filters = <Filters list={list} get={(k) => params.get(k)} toggle={toggle} />;
+        (!words || `${c.title} ${c.short} ${c.category} ${c.learn.join(" ")}`.toLowerCase().includes(words)) &&
+        (!topic || c.category === topic) &&
+        on.every((f) => f.test(c, f.id)),
+    )
+    .sort(sort.by);
+  const visible = results.slice(0, shown);
+  const clearFilters = () => update({ sort: null, ...Object.fromEntries(FILTERS.map((f) => [f.key, null])) });
 
   return (
     <div className="mx-auto max-w-6xl px-5 sm:px-8">
-      {/* search + sort row */}
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-        <label className="relative flex-1">
-          <span className="sr-only">Search courses</span>
-          <SearchIcon width={20} height={20} className="pointer-events-none absolute left-5 top-1/2 z-10 -translate-y-1/2 text-muted" />
-          <input
-            type="search"
-            defaultValue={q}
-            key={q}
-            onKeyDown={(e) => e.key === "Enter" && update({ q: e.currentTarget.value.trim() || null })}
-            onBlur={(e) => e.currentTarget.value.trim() !== q && update({ q: e.currentTarget.value.trim() || null })}
-            placeholder="Search a topic, like graphs or SQL"
-            className="h-14 w-full rounded-pill border-[1.5px] border-white bg-white/85 pl-13 pr-5 text-base font-medium shadow-[0_14px_30px_-22px_rgb(43_45_51/0.5)] outline-none backdrop-blur placeholder:text-muted/80 focus:border-brand"
-          />
-        </label>
-        <div className="flex gap-2">
-          <button
-            onClick={() => setSheet(true)}
-            className="inline-flex min-h-12 shrink-0 items-center justify-center gap-2 rounded-pill bg-ink px-5 font-bold text-white lg:hidden"
-          >
-            <FilterIcon width={18} height={18} /> Filters
-            {!!chips.length && <span className="grid h-6 min-w-6 place-items-center rounded-full bg-brand px-1 text-xs text-ink">{chips.length}</span>}
-          </button>
-          <label className="relative min-w-0 flex-1 sm:flex-none">
-            <span className="sr-only">Sort by</span>
-            <select
-              value={sort}
-              onChange={(e) => update({ sort: e.target.value === "relevance" ? null : e.target.value })}
-              className="h-12 w-full appearance-none rounded-pill border-[1.5px] border-ink/15 bg-white/80 pl-5 pr-10 text-[15px] font-bold outline-none focus:border-brand sm:w-56"
-            >
-              {SORTS.map((s) => (
-                <option key={s.id} value={s.id}>
-                  {s.label}
-                </option>
-              ))}
-            </select>
-            <span aria-hidden className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-xs">
-              ▼
-            </span>
-          </label>
+      <motion.div
+        initial={{ opacity: 0, y: 24 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ type: "spring", stiffness: 150, damping: 20, delay: 0.25 }}
+        className="relative mx-auto mt-7 flex h-16 max-w-xl items-center rounded-pill bg-white pr-2 shadow-soft transition-shadow focus-within:ring-2 focus-within:ring-brand sm:mt-9"
+      >
+        <SearchBox q={q} onSearch={(v) => update({ q: v || null })} />
+        <button
+          onClick={() => setSheet(true)}
+          aria-label={on.length ? `Filters, ${on.length} on` : "Filters"}
+          className="inline-flex h-12 shrink-0 items-center gap-2 rounded-pill bg-brand-soft px-4 text-[15px] font-semibold transition-colors hover:bg-blush"
+        >
+          <FilterIcon width={18} height={18} />
+          <span className="max-sm:sr-only">Filters</span>
+          {!!on.length && <span className="grid h-6 min-w-6 place-items-center rounded-full bg-press px-1 text-xs text-white">{on.length}</span>}
+        </button>
+      </motion.div>
+
+      <Topics value={topic} onPick={(category) => update({ category })} />
+
+      <section aria-labelledby="results" className="mt-6 sm:mt-8">
+        <div className={words || on.length ? "mb-4 flex min-h-11 flex-wrap items-center gap-2" : "sr-only"}>
+          <h2 id="results" aria-live="polite" className="mr-2 font-sans! text-base font-semibold! tracking-normal! text-muted">
+            {results.length} {results.length === 1 ? "course" : "courses"}
+            {q ? ` for “${q}”` : ", all live"}
+          </h2>
+          <AnimatePresence initial={false} mode="popLayout">
+            {on.map((f) => (
+              <motion.button
+                key={f.key}
+                layout
+                initial={{ opacity: 0, scale: 0.6 }}
+                animate={{ opacity: 1, scale: 1 }}
+                exit={{ opacity: 0, scale: 0.6 }}
+                onClick={() => update({ [f.key]: null })}
+                className="inline-flex min-h-11 items-center gap-1.5 rounded-pill bg-white pl-4 pr-3 text-sm font-semibold transition-colors hover:bg-blush"
+                aria-label={`Remove filter ${f.label}`}
+              >
+                {f.label} <CloseIcon width={14} height={14} />
+              </motion.button>
+            ))}
+          </AnimatePresence>
         </div>
-      </div>
 
-      {/* quick category chips */}
-      <div className="no-scrollbar -mx-5 mt-4 flex gap-2 overflow-x-auto px-5 sm:mx-0 sm:flex-wrap sm:px-0" role="group" aria-label="Quick topic filters">
-        {CATEGORIES.map((c) => {
-          const on = list("category").includes(c);
-          return (
-            <motion.button
-              key={c}
-              whileTap={{ scale: 0.94 }}
-              onClick={() => toggle("category", c)}
-              aria-pressed={on}
-              className={`relative min-h-11 shrink-0 rounded-pill px-4 text-sm font-bold transition-colors ${on ? "text-white" : "bg-white/70 text-ink hover:bg-white"}`}
-            >
-              {on && <motion.span layoutId={`qc-${c}`} className="absolute inset-0 rounded-pill bg-ink" />}
-              <span className="relative">{c}</span>
-            </motion.button>
-          );
-        })}
-      </div>
-
-      <div className="mt-8 grid gap-8 lg:grid-cols-[240px_1fr]">
-        <aside className="hidden lg:block" aria-label="Filters">
-          <div className="sticky top-28 rounded-[28px] border-[1.5px] border-white bg-white/70 p-5 backdrop-blur">{filters}</div>
-        </aside>
-
-        <section aria-live="polite" aria-label="Results">
-          <div className="flex flex-wrap items-center gap-2">
-            <p className="mr-2 text-sm font-semibold text-muted">
-              {results.length} {results.length === 1 ? "course" : "courses"}
-              {q && (
-                <>
-                  {" "}
-                  for “<span className="text-ink">{q}</span>”
-                </>
-              )}
-            </p>
-            <AnimatePresence initial={false}>
-              {chips.map((c) => (
-                <motion.button
-                  key={`${c.k}-${c.v}`}
-                  layout
-                  initial={{ opacity: 0, scale: 0.6 }}
+        {results.length ? (
+          <ul className="grid gap-4 sm:grid-cols-2 md:grid-cols-3 lg:gap-5 xl:grid-cols-4">
+            <AnimatePresence mode="popLayout">
+              {visible.map((c, i) => (
+                <motion.li
+                  key={c.slug}
+                  layout="position"
+                  initial={{ opacity: 0, scale: 0.94 }}
                   animate={{ opacity: 1, scale: 1 }}
-                  exit={{ opacity: 0, scale: 0.6 }}
-                  onClick={() => toggle(c.k, c.v)}
-                  className="inline-flex min-h-9 items-center gap-1.5 rounded-pill bg-brand-soft py-1 pl-3 pr-2 text-sm font-bold text-ink hover:bg-brand"
-                  aria-label={`Remove filter ${c.label}`}
+                  exit={{ opacity: 0, scale: 0.9, transition: { duration: 0.18 } }}
+                  transition={{ type: "spring", stiffness: 190, damping: 24 }}
                 >
-                  {c.label} <CloseIcon width={14} height={14} />
-                </motion.button>
+                  {/* the rise is a box of its own: a card that comes back while it is leaving would miss it */}
+                  <motion.div
+                    className="h-full"
+                    initial={{ opacity: 0, y: 56 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: true }}
+                    transition={{ type: "spring", stiffness: 150, damping: 21, delay: (i % 4) * 0.06 }}
+                  >
+                    <CourseTile course={c} />
+                  </motion.div>
+                </motion.li>
               ))}
             </AnimatePresence>
-            {!!chips.length && (
-              <button onClick={clearAll} className="min-h-9 px-2 text-sm font-bold text-brand-deep hover:underline">
-                Clear all
-              </button>
-            )}
-          </div>
-
-          {results.length ? (
-            <>
-              <motion.ul layout className="mt-5 grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
-                <AnimatePresence mode="popLayout">
-                  {results.slice(0, shown).map((c, i) => (
-                    <motion.li
-                      key={c.slug}
-                      layout
-                      initial={{ opacity: 0, y: 30, scale: 0.96 }}
-                      animate={{ opacity: 1, y: 0, scale: 1 }}
-                      exit={{ opacity: 0, scale: 0.9 }}
-                      transition={{ type: "spring", stiffness: 220, damping: 24, delay: Math.min(i, 6) * 0.04 }}
-                    >
-                      <CourseTile course={c} index={i} />
-                    </motion.li>
-                  ))}
-                </AnimatePresence>
-              </motion.ul>
-              {results.length > shown && (
-                <div className="mt-10 flex justify-center">
-                  <Button variant="ghost" onClick={() => update({ n: String(shown + PAGE) })}>
-                    Load more ({results.length - shown} left)
+          </ul>
+        ) : (
+          <div className="mt-4">
+            <EmptyState
+              title="No courses match that"
+              body="Try fewer filters, or tell us what you were hoping to find. We read every request."
+              action={
+                <div className="flex flex-wrap justify-center gap-3">
+                  <Button onClick={reset}>Show all courses</Button>
+                  <Button variant="ghost" onClick={() => setRequest(true)}>
+                    Request a course
                   </Button>
                 </div>
-              )}
-            </>
-          ) : (
-            <div className="mt-6">
-              <EmptyState
-                title="No courses match that"
-                body="Try fewer filters, or tell us what you were hoping to find. We read every request."
-                action={
-                  <div className="flex flex-wrap justify-center gap-3">
-                    <Button variant="dark" onClick={() => router.replace(pathname, { scroll: false })}>
-                      Clear filters
-                    </Button>
-                    <Button variant="ghost" onClick={() => setRequest(true)}>
-                      Request a course
-                    </Button>
-                  </div>
-                }
-              />
-            </div>
-          )}
-        </section>
-      </div>
+              }
+            />
+          </div>
+        )}
+        {results.length > shown && (
+          <div className="mt-10 flex justify-center">
+            <Button variant="ghost" onClick={() => update({ n: String(shown + PAGE) })}>
+              Load more ({results.length - shown} left)
+            </Button>
+          </div>
+        )}
+      </section>
 
       <Dialog open={sheet} onClose={() => setSheet(false)} title="Filters">
-        {filters}
-        <div className="sticky bottom-0 -mx-5 mt-6 flex gap-3 bg-app px-5 pt-3">
-          <Button variant="ghost" className="flex-1" onClick={clearAll}>
+        <Group title="Sort by">
+          {SORTS.map((s) => (
+            <Opt key={s.id} on={sort === s} onClick={() => update({ sort: s === SORTS[0] ? null : s.id })}>
+              {s.label}
+            </Opt>
+          ))}
+        </Group>
+        {FILTERS.map((f) => (
+          <Group key={f.key} title={f.title}>
+            {f.options.map((o) => {
+              const chosen = params.get(f.key) === o.id;
+              return (
+                <Opt key={o.id} on={chosen} onClick={() => update({ [f.key]: chosen ? null : o.id })}>
+                  {o.label}
+                </Opt>
+              );
+            })}
+          </Group>
+        ))}
+        <div className="sticky bottom-0 -mx-5 mt-4 flex gap-3 bg-app px-5 pt-3 sm:mx-0 sm:px-0">
+          <Button variant="ghost" className="flex-1" onClick={clearFilters}>
             Clear all
           </Button>
           <Button className="flex-1" onClick={() => setSheet(false)}>
@@ -278,12 +212,68 @@ export function Catalog() {
   );
 }
 
-/* ───────── filter groups (shared by panel and sheet) ───────── */
+/** Searches while you type. */
+function SearchBox({ q, onSearch }: { q: string; onSearch: (v: string) => void }) {
+  const [text, setText] = useState(q);
+  const [seen, setSeen] = useState(q);
+  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  useEffect(() => () => clearTimeout(timer.current), []);
+  // changed from outside: the header's search, or "Show all courses"
+  if (q !== seen) {
+    setSeen(q);
+    if (!text.trim().startsWith(q) || !q) setText(q);
+  }
+  return (
+    <label className="relative h-full min-w-0 flex-1">
+      <span className="sr-only">Search courses</span>
+      <SearchIcon width={20} height={20} className="pointer-events-none absolute left-6 top-1/2 -translate-y-1/2 text-muted" />
+      <input
+        type="search"
+        value={text}
+        enterKeyHint="search"
+        onChange={(e) => {
+          const v = e.target.value;
+          setText(v);
+          clearTimeout(timer.current);
+          timer.current = setTimeout(() => onSearch(v.trim()), 200);
+        }}
+        placeholder="Search a topic, like graphs or SQL"
+        className="h-full w-full truncate rounded-pill bg-transparent pl-14 pr-3 text-base shadow-none! outline-none! placeholder:text-muted"
+      />
+    </label>
+  );
+}
+
+/* ───────── Topics: one quiet row; the dark pill slides to the chosen one ───────── */
+export function Topics({ value, onPick }: { value: string | null; onPick: (c: Category | null) => void }) {
+  return (
+    <motion.div
+      role="group"
+      aria-label="Topics"
+      initial={{ opacity: 0, y: 20 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ type: "spring", stiffness: 150, damping: 20, delay: 0.35 }}
+      className="-mx-5 mt-6 flex gap-1 overflow-x-auto px-5 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:justify-center sm:px-0"
+    >
+      {[null, ...CATEGORIES].map((c) => {
+        const on = value === c;
+        return (
+          <button key={c ?? "all"} aria-pressed={on} onClick={() => onPick(on ? null : c)} className={`relative min-h-11 shrink-0 rounded-pill px-4 text-sm font-semibold transition-colors duration-300 ${on ? "text-white" : "text-muted hover:text-ink"}`}>
+            {on && <motion.span layoutId="topic" transition={{ type: "spring", stiffness: 300, damping: 30 }} className="absolute inset-0 rounded-pill bg-ink" />}
+            <span className="relative">{c ?? "All"}</span>
+          </button>
+        );
+      })}
+    </motion.div>
+  );
+}
+
+/* ───────── The filter sheet ───────── */
 function Group({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <fieldset className="border-b border-line/80 py-4 first:pt-0 last:border-0 last:pb-0">
-      <legend className="mb-2.5 text-xs font-extrabold uppercase tracking-wider text-muted">{title}</legend>
-      <div className="flex flex-wrap gap-1.5">{children}</div>
+    <fieldset className="py-3 first:pt-0">
+      <legend className="mb-2 text-sm font-semibold text-muted">{title}</legend>
+      <div className="flex flex-wrap gap-2">{children}</div>
     </fieldset>
   );
 }
@@ -293,67 +283,10 @@ function Opt({ on, onClick, children }: { on: boolean; onClick: () => void; chil
       type="button"
       aria-pressed={on}
       onClick={onClick}
-      className={`min-h-10 rounded-pill border-[1.5px] px-3.5 text-sm font-semibold transition-colors ${on ? "border-ink bg-ink text-white" : "border-line bg-white hover:border-ink/40"}`}
+      className={`min-h-11 rounded-pill px-4 text-sm font-semibold transition-colors ${on ? "bg-ink text-white" : "bg-brand-soft hover:bg-blush"}`}
     >
       {children}
     </button>
-  );
-}
-
-function Filters({ list, get, toggle }: { list: (k: Key) => string[]; get: (k: Key) => string | null; toggle: (k: Key, v: string) => void }) {
-  return (
-    <div>
-      <Group title="Topic">
-        {CATEGORIES.map((c) => (
-          <Opt key={c} on={list("category").includes(c)} onClick={() => toggle("category", c)}>
-            {c}
-          </Opt>
-        ))}
-      </Group>
-      <Group title="Price">
-        {PRICES.map((p) => (
-          <Opt key={p.id} on={get("price") === p.id} onClick={() => toggle("price", p.id)}>
-            {p.label}
-          </Opt>
-        ))}
-      </Group>
-      <Group title="Rating">
-        {RATINGS.map((r) => (
-          <Opt key={r.id} on={get("rating") === r.id} onClick={() => toggle("rating", r.id)}>
-            <StarIcon width={14} height={14} className="-mt-0.5 mr-1 inline text-warning" />
-            {r.label}
-          </Opt>
-        ))}
-      </Group>
-      <Group title="Level">
-        {LEVELS.map((l) => (
-          <Opt key={l} on={list("level").includes(l)} onClick={() => toggle("level", l)}>
-            {l}
-          </Opt>
-        ))}
-      </Group>
-      <Group title="Language">
-        {LANGS.map((l) => (
-          <Opt key={l} on={list("lang").includes(l)} onClick={() => toggle("lang", l)}>
-            {l}
-          </Opt>
-        ))}
-      </Group>
-      <Group title="Starts in">
-        {MONTHS.map((m) => (
-          <Opt key={m} on={get("start") === m} onClick={() => toggle("start", m)}>
-            {monthLabel(m)}
-          </Opt>
-        ))}
-      </Group>
-      <Group title="Tutor">
-        {TUTORS.filter((t) => t.approved).map((t) => (
-          <Opt key={t.slug} on={get("tutor") === t.slug} onClick={() => toggle("tutor", t.slug)}>
-            {t.name}
-          </Opt>
-        ))}
-      </Group>
-    </div>
   );
 }
 
@@ -387,10 +320,11 @@ function RequestCourse({ open, onClose, topic }: { open: boolean; onClose: () =>
 export function CatalogSkeleton() {
   return (
     <div className="mx-auto max-w-6xl px-5 sm:px-8" aria-busy="true" aria-label="Loading courses">
-      <div className="skeleton h-14 rounded-pill" />
-      <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-        {[0, 1, 2, 3, 4, 5].map((i) => (
-          <CourseTileSkeleton key={i} />
+      <div className="skeleton mx-auto mt-7 h-16 max-w-xl rounded-pill sm:mt-9" />
+      <div className="mt-6 h-11" />
+      <div className="mt-8 grid gap-4 sm:grid-cols-2 md:grid-cols-3 lg:gap-5 xl:grid-cols-4">
+        {[0, 1, 2].map((i) => (
+          <CourseCardSkeleton key={i} />
         ))}
       </div>
     </div>

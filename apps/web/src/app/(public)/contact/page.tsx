@@ -3,6 +3,7 @@ import { ContactForm } from "@/components/site/contact-form";
 import { PageHeader } from "@/components/site/shell";
 import { MailIcon, PhoneIcon, WhatsAppIcon } from "@/components/icons";
 import { CONTACT } from "@/lib/site";
+import { Glass } from "@/components/glass";
 
 export const metadata: Metadata = {
   title: "Contact us",
@@ -17,7 +18,7 @@ export default function ContactPage() {
       k: "WhatsApp",
       v: "Fastest. Usually within the hour.",
       href: CONTACT.whatsapp,
-      tone: "bg-mint/50",
+      tone: "bg-blush/60",
     },
     {
       icon: MailIcon,
@@ -37,6 +38,7 @@ export default function ContactPage() {
   return (
     <>
       <PageHeader
+        art="chat"
         note="we actually reply"
         title="Say hello"
         body="Stuck on a payment, unsure which course to pick, or just want to talk to a human? Pick whatever is easiest."
@@ -62,7 +64,8 @@ export default function ContactPage() {
               </span>
             </a>
           ))}
-          <address className="rounded-[24px] border-[1.5px] border-white bg-white/70 p-5 not-italic">
+          <address className="wob relative rounded-[24px] p-5 not-italic">
+            <Glass most={24} />
             <span className="block font-extrabold">Office</span>
             <span className="mt-1 block text-sm text-ink/70">
               {CONTACT.address}

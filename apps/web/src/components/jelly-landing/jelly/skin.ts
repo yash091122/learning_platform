@@ -4,12 +4,12 @@ import type { Icon } from './icons';
 
 export interface Skin {
   cast: Cast;
-  /** For each corner: where it is, which way the skin faces there, and how far it is from the light paint. */
+  /** For each corner: where it is, which way the skin faces there, and how far it is from the light paint and from the red. */
   corners: Float32Array; faces: Uint32Array;
   /** For each dot: where it is, and which way the skin faces there. */
   dots: Float32Array;
 }
-export const CORNER = 7, DOT = 6;
+export const CORNER = 8, DOT = 6;
 
 const STEP = (2 * H) / (RES - 1), at = (i: number) => -H + i * STEP;
 /** Hand the page back every few milliseconds, so nothing stutters while a shape is made. */
@@ -29,12 +29,12 @@ function settle(vol: Float32Array, p: number[], e: number, passes = 2) {
   return g;
 }
 
-export async function skinOf({ mold, light }: Icon, most: number): Promise<Skin> {
+export async function skinOf({ mold, light, red }: Icon, most: number): Promise<Skin> {
   const cast = await castHere(mold), vol = cast.vol; if (!vol) throw new Error('This shape has no skin');
   const rest = patience(), X = RES, Y = RES * RES;
 
   // one corner in every cell the skin passes through
-  const corners: number[] = [], faces: number[] = [], cell = new Int32Array(RES ** 3).fill(-1), painted = light && melt(light), { c, f } = cast.fit!;
+  const corners: number[] = [], faces: number[] = [], cell = new Int32Array(RES ** 3).fill(-1), painted = light && melt(light), reddened = red && melt(red), { c, f } = cast.fit!;
   for (let k = 0; k < RES - 1; k++) {
     for (let j = 0; j < RES - 1; j++) for (let i = 0; i < RES - 1; i++) {
       const n = k * Y + j * X + i; let inside = 0;
@@ -49,7 +49,7 @@ export async function skinOf({ mold, light }: Icon, most: number): Promise<Skin>
       }
       const p = [at(i + mid[0] / cuts), at(j + mid[1] / cuts), at(k + mid[2] / cuts)], g = settle(vol, p, 0.055, 1);
       cell[n] = corners.length / CORNER;
-      corners.push(...p, ...g, painted ? painted(p[0] / f + c[0], p[1] / f + c[1], p[2] / f + c[2]) : 1);
+      const from = [p[0] / f + c[0], p[1] / f + c[1], p[2] / f + c[2]] as const; corners.push(...p, ...g, painted ? painted(...from) : 1, reddened ? reddened(...from) : 1);
     }
     await rest();
   }

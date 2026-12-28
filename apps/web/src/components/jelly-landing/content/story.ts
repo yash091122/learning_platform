@@ -63,6 +63,7 @@ export interface Look { flavour: FlavourName; word: string; mold: string }
 /** What he looks like further down the page. At the top he is whatever you want to crack. */
 export const LOOKS: Record<string, Look> = {
   ...Object.fromEntries(DAY.map((d) => [d.stop, { flavour: d.role.flavour, word: d.hour, mold: d.role.mold }])),
+  courses: { flavour: role('DSA').flavour, word: '', mold: role('DSA').mold },
   team: { flavour: 'ice', word: '', mold: 'ball' },
   boss: { flavour: 'grape', word: '', mold: 'ball' },
   questions: { flavour: 'orange', word: 'Hmm', mold: 'question' },

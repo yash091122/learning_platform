@@ -2,6 +2,7 @@
 
 /* T-05 Batches list and T-07 Batch detail. */
 
+import { Liquid } from "../liquid-glass";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "motion/react";
@@ -19,6 +20,7 @@ import { Uploader, type UpFile } from "../student/uploader";
 import { useSessionEdits, useTBatches, type SessionEdit } from "./course-store";
 import { BATCH_CHIP, BatchCard, SeatsFill } from "./kit";
 import { AttendanceMatrix, StudentsTable } from "./students";
+import { Glass } from "../glass";
 
 /* Class plans saved by the batch creator for new batches: ISO date + topic */
 export type PlanItem = { iso: string; time: string; topic: string };
@@ -108,18 +110,18 @@ export function BatchDetail({ id, initialTab = "Overview" }: { id: string; initi
         </div>
         <div className="mt-5 flex flex-wrap gap-2">
           {next && (
-            <Link href={`/tutor/sessions/${next.id}`} className={`inline-flex min-h-12 items-center gap-2 rounded-pill px-5 font-bold ${now && canGoLive(next, now) ? "bg-live text-white" : "bg-brand text-ink"}`}>
+            <Link href={`/tutor/sessions/${next.id}`} className={`inline-flex min-h-12 items-center gap-2 rounded-pill px-5 font-bold ${now && canGoLive(next, now) ? "bg-live text-white" : "bg-brand text-ink"}`}><Liquid />
               {now && canGoLive(next, now) ? "Go live" : "Set up next class"}
             </Link>
           )}
-          <button onClick={() => setPost(true)} className="inline-flex min-h-12 items-center gap-2 rounded-pill bg-white/10 px-5 font-bold hover:bg-white/15">
+          <button onClick={() => setPost(true)} className="inline-flex min-h-12 items-center gap-2 rounded-pill bg-white/10 px-5 font-bold hover:bg-white/15"><Liquid clear />
             <ChatIcon width={16} height={16} /> Announce
           </button>
-          <button onClick={() => setTab("Students")} className="inline-flex min-h-12 items-center gap-2 rounded-pill bg-white/10 px-5 font-bold hover:bg-white/15">
+          <button onClick={() => setTab("Students")} className="inline-flex min-h-12 items-center gap-2 rounded-pill bg-white/10 px-5 font-bold hover:bg-white/15"><Liquid clear />
             <UsersIcon width={16} height={16} /> Students
           </button>
           {b.status === "draft" && (
-            <button onClick={() => save({ ...b, status: "upcoming" })} className="inline-flex min-h-12 items-center rounded-pill bg-white px-5 font-bold text-ink">
+            <button onClick={() => save({ ...b, status: "upcoming" })} className="inline-flex min-h-12 items-center rounded-pill bg-white px-5 font-bold text-ink"><Liquid clear />
               Publish batch
             </button>
           )}
@@ -157,7 +159,8 @@ function Overview({ b, onPost }: { b: TBatch; onPost: () => void }) {
   return (
     <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
       {stats.map((s, i) => (
-        <motion.section key={s.l} initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.06 }} className="rounded-card border-[1.5px] border-white bg-white/80 p-5">
+        <motion.section key={s.l} initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.06 }} className="wob relative rounded-card p-5">
+          <Glass most={32} />
           <span className={`grid h-10 w-10 place-items-center rounded-xl ${s.tone}`}>
             <s.Icon width={18} height={18} />
           </span>
@@ -222,7 +225,8 @@ function Sessions({ b, now }: { b: TBatch; now: number }) {
           const [tone, label] = STATUS[s.status];
           const live = now > 0 && canGoLive(s, now);
           return (
-            <li key={s.id} className={`flex flex-wrap items-center gap-3 rounded-[24px] p-3 sm:flex-nowrap sm:p-4 ${s.status === "cancelled" ? "bg-white/40" : "bg-white/85"}`}>
+            <li key={s.id} className={`flex flex-wrap items-center gap-3 rounded-[24px] p-3 sm:flex-nowrap sm:p-4 ${s.status === "cancelled" ? "bg-white/40" : "wob relative"}`}>
+              {s.status !== "cancelled" && <Glass most={24} />}
               <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-app text-sm font-extrabold">#{s.n}</span>
               <span className="min-w-0 flex-1">
                 {topic?.id === s.id ? (
@@ -239,7 +243,7 @@ function Sessions({ b, now }: { b: TBatch; now: number }) {
                       <span className="sr-only">Topic</span>
                       <input autoFocus value={topic.v} onChange={(e) => setTopic({ id: s.id, v: e.target.value })} className="h-11 w-full rounded-xl border-[1.5px] border-brand bg-white px-3 text-sm outline-none" />
                     </label>
-                    <button type="submit" className="min-h-11 rounded-pill bg-ink px-4 text-sm font-bold text-white">
+                    <button type="submit" className="min-h-11 rounded-pill bg-ink px-4 text-sm font-bold text-white"><Liquid />
                       Save
                     </button>
                   </form>
@@ -256,7 +260,7 @@ function Sessions({ b, now }: { b: TBatch; now: number }) {
               <Chip tone={tone}>{label}</Chip>
               {s.status === "scheduled" && (
                 <span className="flex w-full flex-wrap gap-1 sm:w-auto">
-                  <Link href={`/tutor/sessions/${s.id}`} className={`inline-flex min-h-11 items-center rounded-pill px-4 text-sm font-bold ${live ? "bg-live text-white" : "bg-ink text-white"}`}>
+                  <Link href={`/tutor/sessions/${s.id}`} className={`inline-flex min-h-11 items-center rounded-pill px-4 text-sm font-bold ${live ? "bg-live text-white" : "bg-ink text-white"}`}><Liquid />
                     {live ? "Go live" : "Open"}
                   </Link>
                   <button onClick={() => setTopic({ id: s.id, v: s.topic })} className="min-h-11 rounded-pill px-3 text-sm font-bold hover:bg-ink/5">

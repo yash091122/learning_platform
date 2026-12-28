@@ -1,3 +1,4 @@
+import { Liquid } from "@/components/liquid-glass";
 import type { Metadata } from "next";
 import { LegalPage } from "@/components/site/legal";
 import { BRAND, CONTACT } from "@/lib/site";
@@ -84,7 +85,7 @@ export default function PrivacyPage() {
                 <a
                   href={`mailto:${CONTACT.email}?subject=${encodeURIComponent("Data deletion request")}`}
                   className="inline-flex min-h-11 items-center rounded-pill bg-ink px-5 font-bold text-white hover:bg-ink-2"
-                >
+                ><Liquid />
                   Request data deletion
                 </a>
               </p>

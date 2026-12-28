@@ -3,6 +3,7 @@
 import { MotionConfig } from "motion/react";
 import type { ReactNode } from "react";
 import "@/lib/gsap"; // registers GSAP plugins once on the client
+import { JellyTouch, LiquidFilter } from "./glass";
 import { OfflineBanner, ToastProvider } from "./kit";
 
 export function Providers({ children }: { children: ReactNode }) {
@@ -11,6 +12,8 @@ export function Providers({ children }: { children: ReactNode }) {
       <ToastProvider>
         {children}
         <OfflineBanner />
+        <LiquidFilter />
+        <JellyTouch />
       </ToastProvider>
     </MotionConfig>
   );

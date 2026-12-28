@@ -6,6 +6,7 @@ import { CERTIFICATES } from "@/lib/catalog";
 import { BRAND } from "@/lib/site";
 import { Suspense } from "react";
 import Loading from "@/app/(public)/loading";
+import { Glass } from "@/components/glass";
 
 export function generateStaticParams() {
   return Object.keys(CERTIFICATES).map((certId) => ({ certId }));
@@ -82,7 +83,8 @@ async function VerifyPageBody({
           </p>
         </div>
       )}
-      <div className="mt-8 rounded-[28px] border-[1.5px] border-white bg-white/70 p-6">
+      <div className="wob relative mt-8 rounded-[28px] p-6">
+        <Glass most={28} />
         <p className="mb-4 font-extrabold">Check another certificate</p>
         <VerifyForm />
       </div>

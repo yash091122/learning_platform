@@ -4,7 +4,7 @@
    Nothing here is trusted for price or access; it only lets the screens be clicked through. */
 
 import { COURSES, getTutor, type Batch, type Course } from "./catalog";
-import { BRAND, rupees } from "./site";
+import { BRAND, LOGO_SVG, rupees } from "./site";
 
 export const HOLD_MS = 10 * 60 * 1000;
 export const GST_RATE = 18; // prices are GST-inclusive
@@ -172,7 +172,7 @@ const escHtml = (s: string) => s.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)}
 export function invoiceHtml(i: { no: string; orderId: string; name: string; course: string; amountPaise: number; method: string }) {
   const taxable = Math.round((i.amountPaise * 100) / (100 + GST_RATE));
   return `<!doctype html><meta charset="utf-8"><title>${escHtml(i.no)}</title><body style="font-family:system-ui,sans-serif;max-width:640px;margin:40px auto">
-<h1>${escHtml(BRAND)}</h1><p>Tax invoice ${escHtml(i.no)} · ${escHtml(i.orderId)}</p><p><b>Billed to</b> ${escHtml(i.name)}</p><p>${escHtml(i.course)}</p>
+${LOGO_SVG}<h1 style="margin-top:8px">${escHtml(BRAND)}</h1><p>Tax invoice ${escHtml(i.no)} · ${escHtml(i.orderId)}</p><p><b>Billed to</b> ${escHtml(i.name)}</p><p>${escHtml(i.course)}</p>
 <table style="width:100%" cellpadding="6"><tr><td>Taxable value</td><td align="right">${rupees(taxable)}</td></tr>
 <tr><td>GST (${GST_RATE}%)</td><td align="right">${rupees(i.amountPaise - taxable)}</td></tr>
 <tr style="font-weight:700"><td>Total paid</td><td align="right">${rupees(i.amountPaise)}</td></tr></table><p>Paid by ${escHtml(i.method)}</p></body>`;

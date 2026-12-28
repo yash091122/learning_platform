@@ -2,7 +2,7 @@
 // What is not listed here keeps its shape from molds.ts, in one colour.
 import { MOLDS, type Mold, type Part, type V2, type V3 } from './molds';
 
-export interface Icon { mold: Mold; /** Skin inside these is painted in the light colour. */ light?: Part[] }
+export interface Icon { mold: Mold; /** Skin inside these is painted in the light colour. */ light?: Part[]; /** Painted red, over everything else. */ red?: Part[] }
 
 const parts = (name: string) => MOLDS[name].parts!;
 const rod = (a: V3, b: V3, r: number, more: Partial<Part> = {}) => ({ t: 'rod', a, b, r, k: 0.03, ...more }) as Part;

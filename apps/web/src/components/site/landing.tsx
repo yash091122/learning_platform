@@ -416,7 +416,7 @@ function Featured() {
             }}
             className="w-[82%] max-w-[310px] shrink-0 snap-start sm:w-[300px]"
           >
-            <CourseTile course={c} index={i} />
+            <CourseTile course={c} />
           </motion.li>
         ))}
         <li className="grid w-[60%] max-w-[220px] shrink-0 snap-start place-items-center">

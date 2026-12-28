@@ -2,6 +2,7 @@
 
 /* T-10 Students and attendance: table on desktop, cards on mobile; plus the attendance matrix (T-07 tab). */
 
+import { Liquid } from "../liquid-glass";
 import { AnimatePresence, motion } from "motion/react";
 import { useState } from "react";
 import { download } from "@/lib/checkout";
@@ -11,6 +12,7 @@ import { ChatIcon, FileIcon, UserIcon } from "../icons";
 import { Button, Dialog, EmptyState, SelectField, TextArea, useToast } from "../kit";
 import { Avatar } from "../ui";
 import { Bar, Chip, Panel, PillTabs, SearchBox } from "../student/kit";
+import { Glass } from "../glass";
 
 const FILTERS = ["All", "Low attendance", "Inactive"] as const;
 const LOW = 75;
@@ -56,50 +58,53 @@ export function StudentsTable({ b }: { b: TBatch }) {
       {shown.length ? (
         <>
           {/* desktop table */}
-          <div className="hidden overflow-hidden rounded-card border-[1.5px] border-white bg-white/80 md:block">
-            <table className="w-full text-left text-sm">
-              <thead className="bg-ink/[0.03] text-xs uppercase tracking-wider text-muted">
-                <tr>
-                  {["Student", "Attendance", "Assignments", "Last active", "Progress", ""].map((h) => (
-                    <th key={h} scope="col" className="px-4 py-3 font-bold">
-                      {h}
-                    </th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-line">
-                <AnimatePresence initial={false}>
-                  {shown.map((s) => (
-                    <motion.tr key={s.id} layout initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="hover:bg-app/60">
-                      <td className="px-4 py-3">
-                        <button onClick={() => setProfile(s)} className="flex items-center gap-3 rounded-xl text-left">
-                          <Avatar seed={s.seed} size={36} ring={false} />
-                          <span>
-                            <span className="block font-bold">{s.name}</span>
-                            <span className="block text-xs text-muted">{s.college}</span>
-                          </span>
-                        </button>
-                      </td>
-                      <td className="px-4 py-3">
-                        <span className={`font-extrabold ${s.attendance < LOW ? "text-danger" : ""}`}>{s.attendance}%</span>
-                      </td>
-                      <td className="px-4 py-3 font-semibold">
-                        {s.done}/{s.of}
-                      </td>
-                      <td className={`px-4 py-3 ${s.lastActive >= INACTIVE_DAYS ? "font-bold text-warning" : "text-muted"}`}>{lastSeen(s.lastActive)}</td>
-                      <td className="w-40 px-4 py-3">
-                        <Bar value={s.progress / 100} label={`${s.name} progress`} />
-                      </td>
-                      <td className="px-2 py-3 text-right">
-                        <button onClick={() => setMsg(s)} aria-label={`Message ${s.name}`} className="grid h-11 w-11 place-items-center rounded-full hover:bg-ink/5">
-                          <ChatIcon width={16} height={16} />
-                        </button>
-                      </td>
-                    </motion.tr>
-                  ))}
-                </AnimatePresence>
-              </tbody>
-            </table>
+          <div className="wob relative hidden md:block">
+            <Glass most={32} />
+            <div className="overflow-hidden rounded-card">
+              <table className="w-full text-left text-sm">
+                <thead className="bg-ink/[0.03] text-xs uppercase tracking-wider text-muted">
+                  <tr>
+                    {["Student", "Attendance", "Assignments", "Last active", "Progress", ""].map((h) => (
+                      <th key={h} scope="col" className="px-4 py-3 font-bold">
+                        {h}
+                      </th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-line">
+                  <AnimatePresence initial={false}>
+                    {shown.map((s) => (
+                      <motion.tr key={s.id} layout initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="hover:bg-app/60">
+                        <td className="px-4 py-3">
+                          <button onClick={() => setProfile(s)} className="flex items-center gap-3 rounded-xl text-left">
+                            <Avatar seed={s.seed} size={36} ring={false} />
+                            <span>
+                              <span className="block font-bold">{s.name}</span>
+                              <span className="block text-xs text-muted">{s.college}</span>
+                            </span>
+                          </button>
+                        </td>
+                        <td className="px-4 py-3">
+                          <span className={`font-extrabold ${s.attendance < LOW ? "text-danger" : ""}`}>{s.attendance}%</span>
+                        </td>
+                        <td className="px-4 py-3 font-semibold">
+                          {s.done}/{s.of}
+                        </td>
+                        <td className={`px-4 py-3 ${s.lastActive >= INACTIVE_DAYS ? "font-bold text-warning" : "text-muted"}`}>{lastSeen(s.lastActive)}</td>
+                        <td className="w-40 px-4 py-3">
+                          <Bar value={s.progress / 100} label={`${s.name} progress`} />
+                        </td>
+                        <td className="px-2 py-3 text-right">
+                          <button onClick={() => setMsg(s)} aria-label={`Message ${s.name}`} className="grid h-11 w-11 place-items-center rounded-full hover:bg-ink/5">
+                            <ChatIcon width={16} height={16} />
+                          </button>
+                        </td>
+                      </motion.tr>
+                    ))}
+                  </AnimatePresence>
+                </tbody>
+              </table>
+            </div>
           </div>
           {/* mobile cards */}
           <ul className="space-y-2 md:hidden">
@@ -112,7 +117,7 @@ export function StudentsTable({ b }: { b: TBatch }) {
                       <span className="block truncate font-bold">{s.name}</span>
                       <span className="block truncate text-xs text-muted">{s.college}</span>
                     </button>
-                    <button onClick={() => setMsg(s)} aria-label={`Message ${s.name}`} className="grid h-11 w-11 place-items-center rounded-full bg-ink/5">
+                    <button onClick={() => setMsg(s)} aria-label={`Message ${s.name}`} className="grid h-11 w-11 place-items-center rounded-full bg-ink/5"><Liquid clear />
                       <ChatIcon width={16} height={16} />
                     </button>
                   </div>
@@ -222,51 +227,54 @@ export function AttendanceMatrix({ b }: { b: TBatch }) {
         ))}
         <span>· Present = watched 60% of the class. Late = joined after 10 minutes. Tap a cell to change it.</span>
       </p>
-      <div className="overflow-x-auto rounded-card border-[1.5px] border-white bg-white/80">
-        <table className="text-sm">
-          <thead>
-            <tr>
-              <th scope="col" className="sticky left-0 z-10 bg-white px-4 py-3 text-left text-xs uppercase tracking-wider text-muted">
-                Student
-              </th>
-              {done.map((s) => (
-                <th key={s.id} scope="col" className="px-1 py-3 text-center text-xs font-bold text-muted" title={s.topic}>
-                  #{s.n}
+      <div className="wob relative">
+        <Glass most={32} />
+        <div className="overflow-x-auto rounded-card">
+          <table className="text-sm">
+            <thead>
+              <tr>
+                <th scope="col" className="sticky left-0 z-10 bg-white px-4 py-3 text-left text-xs uppercase tracking-wider text-muted">
+                  Student
                 </th>
-              ))}
-            </tr>
-          </thead>
-          <tbody>
-            {people.map((st) => (
-              <tr key={st.id} className="border-t border-line">
-                <th scope="row" className="sticky left-0 z-10 whitespace-nowrap bg-white px-4 py-2 text-left font-semibold">
-                  {st.name}
-                </th>
-                {done.map((s) => {
-                  const m = markOf(st, s);
-                  const edited = !!over[`${st.id}:${s.id}`];
-                  return (
-                    <td key={s.id} className="px-1 py-1.5 text-center">
-                      <button
-                        onClick={() => {
-                          setCell({ st: st.id, s: s.id });
-                          setMark(m);
-                          setReason("");
-                          setErr("");
-                        }}
-                        aria-label={`${st.name}, class ${s.n}: ${m}${edited ? " (changed)" : ""}`}
-                        className={`relative grid h-8 w-8 place-items-center rounded-lg text-[11px] font-extrabold transition-transform hover:scale-110 ${CELL[m]}`}
-                      >
-                        {SHORT[m]}
-                        {edited && <span className="absolute -right-0.5 -top-0.5 h-2 w-2 rounded-full bg-violet ring-2 ring-white" />}
-                      </button>
-                    </td>
-                  );
-                })}
+                {done.map((s) => (
+                  <th key={s.id} scope="col" className="px-1 py-3 text-center text-xs font-bold text-muted" title={s.topic}>
+                    #{s.n}
+                  </th>
+                ))}
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {people.map((st) => (
+                <tr key={st.id} className="border-t border-line">
+                  <th scope="row" className="sticky left-0 z-10 whitespace-nowrap bg-white px-4 py-2 text-left font-semibold">
+                    {st.name}
+                  </th>
+                  {done.map((s) => {
+                    const m = markOf(st, s);
+                    const edited = !!over[`${st.id}:${s.id}`];
+                    return (
+                      <td key={s.id} className="px-1 py-1.5 text-center">
+                        <button
+                          onClick={() => {
+                            setCell({ st: st.id, s: s.id });
+                            setMark(m);
+                            setReason("");
+                            setErr("");
+                          }}
+                          aria-label={`${st.name}, class ${s.n}: ${m}${edited ? " (changed)" : ""}`}
+                          className={`relative grid h-8 w-8 place-items-center rounded-lg text-[11px] font-extrabold transition-transform hover:scale-110 ${CELL[m]}`}
+                        >
+                          {SHORT[m]}
+                          {edited && <span className="absolute -right-0.5 -top-0.5 h-2 w-2 rounded-full bg-violet ring-2 ring-white" />}
+                        </button>
+                      </td>
+                    );
+                  })}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       </div>
 
       {log.length > 0 && (

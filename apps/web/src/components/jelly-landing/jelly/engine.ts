@@ -5,6 +5,7 @@ import gsap from 'gsap';
 import { castMold, castWith, RES, ROUND, type Cast } from './bake';
 import { Body, BUBBLES } from './body';
 import type { Flat } from './flat';
+import type { Photo } from './particles';
 import { BLANK, FLAVOURS, linear, soak, type Flavour, type FlavourName } from './flavours';
 import type { Mold, V3 } from './molds';
 import { ATLAS, BRIDGES, FS, FS_POST, FS_SMALL, MAX, STRIDE, VS, WALL } from './shader';
@@ -28,7 +29,7 @@ export interface StageEvents {
 }
 export interface Look { id: string; mold: Mold; flavour: FlavourName }
 /** A place on the screen: its middle, and how wide whoever floats there is. `z` is how far in front of the others, `push` how fast a hand is moving the place sideways. */
-export interface Spot { x: number; y: number; wide: number; z?: number; push?: number }
+export interface Spot { x: number; y: number; wide: number; z?: number; push?: number; /** It is fixed to the page: whoever floats there scrolls along with it. */ rides?: boolean; /** Out of the student's head: how far it has come (0 to 1), and where on the screen it sets out. */ born?: number; brain?: [number, number] }
 /** What somebody in the row is called, by how many places to the right of him they stand. */
 export const inRow = (k: number) => (k ? `row${k}` : CORE);
 
@@ -94,10 +95,10 @@ export class Stage {
   yard = { left: 0, top: 0, right: 1, bottom: 9e3 };
 
   /** Find out what this PC can do, and build the stage that suits it. Add ?light to the address to see the one for PCs without a graphics card. */
-  static async open(canvas: HTMLCanvasElement, on: StageEvents, coat: Coat = 'jelly') {
+  static async open(canvas: HTMLCanvasElement, on: StageEvents, coat: Coat = 'jelly', photo?: Photo) {
     if (coat === 'fur') return new Stage(canvas, on, null, new (await import('./fur')).Fur(canvas));
     if (coat === 'dots') {
-      const dots = new (await import('./particles')).Particles(canvas); if (dots.able) return new Stage(canvas, on, null, dots);
+      const dots = new (await import('./particles')).Particles(canvas, photo); if (dots.able) return new Stage(canvas, on, null, dots);
       dots.destroy(); return new Stage(canvas, on, null, new (await import('./flat')).Flat(canvas));
     }
     const light = new URLSearchParams(location.search).has('light'), gl = light ? null : canvas.getContext('webgl2', { antialias: false, alpha: false, powerPreference: 'high-performance', failIfMajorPerformanceCaveat: true });
@@ -203,6 +204,7 @@ export class Stage {
   private resize = () => {
     const r = this.canvas.getBoundingClientRect();
     this.w = Math.max(1, r.width); this.h = Math.max(1, r.height);
+    this.undrawn = 1e3; // a canvas of a new size is empty: draw it with the next frame, whatever the pace
     if (this.flat) { this.flat.resize(this.w, this.h, Math.min(devicePixelRatio || 1, 1.5) * this.quality); this.wall.most = Math.max(900, Math.min(1500, Math.ceil(this.w / 300) * 300)); return; }
     let k = Math.min(devicePixelRatio || 1, 2) * this.quality;
     const most = 2.9e6; if (this.w * this.h * k * k > most) k = Math.sqrt(most / (this.w * this.h));
@@ -226,14 +228,18 @@ export class Stage {
   get unit() { return this.h / (2 * DIST * TAN); }
   private world(x: number, y: number, z: number): V3 { const k = (DIST - z) / DIST / this.unit; return [(x - this.w / 2) * k, (this.h / 2 - y) * k, z]; }
 
+  /** The page is being scrolled back up: whoever comes in now comes from below, and whoever goes leaves upwards. */
+  upward = false;
   /** Say where on the screen somebody belongs. It may be said before he exists. */
   place(id: string, spot: Spot) { this.spots.set(id, spot); }
   private settleSpots() {
     for (const b of this.bodies) {
       const s = this.spots.get(b.id), core = this.core;
       if (s) {
+        if (b === core || b.thought) { b.born = s.born ?? Math.min(1, b.born + 0.03); b.brain = s.brain ?? b.brain; }
         const far = (DIST - (s.z ?? 0)) / DIST / this.unit;
-        b.home = this.world(s.x, s.y, s.z ?? 0); b.size = (s.wide / 2) * far; b.along = (s.push ?? 0) * far;
+        const was = b.home; b.home = this.world(s.x, s.y, s.z ?? 0); if (s.rides && !b.path && !b.fresh) for (const i of [0, 1]) b.pos[i] += (b.home[i] - was[i]) * 0.9;
+        b.carded = !!s.rides && !b.path; b.size = (s.wide / 2) * far; b.along = (s.push ?? 0) * far;
         if (b.fresh) { b.fresh = false; b.path = null; b.pos = [...b.home]; b.vel = [0, 0, 0]; }
       }
       else if (b.off) { b.home = [core.home[0] + b.off[0], core.home[1] + b.off[1], b.off[2]]; b.size = core.size; }
@@ -254,7 +260,7 @@ export class Stage {
   async prepare(mold: Mold, flavour: FlavourName) { await (this.flat ? this.flat.ready(mold, flavour) : castMold(mold)); }
 
   private aimCamera() {
-    const live = this.calm ? 0 : 1, yaw = (this.ptr.lx - 0.5) * 0.11 * live, pitch = (this.ptr.ly - 0.5) * 0.06 * live;
+    const live = this.calm || this.flat?.steady ? 0 : 1, yaw = (this.ptr.lx - 0.5) * 0.11 * live, pitch = (this.ptr.ly - 0.5) * 0.06 * live;
     const cp = Math.cos(pitch), sp = Math.sin(pitch), cy = Math.cos(yaw), sy = Math.sin(yaw);
     this.fw = [-sy * cp, -sp, -cy * cp]; this.rt = [cy, 0, -sy]; this.up = cross(this.rt, this.fw);
     this.eye = [-this.fw[0] * DIST, -this.fw[1] * DIST, -this.fw[2] * DIST];
@@ -469,7 +475,7 @@ export class Stage {
     const c = await castMold(mold);
     if (!this.bodies.includes(b) || this.asked.get(b) !== turn) return;
     if (flavour) this.paint(b, flavour, this.calm ? 0 : 0.3 * this.tempo);
-    b.work = mold.work ?? 'hop';
+    b.work = c.mold.work ?? 'hop';
     if (b.to === c) return;
     this.tweens.get(b)?.kill();
     if (b.morph > 0.5) { b.from = b.to; b.fromSlot = b.toSlot; }
@@ -561,12 +567,21 @@ export class Stage {
     });
   }
 
-  /** He comes apart. Each flies out in an arc to its own place and becomes what it has to be. `keep` is how big he still is himself. */
-  async split(looks: Look[], keep: number) {
+  /** He comes apart. Each flies out in an arc to its own place and becomes what it has to be. `keep` is how big he still is himself. Out of the `brain` or the `sky` they do not come off him: their dots stream out of the student's head, or they come in with the scrolling: dropping from above, or rising from below. */
+  async split(looks: Look[], keep: number, out?: 'brain' | 'sky') {
     const core = this.core, act = this.act, easy = this.easy;
     looks = looks.filter((l) => !this.find(l.id)).slice(0, MAX_HELPERS - this.helpers); this.kept = keep; this.sent = looks.length;
     await Promise.all(looks.map((l) => castMold(l.mold)));
     if (act !== this.act) return;
+    if (out) {
+      gsap.to(core, { part: keep, duration: this.calm ? 0 : 0.6, ease: 'power2.inOut', overwrite: 'auto' });
+      const casts = await Promise.all(looks.map((l) => castMold(l.mold))); if (act !== this.act) return;
+      await Promise.all(looks.map((l, i) => {
+        const b = this.spawn(l.id, [...core.at], 1); b.thought = true; b.born = +(out === 'sky'); b.pos = [...b.home]; this.wear(b, casts[i]); this.paint(b, l.flavour);
+        if (out === 'sky' && !this.calm) return this.enter(b, i * 0.09);
+      }));
+      return;
+    }
     if (this.calm) { for (const l of looks) { const b = this.spawn(l.id, [...core.at], 1); b.pos = [...b.home]; void this.become(l.id, l.mold, l.flavour); } gsap.set(core, { part: keep }); return; }
     sound.rumble(0.3); core.squash(2.4); gsap.to(core, { part: 1.06, duration: 0.24 * easy, ease: 'power1.in', overwrite: 'auto' });
     for (let i = 0; i < 3; i++) { core.shiver(1.6 + i * 0.6); await wait(80 * easy); }
@@ -597,11 +612,68 @@ export class Stage {
     const turn = (this.asked.get(last) ?? 0) + 1; this.asked.set(last, turn); last.fresh = true;
     void castMold(fresh.mold).then((k) => {
       if (this.asked.get(last) !== turn) return;
-      this.tweens.get(last)?.kill(); last.from = last.to = k; last.fromSlot = last.toSlot = this.slotOf(k); last.morph = 1; last.round = last.twirl = 0; last.work = fresh.mold.work ?? 'hop';
+      this.wear(last, k);
     });
     this.paint(last, fresh.flavour);
     return true;
   }
+
+  /** Everybody has been given a new place: down there they drop, one after the other, and up there they rise. */
+  resettle(ids: string[], down: boolean) {
+    ids.forEach((id, n) => {
+      const b = this.find(id), s = this.spots.get(id); if (!b || !s || b.gone) return;
+      const size = (s.wide / 2) * ((DIST - (s.z ?? 0)) / DIST / this.unit), late = n * 0.08; if (this.calm) { b.path = null; b.fresh = true; return; }
+      gsap.fromTo(b, { part: b.scale / Math.max(size, 0.001) }, { part: 1, duration: 0.6, delay: late, ease: 'power2.inOut', overwrite: 'auto' });
+      void (down ? this.fall(b, late) : this.rise(b, late));
+    });
+  }
+
+  /** From one company straight on to the next: everybody who is out flies to a new place and becomes what is wanted there. Who is missing comes in with the scrolling, who is left over goes. */
+  async flow(looks: Look[]) {
+    const act = this.act, casts = await Promise.all(looks.map((l) => castMold(l.mold))); if (act !== this.act) return;
+    const free = this.bodies.slice(1).filter((b) => !this.leaving.has(b)), went: string[] = [], take = (b?: Body) => { if (b) free.splice(free.indexOf(b), 1); return b; };
+    const cast = casts.map((c) => take(free.find((b) => b.to === c))).map((b) => b ?? take(free[0])); // whoever is that already stays it
+    for (const b of cast) if (b) b.id = '';
+    looks.forEach((l, i) => {
+      const b = cast[i]; if (b) { b.id = l.id; went.push(l.id); void this.become(l.id, l.mold, l.flavour); return; }
+      const extra = this.spawn(l.id, [...this.core.at], 1); extra.thought = true; extra.pos = [...extra.home]; this.wear(extra, casts[i]); this.paint(extra, l.flavour); if (!this.calm) void this.enter(extra, i * 0.09);
+    });
+    for (const b of free) void this.absorb(b);
+    this.resettle(went, !this.upward);
+  }
+
+  /** Come in from the edge of the screen the page is moving away from. */
+  private enter(b: Body, late: number) {
+    const edge = this.world(0, this.upward ? this.h : 0, 0)[1], far = b.size * 1.3; b.pos[1] = this.upward ? Math.min(b.home[1] - far, edge - far) : edge + far;
+    return this.upward ? this.rise(b, late) : this.fall(b, late);
+  }
+
+  /** Fan out and shoot up, a little too far, and sink into place. At the top some dust flies off. */
+  private rise(b: Body, late: number) {
+    const from: V3 = [...b.pos], T = 1, side = b.home[0] >= 0 ? 1 : -1, over = gsap.parseEase('back.out(1.5)');
+    const way = b.fly(late + T, (t) => {
+      const u = clamp((t - late) / T), e = over(u ** 1.6), x = easeOut(clamp(u * 1.7)), h = b.home; // first apart, then up: nobody passes through anybody else
+      return [from[0] + (h[0] - from[0]) * x + side * 0.35 * Math.sin(Math.PI * u), from[1] + (h[1] - from[1]) * e, from[2] + (h[2] - from[2]) * x + 0.3 * Math.sin(Math.PI * x)];
+    }), mine = b.path;
+    gsap.delayedCall(late + T * 0.62, () => { if (b.path !== mine) return; b.squash(-1.6); sound.pop(b.scale * 0.5); gsap.fromTo(b, { spray: 1 }, { spray: 0, duration: 0.9, ease: 'none' }); });
+    return way;
+  }
+
+  /** Fall from where he is, or from just above the page, to his place: ever faster, then two small bounces and a little dust. */
+  private fall(b: Body, late: number) {
+    const from: V3 = [b.pos[0], Math.min(b.pos[1], this.world(0, 0, 0)[1] + b.size * 1.2), b.pos[2]], T = 0.62, bounces = [[0.36, 0.5], [0.24, 0.16]];
+    const way = b.fly(late + T + 0.6, (t) => {
+      const h = b.home, u = Math.max(t - late, 0), f = Math.min(1, u / T), e = easeInOut(f), x = from[0] + (h[0] - from[0]) * e, z = from[2] + (h[2] - from[2]) * e;
+      if (f < 1) return [x, h[1] + (from[1] - h[1]) * (1 - f * f), z];
+      let v = u - T; for (const [long, high] of bounces) { if (v < long) { const p = v / long; return [x, h[1] + 4 * p * (1 - p) * high * b.scale, z]; } v -= long; }
+      return [...h];
+    }), mine = b.path;
+    gsap.delayedCall(late + T, () => { if (b.path !== mine) return; b.squash(2.4); sound.boing(0.35, b.scale); gsap.fromTo(b, { spray: 1 }, { spray: 0, duration: 0.8, ease: 'none' }); });
+    return way;
+  }
+
+  /** Be this at once, without a change to be seen. */
+  private wear(b: Body, c: Cast) { this.tweens.get(b)?.kill(); b.from = b.to = c; b.fromSlot = b.toSlot = this.slotOf(c); b.morph = 1; b.round = b.twirl = 0; b.work = c.mold.work ?? 'hop'; }
 
   /** A piece comes home in a curve and melts into him. */
   absorb(who: string | Body) {
@@ -612,6 +684,10 @@ export class Stage {
   }
   private async comeHome(b: Body) {
     const core = this.core; b.busy = 0; b.held = null; b.pull = null;
+    if (b.thought) { // he did not come off him, so he does not go back into him either: he falls to dust
+      b.lift = this.upward ? -1 : 1; if (!this.calm) await gsap.to(b, { gone: 1, duration: 0.45, ease: 'none' }).then();
+      return this.bodies.includes(b) ? this.remove(b) : undefined;
+    }
     if (!this.calm) {
       const o = sub(b.pos, core.pos), end = (0.5 + Math.min(0.35, len(o) * 0.09)) * this.easy, part = b.part;
       gsap.to(b, { goo: 0.34 * Math.min(1, core.scale), duration: end * 0.5, delay: end * 0.4 });
@@ -635,7 +711,7 @@ export class Stage {
 
   /** Everyone comes home. */
   async gather() {
-    await Promise.all(this.bodies.slice(1).map(async (b, i) => { await wait(this.calm ? 0 : i * 75 * this.easy); await this.absorb(b); }));
+    await Promise.all(this.bodies.slice(1).map(async (b, i) => { await wait(this.calm || b.thought ? 0 : i * 75 * this.easy); await this.absorb(b); }));
     if (!this.helpers) gsap.to(this.core, { part: 1, duration: this.calm ? 0 : 0.5, ease: 'back.out(2)', overwrite: 'auto' });
   }
   /** Stop coming apart: nobody else sets off, and those on their way hang where they are. */

@@ -9,13 +9,14 @@ import { useStored } from "@/lib/use-now";
 import { CheckIcon, ClockIcon, PlayIcon } from "../icons";
 import { Button, EmptyState } from "../kit";
 import { Bar, Chip, CourseTag, PillTabs, SearchBox } from "./kit";
+import { Glass } from "../glass";
 
 const FILTERS = ["All", "Not watched", "Watched"] as const;
 const THUMB: Record<Tone, string> = {
   dark: "bg-[linear-gradient(135deg,var(--color-ink),var(--color-ink-2))] text-white",
-  violet: "bg-[linear-gradient(135deg,var(--color-violet),var(--color-violet-deep))] text-white",
-  peach: "bg-[linear-gradient(135deg,var(--color-brand),var(--color-brand-deep))] text-ink",
-  mint: "bg-[linear-gradient(135deg,var(--color-mint),var(--color-success))] text-ink",
+  violet: "bg-[linear-gradient(135deg,var(--color-butter),var(--color-blush))] text-ink",
+  peach: "bg-[linear-gradient(135deg,var(--color-sky),var(--color-line))] text-ink",
+  mint: "bg-[linear-gradient(135deg,white,var(--color-blush))] text-ink",
 };
 
 /* Watch progress saved by the player, merged over the mock data */
@@ -112,13 +113,14 @@ export function RecordingCard({ r, watched }: { r: Recording; watched: number })
   return (
     <Link
       href={`/dashboard/recordings/${r.id}`}
-      className="group block h-full rounded-[28px] border-[1.5px] border-white bg-white/80 p-2 shadow-[0_18px_40px_-32px_rgb(43_45_51/0.5)] transition-[box-shadow,transform] duration-300 hover:-translate-y-1 hover:shadow-lift"
+      className="wob relative group block h-full rounded-[28px] p-2 transition-transform duration-300 hover:-translate-y-1"
     >
+      <Glass most={28} />
       <div className={`relative isolate aspect-video overflow-hidden rounded-[22px] ${THUMB[tone]}`}>
         <svg aria-hidden viewBox="0 0 200 120" className="absolute inset-0 -z-10 h-full w-full fill-none stroke-current opacity-15">
           <path d="M-10 90c40-50 80 10 120-30s60-40 100-20" strokeWidth="14" strokeLinecap="round" />
         </svg>
-        <p className="absolute left-4 top-3 text-[11px] font-bold uppercase tracking-wider opacity-70">Class {String(r.n).padStart(2, "0")}</p>
+        <p className="absolute left-4 top-3 text-[11px] font-bold uppercase tracking-wider">Class {String(r.n).padStart(2, "0")}</p>
         <span className="absolute inset-0 grid place-items-center">
           {r.processing ? (
             <span className="rounded-pill bg-white/90 px-3 py-1.5 text-xs font-bold text-ink">Processing…</span>

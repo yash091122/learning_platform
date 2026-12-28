@@ -1,16 +1,17 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import Image from "next/image";
 import Link from "next/link";
 import { avatarSrc } from "@/lib/avatars";
 import { motion } from "motion/react";
-import { useId } from "react";
+import { useEffect, useId, useState } from "react";
 import { ArrowRight } from "./icons";
 
 const spring = { type: "spring", stiffness: 420, damping: 28 } as const;
 
 /* ───────── Avatar: illustrated portrait from /public/avatars ───────── */
-const BG = ["var(--color-violet-soft)", "var(--color-brand-soft)", "var(--color-mint)", "var(--color-butter)", "var(--color-blush)", "var(--color-sky)"];
+const BG = ["var(--color-violet-soft)", "var(--color-brand-soft)", "var(--color-butter)", "var(--color-blush)", "var(--color-sky)"];
 
 export function Avatar({ seed = 0, size = 48, ring = true, label }: { seed?: number; size?: number; ring?: boolean; label?: string }) {
   return (
@@ -175,22 +176,32 @@ export function Segmented<T extends string>({
   );
 }
 
-/* ───────── Switch with springy knob ───────── */
+/* ───────── Glass switch (liquidglass.onemorethink.dev): the knob swells into a lens as it crosses ───────── */
+const GlassSwitch = dynamic(() => import("./liquid-glass/controls/Switch"));
+
+/* it is painted on a canvas, which takes a colour but not a token */
+const switchColor = () => (typeof window === "undefined" ? undefined : getComputedStyle(document.documentElement).getPropertyValue("--color-press").trim());
+
 export function Toggle({ on, onChange, label }: { on: boolean; onChange: () => void; label: string }) {
+  const [shown, setShown] = useState(on);
+  /* follows `on`, and slides back when the change was not taken (or waits for a code or password) */
+  useEffect(() => {
+    if (shown === on) return;
+    const t = setTimeout(() => setShown(on));
+    return () => clearTimeout(t);
+  }, [shown, on]);
   return (
-    <button
-      role="switch"
-      aria-checked={on}
-      aria-label={label}
-      onClick={onChange}
-      className={`flex h-8 w-14 shrink-0 items-center rounded-pill p-1 transition-colors duration-300 ${on ? "justify-end bg-ink" : "justify-start bg-line"}`}
-    >
-      <motion.span
-        layout
-        transition={{ type: "spring", stiffness: 600, damping: 30 }}
-        whileTap={{ scaleX: 1.3 }}
-        className={`h-6 w-6 rounded-full shadow-soft ${on ? "bg-brand" : "bg-white"}`}
+    <label className="relative inline-flex h-8 w-16 shrink-0 items-center">
+      <span className="sr-only">{label}</span>
+      <GlassSwitch
+        label=""
+        color={switchColor()}
+        checked={shown}
+        onChange={(next) => {
+          setShown(next);
+          onChange();
+        }}
       />
-    </button>
+    </label>
   );
 }

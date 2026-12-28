@@ -10,6 +10,7 @@ import { ClockIcon } from "../icons";
 import { Avatar } from "../ui";
 import { Button, ButtonLink, Dialog, Field, SeatsBar } from "../kit";
 import { burstConfetti } from "../motion";
+import { Glass } from "../glass";
 
 const schema = z.object({
   name: z.string().trim().min(2, "Enter your name"),
@@ -32,8 +33,9 @@ export function DemoList() {
               initial={{ opacity: 0, y: 40 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ type: "spring", stiffness: 140, damping: 18, delay: 0.1 + i * 0.08 }}
-              className={`flex flex-col rounded-[32px] border-[1.5px] p-6 ${i === 0 ? "border-ink bg-ink text-white" : "border-white bg-white/80"}`}
+              className={`flex flex-col rounded-[32px] p-6 ${i === 0 ? "border-[1.5px] border-ink bg-ink text-white" : "wob relative"}`}
             >
+              {i > 0 && <Glass most={32} />}
               <p className={`text-sm font-bold ${i === 0 ? "text-brand" : "text-brand-deep"}`}>
                 {shortDate(d.date)} · {istTime(d.time)} IST
               </p>

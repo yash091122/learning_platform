@@ -6,41 +6,69 @@ import { AnimatePresence, motion } from "motion/react";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { clearLock, clearSession, DEMO, DEMO_ACCOUNTS, LOCK_MS, MAX_ATTEMPTS, readLock, recordFailure, roleHome, safeNext, saveSession, wait } from "@/lib/mock-auth";
 import { fieldErrors, forgotSchema, loginSchema, phoneSchema, resetSchema, signupSchema } from "@/lib/validation";
-import { CheckIcon, LockIcon, MailIcon } from "../icons";
-import { Button, ButtonLink, Checkbox, Field, PasswordField, useToast } from "../kit";
+import { ArrowLeft, CheckIcon, LockIcon, MailIcon, PhoneIcon, UserIcon } from "../icons";
+import { Button, ButtonLink, Checkbox, Field, PasswordField, StrengthMeter, useToast } from "../kit";
 import { burstConfetti } from "../motion";
-import { AuthHead, GoogleButton, OrDivider } from "./shell";
+import { GlassField } from "./glass-field";
+import { Progress, type Stage } from "./progress";
+import { AuthHead, Blur, GoogleButton, OrDivider } from "./shell";
 
 const withNext = (path: string, next: string | null) => (next ? `${path}${path.includes("?") ? "&" : "?"}next=${encodeURIComponent(next)}` : path);
 
-function useGoogle(next: string | null) {
+/** Over once this page is left: Next keeps it, and it would still say welcome when you come back. */
+function useStage() {
+  const [stage, setStage] = useState<Stage>(null);
+  useEffect(() => () => setStage(null), []);
+  return [stage, setStage] as const;
+}
+
+function useGoogle(next: string | null, show: (s: Stage) => void) {
   const router = useRouter();
-  const [busy, setBusy] = useState(false);
-  return {
-    busy,
-    go: async () => {
-      setBusy(true);
-      await wait(900); // the API runs the OAuth redirect; this stands in for it
-      router.push(safeNext(next, roleHome("student")));
-    },
+  return async () => {
+    show({ lines: ["Opening Google…"] });
+    await wait(900); // the API runs the OAuth redirect; this stands in for it
+    router.push(safeNext(next, roleHome("student")));
   };
 }
 
-/* ═════════ A-01 Sign up ═════════ */
+const LINK = "font-semibold text-ink underline underline-offset-2";
+
+/* ═════════ A-01 Sign up: email, then who you are, then a password ═════════ */
+const STEPS = [
+  { note: "welcome aboard", title: "Create your account", sub: "Takes a minute. Your batch is waiting.", schema: signupSchema.pick({ email: true }) },
+  { note: "nice to meet you", title: "Who’s joining?", sub: "Your name goes on your certificate.", schema: signupSchema.pick({ name: true, phone: true }) },
+  { note: "last step", title: "Create your password", sub: "8+ characters with a letter and a number.", schema: signupSchema },
+];
+
 export function SignupForm() {
   const router = useRouter();
   const next = useSearchParams().get("next");
-  const google = useGoogle(next);
+  const [stage, setStage] = useStage();
+  const google = useGoogle(next, setStage);
+  const [step, setStep] = useState(0);
   const [v, setV] = useState({ name: "", email: "", phone: "", password: "" });
+  useEffect(() => () => setV((x) => ({ ...x, password: "" })), []); // not left behind for whoever presses Back
   const [terms, setTerms] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [taken, setTaken] = useState(false);
-  const [busy, setBusy] = useState(false);
-  const set = (k: keyof typeof v) => (e: React.ChangeEvent<HTMLInputElement>) => setV((x) => ({ ...x, [k]: e.target.value }));
+  const field = (k: keyof typeof v) => ({
+    name: k,
+    value: v[k],
+    error: errors[k],
+    onChange: (e: React.ChangeEvent<HTMLInputElement>) => {
+      setV((x) => ({ ...x, [k]: e.target.value }));
+      setErrors((x) => ({ ...x, [k]: "" })); // said again, if it is still wrong, by the button
+    },
+  });
+  const go = (to: number) => {
+    setErrors({});
+    setStep(to);
+  };
 
   const submit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    const parsed = signupSchema.safeParse({ ...v, terms });
+    if (stage) return;
+    const parsed = STEPS[step].schema.safeParse({ ...v, terms });
     setTaken(false);
     if (!parsed.success) {
       const errs = fieldErrors(parsed.error);
@@ -48,79 +76,134 @@ export function SignupForm() {
       e.currentTarget.querySelector<HTMLElement>(`[name="${Object.keys(errs)[0]}"]`)?.focus();
       return;
     }
+    if (step < STEPS.length - 1) return go(step + 1);
+    const email = v.email.trim();
     setErrors({});
-    setBusy(true);
+    const lines = ["Signing you up…", "Saving your details…", "Almost there…"];
+    setStage({ lines });
     await wait(800); // POST /api/v1/auth/signup
-    setBusy(false);
-    if (parsed.data.email.toLowerCase() === DEMO.takenEmail) {
+    if (email.toLowerCase() === DEMO.takenEmail) {
+      setStage(null);
+      setStep(0);
       setTaken(true);
       setErrors({ email: "An account with this email already exists" });
       return;
     }
-    router.push(withNext(`/verify-email?email=${encodeURIComponent(parsed.data.email)}`, next));
+    const to = withNext(`/verify-email?email=${encodeURIComponent(email)}`, next);
+    router.prefetch(to);
+    setStage({ lines, welcome: "Your account is ready", confetti: true });
+    await wait(1700);
+    router.push(to);
   };
 
+  const { note, title, sub } = STEPS[step];
   return (
     <>
-      <AuthHead note="welcome aboard" title="Create your account" sub="Takes a minute. Your batch is waiting." />
-      <GoogleButton onClick={google.go} loading={google.busy} />
-      <OrDivider />
-      <form noValidate onSubmit={submit} className="space-y-4">
-        <Field label="Full name" name="name" autoComplete="name" autoFocus value={v.name} onChange={set("name")} error={errors.name} />
-        <Field label="Email" name="email" type="email" autoComplete="email" value={v.email} onChange={set("email")} error={errors.email} />
-        <AnimatePresence>
-          {taken && (
-            <motion.p initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: "auto" }} exit={{ opacity: 0, height: 0 }} className="-mt-2 text-sm">
-              <Link href={withNext(`/login?email=${encodeURIComponent(v.email)}`, next)} className="font-bold text-brand-deep underline underline-offset-2">
-                Log in instead
-              </Link>{" "}
-              or{" "}
-              <Link href="/forgot-password" className="font-bold text-brand-deep underline underline-offset-2">
-                reset your password
-              </Link>
-            </motion.p>
-          )}
-        </AnimatePresence>
-        <Field label="Mobile number" name="phone" type="tel" inputMode="numeric" autoComplete="tel-national" prefix="+91" maxLength={10} value={v.phone} onChange={set("phone")} error={errors.phone} />
-        <PasswordField label="Password" name="password" autoComplete="new-password" meter value={v.password} onChange={set("password")} error={errors.password} hint="8+ characters with a letter and a number" />
-        <Checkbox
-          checked={terms}
-          onChange={setTerms}
-          error={errors.terms}
-          label={
-            <>
-              I agree to the{" "}
-              <Link href="/terms" target="_blank" className="font-bold underline underline-offset-2">
-                terms
-              </Link>{" "}
-              and{" "}
-              <Link href="/privacy" target="_blank" className="font-bold underline underline-offset-2">
-                privacy policy
-              </Link>
-            </>
-          }
-        />
-        <Button type="submit" size="lg" className="w-full" loading={busy} arrow>
-          Create account
-        </Button>
-      </form>
-      <p className="mt-6 text-center text-sm text-ink/70">
-        Already have an account?{" "}
-        <Link href={withNext("/login", next)} className="font-bold text-ink underline underline-offset-2">
-          Log in
-        </Link>
-      </p>
+      <Progress stage={stage} />
+      <AnimatePresence mode="wait" initial={false}>
+        <motion.div key={step} exit={{ opacity: 0, filter: "blur(6px)", transition: { duration: 0.2 } }}>
+          <AuthHead note={note} title={title} sub={sub} />
+          <div className="mx-auto max-w-[340px]">
+            {step === 0 && (
+              <Blur order={3}>
+                <GoogleButton onClick={google} />
+                <OrDivider />
+              </Blur>
+            )}
+            <form noValidate onSubmit={submit}>
+              <Blur order={step ? 3 : 4} className="space-y-2">
+                {step === 0 && (
+                  <>
+                    <GlassField label="Email" type="email" Icon={MailIcon} autoComplete="email" autoFocus {...field("email")} next={{ label: "Continue with email" }} />
+                    {taken && (
+                      <p className="pl-5 text-sm">
+                        <Link href={withNext(`/login?email=${encodeURIComponent(v.email)}`, next)} className={LINK}>
+                          Log in instead
+                        </Link>{" "}
+                        or{" "}
+                        <Link href="/forgot-password" className={LINK}>
+                          reset your password
+                        </Link>
+                      </p>
+                    )}
+                  </>
+                )}
+                {step === 1 && (
+                  <>
+                    <GlassField label="Full name" Icon={UserIcon} autoComplete="name" autoFocus {...field("name")} />
+                    <GlassField label="Mobile number" type="tel" Icon={PhoneIcon} inputMode="numeric" autoComplete="tel-national" prefix="+91" maxLength={10} {...field("phone")} next={{ label: "Continue" }} />
+                  </>
+                )}
+                {step === 2 && (
+                  <>
+                    {/* tells a password manager whose password this is */}
+                    <input type="email" name="username" autoComplete="username" value={v.email} readOnly hidden />
+                    <GlassField label="Password" type="password" Icon={LockIcon} autoComplete="new-password" autoFocus {...field("password")} />
+                    <div className="px-5">{v.password && <StrengthMeter value={v.password} />}</div>
+                    <div className="px-1 py-4">
+                      <Checkbox
+                        checked={terms}
+                        onChange={(on) => {
+                          setTerms(on);
+                          setErrors((x) => ({ ...x, terms: "" }));
+                        }}
+                        error={errors.terms}
+                        label={
+                          <>
+                            I agree to the{" "}
+                            <Link href="/terms" target="_blank" className={LINK}>
+                              terms
+                            </Link>{" "}
+                            and{" "}
+                            <Link href="/privacy" target="_blank" className={LINK}>
+                              privacy policy
+                            </Link>
+                          </>
+                        }
+                      />
+                    </div>
+                    <Button type="submit" size="lg" className="w-full" arrow>
+                      Create account
+                    </Button>
+                  </>
+                )}
+              </Blur>
+            </form>
+            <Blur order={step ? 4 : 5}>
+              {step === 0 ? (
+                <p className="mt-7 text-center text-sm text-ink/75">
+                  Already have an account?{" "}
+                  <Link href={withNext("/login", next)} className={LINK}>
+                    Log in
+                  </Link>
+                </p>
+              ) : (
+                <div className="mt-4 flex items-center justify-between text-sm text-ink/75">
+                  <button type="button" onClick={() => go(step - 1)} className="-ml-2 inline-flex min-h-11 items-center gap-1.5 rounded-pill px-3 font-semibold transition-colors hover:text-ink">
+                    <ArrowLeft width={16} height={16} /> Go back
+                  </button>
+                  <span className="pr-3">
+                    Step {step + 1} of {STEPS.length}
+                  </span>
+                </div>
+              )}
+            </Blur>
+          </div>
+        </motion.div>
+      </AnimatePresence>
     </>
   );
 }
 
-/* ═════════ A-02 Log in ═════════ */
+/* ═════════ A-02 Log in: email, then its password; or a code by SMS ═════════ */
 export function LoginForm() {
   const params = useSearchParams();
   const next = params.get("next");
   const toast = useToast();
-  const [tab, setTab] = useState<"email" | "phone">(params.get("tab") === "phone" ? "phone" : "email");
-  const google = useGoogle(next);
+  const [stage, setStage] = useStage();
+  const google = useGoogle(next, setStage);
+  const [byPhone, setByPhone] = useState(params.get("tab") === "phone");
+  const [asking, setAsking] = useState(!!params.get("email")); // for the password
 
   useEffect(() => {
     clearSession(); // opening the login page signs this device out (mock; the API clears its cookie)
@@ -130,45 +213,40 @@ export function LoginForm() {
 
   return (
     <>
+      <Progress stage={stage} />
       <AuthHead note="good to see you" title="Log in" sub={next?.startsWith("/checkout") ? "Log in to continue to checkout. Your batch choice is saved." : "Pick up where you left off."} />
-      <div role="tablist" aria-label="Login method" className="mb-6 grid grid-cols-2 rounded-pill bg-app p-1">
-        {(
-          [
-            ["email", "Email"],
-            ["phone", "Phone OTP"],
-          ] as const
-        ).map(([id, label]) => (
-          <button
-            key={id}
-            role="tab"
-            aria-selected={tab === id}
-            aria-controls={`login-${id}`}
-            onClick={() => setTab(id)}
-            className={`relative min-h-11 rounded-pill text-sm font-bold transition-colors ${tab === id ? "text-white" : "text-ink/65"}`}
-          >
-            {tab === id && <motion.span layoutId="login-tab" className="absolute inset-0 rounded-pill bg-ink" transition={{ type: "spring", stiffness: 420, damping: 34 }} />}
-            <span className="relative">{label}</span>
+      <div className="mx-auto max-w-[340px]">
+        <AnimatePresence initial={false}>
+          {(byPhone || !asking) && (
+            <motion.div key="google" exit={{ height: 0, opacity: 0, filter: "blur(6px)" }} initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} transition={{ duration: 0.35, ease: "easeOut" }}>
+              <Blur order={3}>
+                <GoogleButton onClick={google} />
+                <OrDivider />
+              </Blur>
+            </motion.div>
+          )}
+        </AnimatePresence>
+        <Blur key={byPhone ? "phone" : "email"} order={byPhone ? 0 : 4}>
+          {byPhone ? <PhoneLogin next={next} /> : <EmailLogin next={next} initialEmail={params.get("email") ?? ""} asking={asking} onAsk={() => setAsking(true)} show={setStage} />}
+        </Blur>
+        <Blur order={5} className="mt-3 text-center text-sm text-ink/75">
+          <button type="button" onClick={() => setByPhone(!byPhone)} className="inline-flex min-h-11 items-center gap-2 rounded-pill px-4 font-semibold transition-colors hover:text-ink">
+            {byPhone ? <MailIcon width={16} height={16} /> : <PhoneIcon width={16} height={16} />}
+            {byPhone ? "Use email and password" : "Get a code by SMS instead"}
           </button>
-        ))}
+          <p className="mt-2">
+            New here?{" "}
+            <Link href={withNext("/signup", next)} className={LINK}>
+              Create an account
+            </Link>
+          </p>
+          <p className="mt-6 text-xs leading-relaxed">
+            Demo login: <b className="font-semibold">{DEMO.email}</b> / <b className="font-semibold">{DEMO.password}</b>
+            <br />
+            Tutor: <b className="font-semibold">tutor@demo.in</b> · Admin: <b className="font-semibold">admin@demo.in</b> (same password)
+          </p>
+        </Blur>
       </div>
-      <AnimatePresence mode="wait" initial={false}>
-        <motion.div key={tab} id={`login-${tab}`} role="tabpanel" initial={{ opacity: 0, x: tab === "email" ? -16 : 16 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.2 }}>
-          {tab === "email" ? <EmailLogin next={next} initialEmail={params.get("email") ?? ""} /> : <PhoneLogin next={next} />}
-        </motion.div>
-      </AnimatePresence>
-      <OrDivider />
-      <GoogleButton onClick={google.go} loading={google.busy} />
-      <p className="mt-6 text-center text-sm text-ink/70">
-        New here?{" "}
-        <Link href={withNext("/signup", next)} className="font-bold text-ink underline underline-offset-2">
-          Create an account
-        </Link>
-      </p>
-      <p className="mt-4 rounded-2xl bg-butter/40 p-3 text-center text-xs text-ink/75">
-        Demo login: <span className="font-mono font-bold">{DEMO.email}</span> / <span className="font-mono font-bold">{DEMO.password}</span>
-        <br />
-        Tutor: <span className="font-mono font-bold">tutor@demo.in</span> · Admin: <span className="font-mono font-bold">admin@demo.in</span> (same password)
-      </p>
     </>
   );
 }
@@ -192,9 +270,10 @@ const mmss = (ms: number) => {
   return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
 };
 
-function EmailLogin({ next, initialEmail }: { next: string | null; initialEmail: string }) {
+function EmailLogin({ next, initialEmail, asking, onAsk, show }: { next: string | null; initialEmail: string; asking: boolean; onAsk: () => void; show: (s: Stage) => void }) {
   const router = useRouter();
   const [v, setV] = useState({ email: initialEmail, password: "" });
+  useEffect(() => () => setV((x) => ({ ...x, password: "" })), []); // not left behind for whoever presses Back
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [formError, setFormError] = useState("");
   const [lockedUntil, setLockedUntil] = useState(0);
@@ -210,9 +289,20 @@ function EmailLogin({ next, initialEmail }: { next: string | null; initialEmail:
     return () => clearTimeout(t);
   }, []);
 
+  const set = (k: keyof typeof v) => (e: React.ChangeEvent<HTMLInputElement>) => {
+    setV((x) => ({ ...x, [k]: e.target.value }));
+    setErrors((x) => ({ ...x, [k]: "" }));
+  };
+
   const submit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    if (locked) return;
+    if (locked || busy) return;
+    if (!asking) {
+      const first = loginSchema.pick({ email: true }).safeParse(v);
+      setErrors(first.success ? {} : fieldErrors(first.error));
+      if (first.success) onAsk();
+      return;
+    }
     const parsed = loginSchema.safeParse(v);
     if (!parsed.success) return setErrors(fieldErrors(parsed.error));
     setErrors({});
@@ -227,7 +317,11 @@ function EmailLogin({ next, initialEmail }: { next: string | null; initialEmail:
       saveSession({ email: parsed.data.email.toLowerCase(), role: account.role });
       if (account.role === "admin") localStorage.setItem("admin-staff", JSON.stringify(parsed.data.email.toLowerCase()));
       // a "next" link only applies inside the account's own area
-      router.push(account.role === "student" ? safeNext(next, account.home) : account.home);
+      const to = account.role === "student" ? safeNext(next, account.home) : account.home;
+      router.prefetch(to);
+      show({ lines: [], welcome: "Good to have you back" }); // stays until the next page is there
+      await wait(1300);
+      router.push(to);
       return;
     }
     const l = recordFailure();
@@ -241,7 +335,7 @@ function EmailLogin({ next, initialEmail }: { next: string | null; initialEmail:
   };
 
   return (
-    <form noValidate onSubmit={submit} className="space-y-4">
+    <form noValidate onSubmit={submit} className="space-y-2">
       <AnimatePresence>
         {(locked || formError) && (
           <motion.div
@@ -262,18 +356,20 @@ function EmailLogin({ next, initialEmail }: { next: string | null; initialEmail:
           </motion.div>
         )}
       </AnimatePresence>
-      <Field label="Email" name="email" type="email" autoComplete="email" autoFocus value={v.email} onChange={(e) => setV({ ...v, email: e.target.value })} error={errors.email} disabled={locked} />
-      <div>
-        <PasswordField label="Password" name="password" autoComplete="current-password" value={v.password} onChange={(e) => setV({ ...v, password: e.target.value })} error={errors.password} disabled={locked} />
-        <div className="mt-2 text-right">
-          <Link href="/forgot-password" className="text-sm font-bold text-brand-deep hover:underline">
-            Forgot password?
-          </Link>
-        </div>
-      </div>
-      <Button type="submit" size="lg" className="w-full" loading={busy} disabled={locked} arrow>
-        Log in
-      </Button>
+      <GlassField label="Email" name="email" type="email" Icon={MailIcon} autoComplete="email" autoFocus={!asking} value={v.email} onChange={set("email")} error={errors.email} disabled={locked} next={asking ? undefined : { label: "Continue with email" }} />
+      {asking && (
+        <Blur>
+          <GlassField label="Password" name="password" type="password" Icon={LockIcon} autoComplete="current-password" autoFocus value={v.password} onChange={set("password")} error={errors.password} disabled={locked} />
+          <div className="mb-3 text-right">
+            <Link href="/forgot-password" className="inline-flex min-h-11 items-center px-4 text-sm font-semibold text-brand-deep hover:underline">
+              Forgot password?
+            </Link>
+          </div>
+          <Button type="submit" size="lg" className="w-full" loading={busy} disabled={locked} arrow>
+            Log in
+          </Button>
+        </Blur>
+      )}
     </form>
   );
 }
@@ -286,7 +382,7 @@ function PhoneLogin({ next }: { next: string | null }) {
   return (
     <form
       noValidate
-      className="space-y-4"
+      className="space-y-2"
       onSubmit={async (e) => {
         e.preventDefault();
         const parsed = phoneSchema.safeParse({ phone });
@@ -297,10 +393,7 @@ function PhoneLogin({ next }: { next: string | null }) {
         router.push(withNext(`/verify-otp?phone=${parsed.data.phone}`, next));
       }}
     >
-      <Field label="Mobile number" name="phone" type="tel" inputMode="numeric" autoComplete="tel-national" autoFocus prefix="+91" maxLength={10} value={phone} onChange={(e) => setPhone(e.target.value.replace(/\D/g, ""))} error={error} hint="We will send a 6-digit code by SMS." />
-      <Button type="submit" size="lg" className="w-full" loading={busy} arrow>
-        Send code
-      </Button>
+      <GlassField label="Mobile number" name="phone" type="tel" Icon={PhoneIcon} inputMode="numeric" autoComplete="tel-national" autoFocus prefix="+91" maxLength={10} value={phone} onChange={(e) => { setPhone(e.target.value.replace(/\D/g, "")); setError(""); }} error={error} hint="We will send a 6-digit code by SMS." next={{ label: "Send code", busy }} />
     </form>
   );
 }

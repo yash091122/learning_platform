@@ -1,99 +1,90 @@
 "use client";
 
-import Link from "next/link";
 import { AnimatePresence, motion } from "motion/react";
 import { useState } from "react";
-import { CATEGORIES, coursesByTutor, TUTORS } from "@/lib/catalog";
+import { activeCourses, coursesByTutor, TUTORS, type Category, type Tutor } from "@/lib/catalog";
 import { SearchIcon, StarIcon } from "../icons";
-import { Avatar } from "../ui";
-import { Button, EmptyState, Tape } from "../kit";
+import { PosterCard, PosterFoot } from "../course-card";
+import { Button, EmptyState } from "../kit";
+import { Topics } from "./catalog";
 
-const TINTS = ["bg-brand-soft", "bg-violet-soft", "bg-mint/40", "bg-butter/50", "bg-blush/40", "bg-sky/40"];
-const TAPES = ["butter", "blush", "sky", "mint"] as const;
+/** The course that lends a tutor's poster its 3D object: their own, in the subject shown if they have one. */
+const objectOf = (t: Tutor, subject: Category) => {
+  const own = coursesByTutor(t.slug);
+  return (own.find((c) => c.category === subject) ?? own[0] ?? activeCourses[0]).slug;
+};
+
+/** A tutor's poster: with `quote` the picture on their own page, else the card that leads there, in the colour of `subject`. */
+export function TutorPoster({ tutor: t, subject = t.subjects[0], quote }: { tutor: Tutor; subject?: Category; quote?: boolean }) {
+  return (
+    <PosterCard
+      category={subject}
+      href={quote ? undefined : `/tutors/${t.slug}`}
+      who={`/tutors/${t.slug}.webp`}
+      alt={quote ? t.name : ""}
+      object={objectOf(t, subject)}
+      says={[subject === "Company-specific" ? "Companies" : subject === "HR & Behavioral" ? "HR rounds" : subject, `${t.years} years teaching`]}
+      className="tutor-card"
+    >
+      {quote ? (
+        <p className="relative my-auto px-2 py-3 text-balance text-center font-hand text-2xl leading-tight">“{t.headline}”</p>
+      ) : (
+        <PosterFoot
+          title={t.name}
+          meta={t.headline}
+          figure={
+            <span className="inline-flex items-center gap-1">
+              <StarIcon width={16} height={16} aria-hidden />
+              <span className="sr-only">Rated </span>
+              {t.rating}
+            </span>
+          }
+          action="View profile"
+        />
+      )}
+    </PosterCard>
+  );
+}
 
 export function TutorDirectory() {
   const [q, setQ] = useState("");
-  const [subject, setSubject] = useState<string | null>(null);
+  const [subject, setSubject] = useState<Category | null>(null);
   const list = TUTORS.filter(
-    (t) => t.approved && (!subject || t.subjects.includes(subject as never)) && t.name.toLowerCase().includes(q.trim().toLowerCase()),
+    (t) => t.approved && (!subject || t.subjects.includes(subject)) && t.name.toLowerCase().includes(q.trim().toLowerCase()),
   );
-  const subjects = CATEGORIES.filter((c) => TUTORS.some((t) => t.approved && t.subjects.includes(c)));
 
   return (
     <div className="mx-auto max-w-6xl px-5 sm:px-8">
-      <div className="flex flex-col gap-4 lg:flex-row lg:items-center">
-        <label className="relative lg:w-80">
-          <span className="sr-only">Search tutors by name</span>
-          <SearchIcon width={20} height={20} className="pointer-events-none absolute left-5 top-1/2 -translate-y-1/2 text-muted" />
-          <input
-            type="search"
-            value={q}
-            onChange={(e) => setQ(e.target.value)}
-            placeholder="Search by name"
-            className="h-12 w-full rounded-pill border-[1.5px] border-white bg-white/85 pl-13 pr-5 font-medium outline-none focus:border-brand"
-          />
-        </label>
-        <div className="no-scrollbar -mx-5 flex gap-2 overflow-x-auto px-5 lg:mx-0 lg:flex-wrap lg:px-0" role="group" aria-label="Filter by subject">
-          {[null, ...subjects].map((s) => {
-            const on = subject === s;
-            return (
-              <button
-                key={s ?? "all"}
-                onClick={() => setSubject(s)}
-                aria-pressed={on}
-                className={`relative min-h-11 shrink-0 rounded-pill px-4 text-sm font-bold ${on ? "text-white" : "bg-white/70 hover:bg-white"}`}
-              >
-                {on && <motion.span layoutId="tutor-sub" className="absolute inset-0 rounded-pill bg-ink" transition={{ type: "spring", stiffness: 400, damping: 34 }} />}
-                <span className="relative">{s ?? "All subjects"}</span>
-              </button>
-            );
-          })}
-        </div>
-      </div>
+      <motion.label
+        initial={{ opacity: 0, y: 24 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ type: "spring", stiffness: 150, damping: 20, delay: 0.25 }}
+        className="relative mx-auto mt-7 flex h-16 max-w-xl items-center rounded-pill bg-white shadow-soft transition-shadow focus-within:ring-2 focus-within:ring-brand sm:mt-9"
+      >
+        <span className="sr-only">Search tutors by name</span>
+        <SearchIcon width={20} height={20} className="pointer-events-none absolute left-6 text-muted" />
+        <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search by name" className="h-full w-full rounded-pill bg-transparent pl-14 pr-6 font-medium outline-none" />
+      </motion.label>
+
+      <Topics value={subject} onPick={setSubject} />
 
       {list.length ? (
-        <motion.ul layout className="mt-10 grid gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
+        <ul className="mx-auto mt-6 grid max-w-[60rem] gap-4 sm:mt-8 sm:grid-cols-2 md:grid-cols-3 lg:gap-5">
           <AnimatePresence mode="popLayout">
             {list.map((t, i) => (
               <motion.li
                 key={t.slug}
-                layout
-                initial={{ opacity: 0, y: 40, rotate: 0 }}
-                animate={{ opacity: 1, y: 0, rotate: i % 3 === 1 ? 1.2 : -1.2 }}
-                exit={{ opacity: 0, scale: 0.9 }}
-                whileHover={{ rotate: 0, y: -6 }}
-                transition={{ type: "spring", stiffness: 160, damping: 18 }}
-                className="relative rounded-[10px] bg-white p-3 pb-5 shadow-[0_24px_50px_-30px_rgb(43_45_51/0.55)]"
+                layout="position"
+                initial={{ opacity: 0, y: 56 }}
+                animate={{ opacity: 1, y: 0, transition: { type: "spring", stiffness: 150, damping: 21, delay: (i % 3) * 0.06 } }}
+                exit={{ opacity: 0, scale: 0.9, transition: { duration: 0.18 } }}
+                transition={{ type: "spring", stiffness: 190, damping: 24 }}
               >
-                <Tape tone={TAPES[i % 4]} className="-top-3 left-1/2 -translate-x-1/2 -rotate-2" />
-                <div className={`relative grid aspect-[5/4] place-items-center rounded-[6px] ${TINTS[i % TINTS.length]}`}>
-                  <Avatar seed={t.avatarSeed} size={116} ring={false} label={t.name} />
-                  <span className="absolute bottom-3 left-3 inline-flex items-center gap-1 rounded-pill bg-white px-2.5 py-1 text-xs font-bold">
-                    <StarIcon width={12} height={12} className="text-warning" /> {t.rating}
-                  </span>
-                  <span className="absolute bottom-3 right-3 rounded-pill bg-ink px-2.5 py-1 text-xs font-bold text-white">{t.years} yrs</span>
-                </div>
-                <div className="px-2">
-                  <h2 className="mt-4 text-lg font-extrabold">
-                    <Link href={`/tutors/${t.slug}`} className="after:absolute after:inset-0">
-                      {t.name}
-                    </Link>
-                  </h2>
-                  <p className="font-hand text-xl leading-tight text-brand-deep">{t.headline}</p>
-                  <p className="mt-2 text-sm text-muted">{t.background[0]}</p>
-                  <ul className="mt-3 flex flex-wrap gap-1.5">
-                    {t.subjects.map((s) => (
-                      <li key={s} className="rounded-pill bg-app px-2.5 py-1 text-xs font-bold">
-                        {s}
-                      </li>
-                    ))}
-                    <li className="rounded-pill px-1 py-1 text-xs font-semibold text-muted">{coursesByTutor(t.slug).length} courses</li>
-                  </ul>
-                </div>
+                <TutorPoster tutor={t} subject={subject ?? undefined} />
               </motion.li>
             ))}
           </AnimatePresence>
-        </motion.ul>
+        </ul>
       ) : (
         <div className="mt-10">
           <EmptyState

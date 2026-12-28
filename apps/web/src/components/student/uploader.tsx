@@ -74,18 +74,20 @@ export function Uploader({
           setOver(false);
           if (!disabled) add(e.dataTransfer.files);
         }}
-        className={`flex min-h-28 cursor-pointer flex-col items-center justify-center rounded-[22px] border-[1.5px] border-dashed p-4 text-center transition-colors ${
+        className={`flex min-h-18 cursor-pointer items-center gap-4 rounded-[22px] border-[1.5px] border-dashed px-4 py-3 transition-colors ${
           disabled ? "cursor-not-allowed opacity-50" : over ? "border-brand bg-brand-soft" : "border-ink/20 bg-white/60 hover:border-brand hover:bg-white"
         }`}
       >
-        <motion.span animate={over ? { y: -6, scale: 1.1 } : { y: 0, scale: 1 }} className="grid h-11 w-11 place-items-center rounded-full bg-brand-soft text-brand-deep">
-          <UploadIcon width={20} height={20} />
+        <motion.span animate={over ? { y: -4, scale: 1.15 } : { y: 0, scale: 1 }} className="shrink-0 text-brand-deep">
+          <UploadIcon width={22} height={22} />
         </motion.span>
-        <span className="mt-2 text-sm font-bold">
-          Drop files here or <span className="text-brand-deep underline underline-offset-2">browse</span>
-        </span>
-        <span className="text-xs text-muted">
-          {accept.join(", ").toUpperCase()} · up to {maxMb} MB each · max {max}
+        <span className="min-w-0">
+          <span className="block text-sm font-semibold">
+            Drop files here or <span className="text-brand-deep underline underline-offset-2">browse</span>
+          </span>
+          <span className="block text-xs text-muted">
+            {accept.join(", ").toUpperCase()} · up to {maxMb} MB each · max {max}
+          </span>
         </span>
         <input
           ref={input}

@@ -2,7 +2,9 @@
 
 /* S-23 Support tickets and S-24 Refer and earn. */
 
+import { Liquid } from "../liquid-glass";
 import Link from "next/link";
+import { Art } from "../art";
 import { AnimatePresence, motion } from "motion/react";
 import { useState, type FormEvent, type MouseEvent } from "react";
 import { CONTACT, rupees } from "@/lib/site";
@@ -261,7 +263,7 @@ function TicketThread({
               disabled={!text.trim()}
               aria-label="Send reply"
               className="grid h-11 w-11 place-items-center rounded-full bg-ink text-white disabled:opacity-40"
-            >
+            ><Liquid />
               <ArrowRight width={17} height={17} />
             </button>
           </form>
@@ -378,13 +380,13 @@ export function Refer() {
       >
         <motion.span
           aria-hidden
-          className="absolute -right-6 -top-8 -z-10 text-[120px] leading-none"
+          className="absolute -right-3 -top-3 -z-10"
           animate={{ rotate: [0, 12, 0], y: [0, -6, 0] }}
           transition={{ duration: 4, repeat: Infinity }}
         >
-          🎁
+          <Art name="🎁" className="w-20 sm:w-32" />
         </motion.span>
-        <h2 className="max-w-sm text-[clamp(1.5rem,1.2rem+1.2vw,2.25rem)] font-extrabold leading-tight tracking-tight">
+        <h2 className="max-w-sm pr-12 sm:pr-0 text-[clamp(1.5rem,1.2rem+1.2vw,2.25rem)] font-extrabold leading-tight tracking-tight">
           Give {rupees(REWARD)}, get {rupees(REWARD)}
         </h2>
         <p className="mt-2 max-w-md text-ink/75">

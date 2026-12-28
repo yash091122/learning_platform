@@ -16,6 +16,7 @@ import { burstConfetti, Counter } from "../motion";
 import { Segmented, Toggle } from "../ui";
 import { Bar, Chip, PageHead, Panel, PillTabs, type ChipTone } from "../student/kit";
 import { Ring } from "../student/progress";
+import { Glass } from "../glass";
 
 type Q = Question & { difficulty: "Easy" | "Medium" | "Hard" };
 type Settings = { title: string; batchId: string; duration: string; negative: string; shuffleQ: boolean; shuffleO: boolean; opens: string; closes: string; attempts: string; results: "Right after submitting" | "After the window closes" | "Never" };
@@ -40,7 +41,8 @@ export function TutorTests() {
             const [tone, label] = STATUS[t.status];
             return (
               <motion.li key={t.id} initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.04 }}>
-                <Link href={`/tutor/tests/${t.id}`} className="block h-full rounded-card border-[1.5px] border-white bg-white/85 p-5 transition-transform hover:-translate-y-1">
+                <Link href={`/tutor/tests/${t.id}`} className="wob relative block h-full rounded-card p-5 transition-transform hover:-translate-y-1">
+                  <Glass most={32} />
                   <div className="flex items-center justify-between gap-2">
                     <span className="text-xs font-bold uppercase tracking-wider text-muted">{getTBatch(t.batchId)?.name}</span>
                     <Chip tone={tone}>{label}</Chip>
@@ -258,7 +260,8 @@ function QuestionEditor({ q, n, problem: err, onChange, onRemove }: { q: Q; n: n
     if (q.kind === "multi") onChange({ ...q, answer: q.answer.includes(i) ? q.answer.filter((x) => x !== i) : [...q.answer, i].sort() });
   };
   return (
-    <section className={`rounded-card border-[1.5px] bg-white/85 p-4 sm:p-5 ${err ? "border-danger/50" : "border-white"}`} aria-label={`Question ${n}`}>
+    <section className={`wob relative rounded-card p-4 sm:p-5 ${err ? "[--rim:var(--color-danger)]" : ""}`} aria-label={`Question ${n}`}>
+      <Glass most={32} />
       <div className="mb-3 flex flex-wrap items-center gap-2">
         <span className="grid h-8 w-8 place-items-center rounded-xl bg-ink text-sm font-extrabold text-white">{n}</span>
         <Chip tone="violet">{kindLabel}</Chip>
@@ -433,7 +436,7 @@ function StudentPreview({ open, onClose, title, qs, minutes }: { open: boolean; 
     <Dialog open={open} onClose={onClose} title="Student preview" wide>
       {q && (
         <>
-          <div className="flex items-center justify-between rounded-2xl bg-ink px-4 py-3 text-white">
+          <div className="flex items-center justify-between rounded-2xl bg-press px-4 py-3 text-white">
             <span className="truncate font-bold">{title || "Untitled test"}</span>
             <span className="font-extrabold tabular-nums">{minutes}:00</span>
           </div>
@@ -519,35 +522,38 @@ export function TestResults({ id }: { id: string }) {
             </ul>
             {t.topics.some((x) => x.accuracy < 0.5) && <p className="mt-3 rounded-2xl bg-butter/40 p-3 text-sm">Worth a revision: {t.topics.filter((x) => x.accuracy < 0.5).map((x) => x.topic).join(", ")}.</p>}
           </Panel>
-          <div className="overflow-x-auto rounded-card border-[1.5px] border-white bg-white/85 lg:col-span-12">
-            <table className="w-full min-w-[520px] text-left text-sm">
-              <thead className="text-xs uppercase tracking-wider text-muted">
-                <tr>
-                  {["#", "Student", "Score", "Time", "Attempts"].map((h) => (
-                    <th key={h} scope="col" className="px-4 py-3">
-                      {h}
-                    </th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-line">
-                {rows.map((r, i) => (
-                  <tr key={r.p.id}>
-                    <td className="px-4 py-2.5 font-bold text-muted">{i + 1}</td>
-                    <td className="px-4 py-2.5 font-semibold">{r.p.name}</td>
-                    <td className="w-48 px-4 py-2.5">
-                      <span className="flex items-center gap-2">
-                        <b className="w-10">{Math.round(r.score * 100)}%</b>
-                        <Bar value={r.score} tone={r.score >= 0.7 ? "mint" : r.score >= 0.4 ? "brand" : "danger"} className="flex-1" label={`${r.p.name} score`} />
-                      </span>
-                    </td>
-                    <td className="px-4 py-2.5 text-muted">{r.mins} min</td>
-                    <td className="px-4 py-2.5 text-muted">{r.tries}</td>
+          <div className="wob relative lg:col-span-12">
+            <Glass most={32} />
+            <div className="overflow-x-auto rounded-card">
+              <table className="w-full min-w-[520px] text-left text-sm">
+                <thead className="text-xs uppercase tracking-wider text-muted">
+                  <tr>
+                    {["#", "Student", "Score", "Time", "Attempts"].map((h) => (
+                      <th key={h} scope="col" className="px-4 py-3">
+                        {h}
+                      </th>
+                    ))}
                   </tr>
-                ))}
-              </tbody>
-            </table>
-            {rows.length < t.attempts && <p className="px-4 py-3 text-xs text-muted">Showing {rows.length} of {t.attempts} attempts in this preview.</p>}
+                </thead>
+                <tbody className="divide-y divide-line">
+                  {rows.map((r, i) => (
+                    <tr key={r.p.id}>
+                      <td className="px-4 py-2.5 font-bold text-muted">{i + 1}</td>
+                      <td className="px-4 py-2.5 font-semibold">{r.p.name}</td>
+                      <td className="w-48 px-4 py-2.5">
+                        <span className="flex items-center gap-2">
+                          <b className="w-10">{Math.round(r.score * 100)}%</b>
+                          <Bar value={r.score} tone={r.score >= 0.7 ? "mint" : r.score >= 0.4 ? "brand" : "danger"} className="flex-1" label={`${r.p.name} score`} />
+                        </span>
+                      </td>
+                      <td className="px-4 py-2.5 text-muted">{r.mins} min</td>
+                      <td className="px-4 py-2.5 text-muted">{r.tries}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+              {rows.length < t.attempts && <p className="px-4 py-3 text-xs text-muted">Showing {rows.length} of {t.attempts} attempts in this preview.</p>}
+            </div>
           </div>
         </div>
       )}

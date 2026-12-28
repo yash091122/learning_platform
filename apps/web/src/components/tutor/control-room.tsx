@@ -3,6 +3,7 @@
 /* T-09 Live control room: stream preview in the middle, chat / Q&A / polls / people / resources / notes on the side.
    Students and their messages are simulated. Add ?net=drop to try the dropped-stream state. */
 
+import { Liquid } from "../liquid-glass";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { AnimatePresence, motion } from "motion/react";
@@ -15,6 +16,7 @@ import { clock } from "@/lib/student";
 import { Avatar, LiveBadge, Toggle } from "../ui";
 import { Chip } from "../student/kit";
 import { shareScreen, useCamera } from "./media";
+import { Glass } from "../glass";
 
 type Msg = { id: number; who: string; seed: number; text: string; pinned?: boolean };
 type Hand = { id: string; name: string; seed: number; at: string; done?: boolean };
@@ -198,7 +200,7 @@ export function ControlRoom({ s }: { s: TSession }) {
           <span className="hidden sm:inline">{drop ? "Lost" : "Good"}</span>
         </span>
         <span className="ml-auto hidden truncate text-sm text-white/60 md:block">{s.topic}</span>
-        <button onClick={() => setEnding(true)} className="ml-auto min-h-10 rounded-pill bg-live px-4 text-sm font-extrabold md:ml-2">
+        <button onClick={() => setEnding(true)} className="ml-auto min-h-10 rounded-pill bg-live px-4 text-sm font-extrabold md:ml-2"><Liquid />
           End class
         </button>
       </div>
@@ -238,7 +240,7 @@ export function ControlRoom({ s }: { s: TSession }) {
             {screen && cam.stream && (
               <motion.video drag dragMomentum={false} ref={pip} autoPlay muted playsInline className="absolute bottom-3 right-3 w-[28%] -scale-x-100 cursor-grab rounded-2xl ring-2 ring-white/60" />
             )}
-            {screen && <span className="absolute left-3 top-3 rounded-pill bg-violet px-3 py-1 text-xs font-extrabold text-white">Sharing your screen</span>}
+            {screen && <span className="absolute left-3 top-3 rounded-pill bg-violet-deep px-3 py-1 text-xs font-extrabold text-white">Sharing your screen</span>}
             {muted && <span className="absolute right-3 top-3 rounded-pill bg-danger px-3 py-1 text-xs font-extrabold text-white">Mic muted</span>}
           </div>
           <div className="mt-3 flex flex-wrap items-center gap-2">
@@ -260,7 +262,10 @@ export function ControlRoom({ s }: { s: TSession }) {
           </div>
         </div>
 
-        <aside className="hidden h-[calc(100dvh-9rem)] min-h-[520px] rounded-card border-[1.5px] border-white bg-white/80 p-4 backdrop-blur lg:sticky lg:top-6 lg:block">{panelBody}</aside>
+        <aside className="wob hidden h-[calc(100dvh-9rem)] min-h-[520px] rounded-card p-4 lg:sticky lg:top-6 lg:block">
+          <Glass most={32} />
+          {panelBody}
+        </aside>
       </div>
 
       {/* mobile: tools in a bottom sheet */}
@@ -373,7 +378,7 @@ function ChatPanel({ msgs, setMsgs, muted, setMuted, slow, setSlow }: { msgs: Ms
           <span className="sr-only">Message the class</span>
           <input value={draft} onChange={(e) => setDraft(e.target.value)} placeholder="Message the class" className="h-11 w-full rounded-pill border-[1.5px] border-line bg-white px-4 text-sm outline-none focus:border-brand" />
         </label>
-        <button type="submit" aria-label="Send" disabled={!draft.trim()} className="grid h-11 w-11 place-items-center rounded-full bg-ink text-white disabled:opacity-40">
+        <button type="submit" aria-label="Send" disabled={!draft.trim()} className="grid h-11 w-11 place-items-center rounded-full bg-ink text-white disabled:opacity-40"><Liquid />
           <ArrowRight width={16} height={16} />
         </button>
       </form>
@@ -394,7 +399,7 @@ function HandsPanel({ hands, setHands }: { hands: Hand[]; setHands: (h: Hand[]) 
                 <span className="grid h-7 w-7 place-items-center rounded-full bg-brand text-xs font-extrabold">{i + 1}</span>
                 <Avatar seed={h.seed} size={32} ring={false} />
                 <span className="min-w-0 flex-1 truncate text-sm font-bold">✋ {h.name}</span>
-                <button onClick={() => setHands(hands.map((x) => (x.id === h.id ? { ...x, done: true } : x)))} className="min-h-10 rounded-pill bg-ink px-3 text-xs font-bold text-white">
+                <button onClick={() => setHands(hands.map((x) => (x.id === h.id ? { ...x, done: true } : x)))} className="min-h-10 rounded-pill bg-ink px-3 text-xs font-bold text-white"><Liquid />
                   Answered
                 </button>
               </motion.li>
@@ -522,7 +527,8 @@ function Ended({ s, batchName, attended, total, elapsed }: { s: TSession; batchN
       <p className="mt-2 text-muted">
         {batchCourse(b).title} · {batchName} · {clock(elapsed)} · {attended} of {total} attended
       </p>
-      <div className="mt-6 rounded-card border-[1.5px] border-white bg-white/80 p-5 text-left">
+      <div className="wob relative mt-6 rounded-card p-5 text-left">
+        <Glass most={32} />
         <p className="flex items-center justify-between text-sm font-bold">
           {pct < 100 ? "Recording is being processed" : "Recording is ready"}
           <span className="tabular-nums text-muted">{pct}%</span>
@@ -533,7 +539,7 @@ function Ended({ s, batchName, attended, total, elapsed }: { s: TSession; batchN
         <p className="mt-2 text-xs text-muted">Students are notified when it is ready to watch.</p>
       </div>
       <div className="mt-6 flex flex-col justify-center gap-2 sm:flex-row">
-        <Link href={`/tutor/assignments?new=${b.id}`} className="inline-flex min-h-12 items-center justify-center rounded-pill bg-brand px-6 font-bold text-ink">
+        <Link href={`/tutor/assignments?new=${b.id}`} className="inline-flex min-h-12 items-center justify-center rounded-pill bg-press px-6 font-bold text-white"><Liquid />
           Post homework
         </Link>
         <Link href={`/tutor/batches/${b.id}`} className="inline-flex min-h-12 items-center justify-center rounded-pill border-[1.5px] border-line px-6 font-bold hover:bg-white">

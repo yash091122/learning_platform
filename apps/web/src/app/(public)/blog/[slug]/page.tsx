@@ -7,6 +7,7 @@ import { POSTS } from "@/lib/catalog";
 import { BRAND, shortDate } from "@/lib/site";
 import { Suspense } from "react";
 import Loading from "@/app/(public)/loading";
+import { Glass } from "@/components/glass";
 
 export function generateStaticParams() {
   return POSTS.map((p) => ({ slug: p.slug }));
@@ -95,8 +96,9 @@ async function PostPageBody({
           <li key={p.slug}>
             <Link
               href={`/blog/${p.slug}`}
-              className="lift block h-full rounded-[24px] border-[1.5px] border-white bg-white/80 p-5 font-extrabold leading-snug"
+              className="wob relative lift block h-full rounded-[24px] p-5 font-extrabold leading-snug"
             >
+              <Glass most={24} />
               {p.title}
             </Link>
           </li>

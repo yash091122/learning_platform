@@ -40,6 +40,10 @@ export class Body {
   along = 0;
   /** Just joined the row as somebody new: no need to fly there from the other end. */
   fresh = false;
+  /** A thought: its dots come out of the student's head. How far they have come, 0 to 1, and where on the screen that is. */
+  thought = false; /** Dust thrown up as it lands, and how far it has fallen to dust itself, 0 to 1. */ spray = 0; gone = 0; /** Which way that dust goes: 1 down, -1 up. */ lift = 1; born = 1; brain: [number, number] = [0, 0];
+  /** It stands on a card, which has a shadow of its own. */
+  carded = false;
 
   yaw = new Spring(0, 1.6, 0.35); pitch = new Spring(0, 2, 0.3); roll = new Spring(0, 2.1, 0.22);
   spin = 0; twirl = 0;

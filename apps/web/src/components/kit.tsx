@@ -14,6 +14,7 @@ import {
   useState,
   useSyncExternalStore,
   type ComponentProps,
+  type CSSProperties,
   type ReactNode,
 } from "react";
 import { createPortal } from "react-dom";
@@ -27,17 +28,13 @@ import {
   StarIcon,
   WifiOffIcon,
 } from "./icons";
+import { Art } from "./art";
+import { Liquid } from "./liquid-glass";
+import { Glass } from "./glass";
 
 /* ───────── Button ───────── */
 type Variant = "primary" | "dark" | "ghost" | "light";
-const VARIANT: Record<Variant, string> = {
-  primary:
-    "bg-brand text-ink shadow-[0_10px_24px_-10px_var(--color-brand-deep)] hover:bg-[color-mix(in_oklab,var(--color-brand),white_12%)]",
-  dark: "bg-ink text-white shadow-[0_10px_24px_-12px_rgb(43_45_51/0.7)] hover:bg-ink-2",
-  ghost:
-    "border-[1.5px] border-ink/15 bg-white/60 text-ink backdrop-blur hover:border-ink/30 hover:bg-white",
-  light: "bg-white text-ink shadow-soft hover:bg-app",
-};
+const TONE = { primary: "red", dark: "ink", ghost: "clear", light: "clear" } as const;
 
 type BtnBase = {
   variant?: Variant;
@@ -48,10 +45,18 @@ type BtnBase = {
   children: ReactNode;
 };
 
-function btnClass(variant: Variant, size: "md" | "lg", className = "") {
-  return `group/btn relative inline-flex select-none items-center justify-center gap-2 rounded-pill font-bold transition-[background-color,border-color,box-shadow] duration-300 disabled:cursor-not-allowed disabled:opacity-60 ${
-    size === "lg" ? "min-h-14 px-7 text-base" : "min-h-12 px-6 text-[15px]"
-  } ${VARIANT[variant]} ${className}`;
+/* Liquid glass. A colour asked for with `!bg-danger` or `!bg-live` becomes the colour of the glass. */
+function btnLook(variant: Variant, size: "md" | "lg", className = "") {
+  const fill = /!bg-(danger|live)/.exec(className)?.[1];
+  const tone = fill ? "red" : TONE[variant];
+  const small = /(^|\s)!?(text-sm|min-h-1[01])/.test(className);
+  return {
+    tone,
+    style: fill ? ({ "--fill": `var(--color-${fill})` } as CSSProperties) : undefined,
+    className: `gbtn gbtn-${tone} ${small ? "gbtn-sm" : ""} group/btn relative inline-flex select-none items-center justify-center gap-2 rounded-pill leading-tight disabled:cursor-not-allowed disabled:opacity-60 ${
+      size === "lg" ? "min-h-14 px-7" : "min-h-12 px-6"
+    } ${className.replace(/!bg-\S+|!?text-sm/g, "")}`,
+  };
 }
 
 function BtnInner({
@@ -99,16 +104,19 @@ export function Button({
   className,
   children,
   disabled,
+  style,
   ...rest
 }: BtnBase & Omit<ComponentProps<typeof motion.button>, "children">) {
+  const look = btnLook(variant, size, className);
   return (
     <motion.button
-      whileTap={{ scale: 0.96 }}
       disabled={disabled || loading}
       aria-busy={loading || undefined}
-      className={btnClass(variant, size, className)}
+      className={look.className}
+      style={{ ...look.style, ...style }}
       {...rest}
     >
+      <Liquid clear={look.tone === "clear"} />
       <BtnInner loading={loading} arrow={arrow}>
         {children}
       </BtnInner>
@@ -124,12 +132,14 @@ export function ButtonLink({
   className,
   children,
 }: BtnBase & { href: string }) {
+  const look = btnLook(variant, size, className);
   return (
-    <motion.span whileTap={{ scale: 0.96 }} className="inline-flex">
-      <Link href={href} className={btnClass(variant, size, className)}>
+    <span className="inline-flex">
+      <Link href={href} className={look.className} style={look.style}>
+        <Liquid clear={look.tone === "clear"} />
         <BtnInner arrow={arrow}>{children}</BtnInner>
       </Link>
-    </motion.span>
+    </span>
   );
 }
 
@@ -192,7 +202,7 @@ export function Field({
   );
 }
 
-function FieldMessage({
+export function FieldMessage({
   id,
   error,
   hint,
@@ -386,13 +396,33 @@ const STRENGTH = [
   { label: "Strong", color: "bg-success" },
 ];
 
+export function StrengthMeter({ value }: { value: string }) {
+  const score = passwordScore(value);
+  return (
+    <div className="mt-2 flex items-center gap-3" aria-live="polite">
+      <div className="flex flex-1 gap-1">
+        {[0, 1, 2, 3].map((i) => (
+          <motion.span
+            key={i}
+            className={`h-1.5 flex-1 rounded-pill ${i < score ? STRENGTH[score].color : "bg-line"}`}
+            animate={{ scaleY: i < score ? [1, 1.8, 1] : 1 }}
+            transition={{ duration: 0.3 }}
+          />
+        ))}
+      </div>
+      <span className="w-16 text-right text-xs font-semibold text-muted">
+        {STRENGTH[score].label}
+      </span>
+    </div>
+  );
+}
+
 export function PasswordField({
   meter,
   ...props
 }: FieldProps & { meter?: boolean }) {
   const [show, setShow] = useState(false);
   const value = String(props.value ?? "");
-  const score = passwordScore(value);
   return (
     <div className={props.className}>
       <div className="relative">
@@ -410,30 +440,14 @@ export function PasswordField({
           )}
         </button>
       </div>
-      {meter && value && (
-        <div className="mt-2 flex items-center gap-3" aria-live="polite">
-          <div className="flex flex-1 gap-1">
-            {[0, 1, 2, 3].map((i) => (
-              <motion.span
-                key={i}
-                className={`h-1.5 flex-1 rounded-pill ${i < score ? STRENGTH[score].color : "bg-line"}`}
-                animate={{ scaleY: i < score ? [1, 1.8, 1] : 1 }}
-                transition={{ duration: 0.3 }}
-              />
-            ))}
-          </div>
-          <span className="w-16 text-right text-xs font-semibold text-muted">
-            {STRENGTH[score].label}
-          </span>
-        </div>
-      )}
+      {meter && value && <StrengthMeter value={value} />}
     </div>
   );
 }
 
 /* ───────── Dialog: centred on desktop, bottom sheet on mobile ───────── */
 const subscribeNoop = () => () => {};
-function useIsClient() {
+export function useIsClient() {
   return useSyncExternalStore(
     subscribeNoop,
     () => true,
@@ -512,7 +526,7 @@ export function Dialog({
       {open && (
         <div className="fixed inset-0 z-[90] flex items-end justify-center sm:items-center sm:p-6">
           <motion.div
-            className="absolute inset-0 bg-ink/40 backdrop-blur-sm"
+            className="absolute inset-0 bg-ink/30 backdrop-blur-[6px]"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
@@ -531,7 +545,7 @@ export function Dialog({
             dragConstraints={{ top: 0, bottom: 0 }}
             dragElastic={{ top: 0, bottom: 0.6 }}
             onDragEnd={(_, info) => info.offset.y > 120 && onClose()}
-            className={`pb-safe relative max-h-[92dvh] w-full overflow-y-auto rounded-t-[32px] bg-app p-5 shadow-lift sm:rounded-[32px] sm:p-7 ${wide ? "sm:max-w-2xl" : "sm:max-w-lg"}`}
+            className={`pb-safe relative max-h-[92dvh] w-full overflow-y-auto rounded-t-[36px] bg-[linear-gradient(180deg,white,var(--color-app))] p-5 shadow-lift sm:rounded-[36px] sm:p-7 ${wide ? "sm:max-w-2xl" : "sm:max-w-lg"}`}
           >
             <span
               aria-hidden
@@ -573,55 +587,58 @@ export function Accordion({
   const [open, setOpen] = useState(defaultOpen);
   const base = useId();
   return (
-    <ul className="divide-y divide-line/80 overflow-hidden rounded-[28px] border-[1.5px] border-white bg-white/80 shadow-[0_18px_40px_-24px_rgb(43_45_51/0.25)] backdrop-blur">
-      {items.map((it, i) => {
-        const on = open === i;
-        return (
-          <li key={it.q}>
-            <button
-              id={`${base}-b${i}`}
-              aria-expanded={on}
-              aria-controls={`${base}-p${i}`}
-              onClick={() => setOpen(on ? -1 : i)}
-              className="flex min-h-16 w-full items-center gap-4 px-5 py-4 text-left font-bold transition-colors hover:bg-brand-soft/40 sm:px-6"
-            >
-              <span className="flex-1">{it.q}</span>
-              <motion.span
-                animate={{
-                  rotate: on ? 45 : 0,
-                  backgroundColor: on
-                    ? "var(--color-ink)"
-                    : "var(--color-brand-soft)",
-                  color: on ? "#fff" : "var(--color-ink)",
-                }}
-                className="grid h-8 w-8 shrink-0 place-items-center rounded-full text-lg leading-none"
-                aria-hidden
+    <div className="wob relative">
+      <Glass most={28} />
+      <ul className="divide-y divide-line/80 overflow-hidden rounded-[28px]">
+        {items.map((it, i) => {
+          const on = open === i;
+          return (
+            <li key={it.q}>
+              <button
+                id={`${base}-b${i}`}
+                aria-expanded={on}
+                aria-controls={`${base}-p${i}`}
+                onClick={() => setOpen(on ? -1 : i)}
+                className="flex min-h-16 w-full items-center gap-4 px-5 py-4 text-left font-bold transition-colors hover:bg-brand-soft/40 sm:px-6"
               >
-                +
-              </motion.span>
-            </button>
-            <AnimatePresence initial={false}>
-              {on && (
-                <motion.div
-                  id={`${base}-p${i}`}
-                  role="region"
-                  aria-labelledby={`${base}-b${i}`}
-                  initial={{ height: 0, opacity: 0 }}
-                  animate={{ height: "auto", opacity: 1 }}
-                  exit={{ height: 0, opacity: 0 }}
-                  transition={{ type: "spring", stiffness: 260, damping: 30 }}
-                  className="overflow-hidden"
+                <span className="flex-1">{it.q}</span>
+                <motion.span
+                  animate={{
+                    rotate: on ? 45 : 0,
+                    backgroundColor: on
+                      ? "var(--color-ink)"
+                      : "var(--color-brand-soft)",
+                    color: on ? "#fff" : "var(--color-ink)",
+                  }}
+                  className="grid h-8 w-8 shrink-0 place-items-center rounded-full text-lg leading-none"
+                  aria-hidden
                 >
-                  <div className="px-5 pb-5 text-[15px] leading-relaxed text-ink/75 sm:px-6">
-                    {it.a}
-                  </div>
-                </motion.div>
-              )}
-            </AnimatePresence>
-          </li>
-        );
-      })}
-    </ul>
+                  +
+                </motion.span>
+              </button>
+              <AnimatePresence initial={false}>
+                {on && (
+                  <motion.div
+                    id={`${base}-p${i}`}
+                    role="region"
+                    aria-labelledby={`${base}-b${i}`}
+                    initial={{ height: 0, opacity: 0 }}
+                    animate={{ height: "auto", opacity: 1 }}
+                    exit={{ height: 0, opacity: 0 }}
+                    transition={{ type: "spring", stiffness: 260, damping: 30 }}
+                    className="overflow-hidden"
+                  >
+                    <div className="px-5 pb-5 text-[15px] leading-relaxed text-ink/75 sm:px-6">
+                      {it.a}
+                    </div>
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </li>
+          );
+        })}
+      </ul>
+    </div>
   );
 }
 
@@ -750,7 +767,7 @@ export function HandNote({
     <span
       className={`inline-flex flex-col font-hand text-xl leading-none text-brand-deep ${className}`}
     >
-      <span className="-rotate-3">{children}</span>
+      <span>{children}</span>
       {arrow !== "none" && (
         <svg viewBox="0 0 80 44" className="mt-1 h-9 w-16" aria-hidden>
           <motion.path
@@ -824,22 +841,9 @@ export function EmptyState({
       animate={{ opacity: 1, y: 0 }}
       className="flex flex-col items-center rounded-[28px] border-[1.5px] border-dashed border-ink/15 bg-white/60 px-6 py-12 text-center"
     >
-      <motion.svg
-        viewBox="0 0 64 64"
-        className="h-16 w-16"
-        animate={{ rotate: [0, 8, -8, 0] }}
-        transition={{ duration: 3, repeat: Infinity }}
-        aria-hidden
-      >
-        <circle cx="32" cy="32" r="26" fill="var(--color-brand-soft)" />
-        <path
-          d="M32 14l4.6 10 10.9 1.2-8.1 7.4 2.2 10.7L32 37.9l-9.6 5.4 2.2-10.7-8.1-7.4 10.9-1.2z"
-          fill="var(--color-butter)"
-          stroke="var(--color-ink)"
-          strokeWidth="2"
-          strokeLinejoin="round"
-        />
-      </motion.svg>
+      <motion.div animate={{ y: [0, -6, 0], rotate: [0, 5, -5, 0] }} transition={{ duration: 5, repeat: Infinity, ease: "easeInOut" }}>
+        <Art name="magnifier" className="h-24 w-24" />
+      </motion.div>
       <p className="mt-4 text-lg font-extrabold">{title}</p>
       <p className="mt-1 max-w-sm text-sm text-muted">{body}</p>
       {action && <div className="mt-5">{action}</div>}

@@ -3,11 +3,12 @@
 /* SH-06 Share sheet: preview card, copy link, WhatsApp, LinkedIn, X (and the phone's own share menu where there is one).
    A dialog on desktop, a bottom sheet on mobile. */
 
+import { Liquid } from "./liquid-glass";
 import { AnimatePresence, motion } from "motion/react";
 import { useState, type ComponentType, type SVGProps } from "react";
 import { BRAND } from "@/lib/site";
 import {
-  BoltIcon,
+  BrandMark,
   CheckIcon,
   LinkedInIcon,
   LinkIcon,
@@ -25,7 +26,7 @@ export type ShareCard = {
 };
 const TONE = {
   peach: "bg-brand text-ink",
-  violet: "bg-violet text-white",
+  violet: "bg-violet-deep text-white",
   dark: "bg-ink text-white",
 };
 const enc = encodeURIComponent;
@@ -107,9 +108,7 @@ export function ShareSheet({
             className="absolute -right-8 -top-10 -z-10 h-32 w-32 rounded-full bg-white/20"
           />
           <span className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider opacity-80">
-            <span className="grid h-6 w-6 place-items-center rounded-lg bg-white/30">
-              <BoltIcon width={13} height={13} />
-            </span>
+            <BrandMark className="h-6 w-6" />
             {card.eyebrow}
           </span>
           <p className="mt-2 text-xl font-extrabold leading-tight">
@@ -197,9 +196,9 @@ export function ShareSheet({
         <button
           data-autofocus
           onClick={copy}
-          className={`relative inline-flex min-h-11 shrink-0 items-center gap-1.5 overflow-hidden rounded-pill px-5 text-sm font-bold transition-colors ${copied ? "bg-mint text-ink" : "bg-ink text-white"}`}
+          className={`relative inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-pill px-5 text-sm font-bold transition-colors ${copied ? "bg-mint text-ink" : "bg-ink text-white"}`}
           aria-live="polite"
-        >
+        ><Liquid />
           <AnimatePresence mode="wait" initial={false}>
             <motion.span
               key={String(copied)}

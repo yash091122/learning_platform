@@ -11,6 +11,8 @@ export interface Role {
   flavour: FlavourName;
   /** How it goes in a sentence, when that is not simply the word. */
   say?: string;
+  /** What it is called on the page with the student, when not by its word. */
+  called?: string;
   /** What he gets done as one: "As a writer, he ..." */
   does?: string;
 }
@@ -25,7 +27,7 @@ export const PARADE: Role[] = [
   { word: 'Resume', mold: 'pencil', flavour: 'orange', say: 'resume reviewer', does: 'cuts the fluff and makes every line say what you actually did.' },
   { word: 'HR round', mold: 'people', flavour: 'mint', say: 'HR round coach', does: 'practises “tell me about yourself” until it sounds like you.' },
   { word: 'Live class', mold: 'cap', flavour: 'cola', say: 'live tutor', does: 'teaches on fixed days each week, so your prep has a rhythm.' },
-  { word: 'Doubts', mold: 'bulb', flavour: 'lemon', say: 'doubt solver', does: 'answers your doubt at 1 am, and passes the hard ones to your tutor.' },
+  { word: 'Doubts', called: 'Ask doubts', mold: 'bulb', flavour: 'lemon', say: 'doubt solver', does: 'answers your doubt at 1\u00a0am, and passes the hard ones to your tutor.' },
   { word: 'Tests', mold: 'clipboard', flavour: 'blueberry', say: 'test setter', does: 'sets timed tests that feel like the real thing, and marks them fairly.' },
   { word: 'GD', mold: 'megaphone', flavour: 'strawberry', say: 'GD coach', does: 'helps you speak first in the group discussion, and say something worth hearing.' },
   { word: 'Companies', mold: 'briefcase', flavour: 'grape', say: 'company guide', does: 'knows how each kind of company runs its rounds, and preps you for those.' },

@@ -2,6 +2,7 @@
 
 /* T-15 Tutor settings: public profile, payout details, availability, notifications, security with 2FA. */
 
+import { Liquid } from "../liquid-glass";
 import Link from "next/link";
 import { AnimatePresence, motion } from "motion/react";
 import { useState, type ChangeEvent, type FormEvent } from "react";
@@ -195,7 +196,7 @@ function ProfileForm() {
             </p>
           )}
         </div>
-        <label className="inline-flex min-h-12 cursor-pointer items-center gap-2 rounded-pill bg-white px-5 text-sm font-bold focus-within:ring-4 focus-within:ring-brand-soft">
+        <label className="inline-flex min-h-12 cursor-pointer items-center gap-2 rounded-pill bg-white px-5 text-sm font-bold focus-within:ring-4 focus-within:ring-brand-soft"><Liquid clear />
           <UploadIcon width={16} height={16} /> Upload
           <input
             type="file"
@@ -638,7 +639,7 @@ function Availability() {
                           onClick={() => flip(k)}
                           aria-pressed={yes}
                           aria-label={`${d} ${label}`}
-                          className={`grid h-11 w-full place-items-center rounded-xl transition-colors ${yes ? "bg-violet text-white" : "bg-white text-transparent hover:bg-violet-soft"}`}
+                          className={`grid h-11 w-full place-items-center rounded-xl transition-colors ${yes ? "bg-press text-white" : "bg-white text-transparent hover:bg-violet-soft"}`}
                         >
                           <CheckIcon width={14} height={14} strokeWidth={3} />
                         </motion.button>

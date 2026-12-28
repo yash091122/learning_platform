@@ -21,6 +21,36 @@ const PLAYFUL = {
 const RED = '#d9163a';
 export const redWall = (): Flavour => ({ ...FLAVOURS.strawberry, milk: RED });
 
+/** The reds of /landing-new-5: pastels of the red of the logo, all of the same hue, so never orange or pink. This one is for what can be pressed. */
+export const PASTEL = '#f54b4b';
+/** Under small white lettering. */
+const PASTEL_DEEP = '#d43a3a';
+/** Its wall, from no red to all of it. */
+export const TINTS = ['#ffffff', '#fff1f1', '#ffd4d4', '#ffa8a8', '#ff7d7d'];
+/** The big word runs from one to the other. */
+export const WORD = ['#ff5454', '#ff7f7f'];
+/** The waves of /landing-new-6, from the foot to the top. Dark lettering reads on all of them. */
+export const TIDE = ['#f75050', '#ff7d7d', '#ffb9b9', '#fff3f3'];
+/** The big word where something moves behind it. */
+export const DEEP_WORD = ['#c81e1e', '#e23a3a'];
+/** The same for the shaders, as they are seen. */
+const glsl = (hex: string) => `vec3(${[1, 3, 5].map((i) => (parseInt(hex.slice(i, i + 2), 16) / 255).toFixed(3)).join(', ')})`;
+export const GL_PASTEL = glsl(PASTEL), GL_PASTEL_DEEP = glsl(PASTEL_DEEP), GL_LIGHT = glsl(TINTS[4]), GL_PALE = glsl(TINTS[2]), GL_WORD = glsl(WORD[0]);
+export const GL_TIDE = TIDE.map(glsl);
+
+/** /landing-new-5 keeps these colours whoever is in front. Its wall is painted in papers.ts. */
+export const faceWall = (): Flavour => ({ ...FLAVOURS.strawberry, jelly: PASTEL, milk: '#ffffff', ink: '#1a0509', word: PASTEL });
+
+/** /landing-new-8: the same reds, as light in the dark. */
+const NIGHT = '#0d0809';
+export type Grains = 'night' | 'day';
+/** `skin` and `dark` are the grains of the icons (by day only the loose ones) and what is under them, `under` hides the photo, as much as `hides`, `word` is the big word. */
+export const GRAIN_LOOKS: Record<Grains, { skin: string; dark: string; under: string; hides: number; word: string[] }> = {
+  night: { skin: '#ff8f8f', dark: NIGHT, under: NIGHT, hides: 0.93, word: ['#ff5c5c', '#8f1f26'] },
+  day: { skin: '#2a0c11', dark: '#2a0c11', under: '#fff6f5', hides: 0.14, word: WORD },
+};
+export const nightWall = (): Flavour => ({ ...faceWall(), milk: NIGHT, ink: '#fff1ef' });
+
 /** The page before he arrives. */
 export const BLANK = '#fff4f5';
 

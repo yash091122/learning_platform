@@ -3,6 +3,7 @@
 /* S-06 Recording player. The real stream is a short-lived signed HLS link from the video host;
    here playback is simulated so every control can be tried. No download is offered. */
 
+import { Liquid } from "../liquid-glass";
 import Link from "next/link";
 import { AnimatePresence, motion } from "motion/react";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
@@ -159,8 +160,8 @@ export function RecordingPlayer({ rec }: { rec: Recording }) {
             exit={{ opacity: 0, scale: 1.4 }}
             onClick={() => setPlaying(true)}
             aria-label="Play"
-            className="absolute left-1/2 top-1/2 grid h-20 w-20 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-brand text-ink shadow-[0_0_0_12px_rgb(255_163_108/0.25)]"
-          >
+            className="absolute left-1/2 top-1/2 grid h-20 w-20 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-brand text-ink shadow-[0_0_0_12px_rgb(245_75_75/0.25)]"
+          ><Liquid />
             <PlayIcon width={28} height={28} className="translate-x-[2px]" />
           </motion.button>
         )}
@@ -245,15 +246,14 @@ export function RecordingPlayer({ rec }: { rec: Recording }) {
           </div>
           <div className="flex gap-2">
             <motion.button
-              whileTap={{ scale: 0.9 }}
               onClick={() => setBookmarks(saved ? bookmarks.filter((b) => b !== rec.id) : [...bookmarks, rec.id])}
               aria-pressed={saved}
               className={`inline-flex min-h-12 items-center gap-2 rounded-pill border-[1.5px] px-4 text-sm font-bold transition-colors ${saved ? "border-butter bg-butter/50" : "border-line bg-white/70 hover:border-ink/30"}`}
-            >
+            ><Liquid clear />
               <StarIcon width={16} height={16} className={saved ? "text-ink" : "text-muted"} /> {saved ? "Bookmarked" : "Bookmark"}
             </motion.button>
             {next && (
-              <Link href={`/dashboard/recordings/${next.id}`} className="inline-flex min-h-12 items-center gap-2 rounded-pill bg-ink px-5 text-sm font-bold text-white transition-transform hover:-translate-y-0.5">
+              <Link href={`/dashboard/recordings/${next.id}`} className="inline-flex min-h-12 items-center gap-2 rounded-pill bg-ink px-5 text-sm font-bold text-white"><Liquid />
                 Next <ArrowRight width={16} height={16} />
               </Link>
             )}

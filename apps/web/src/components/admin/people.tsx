@@ -62,6 +62,7 @@ import {
   useStaff,
   type Col,
 } from "./kit";
+import { Glass } from "../glass";
 
 type User = AUser & { deleted?: boolean; notes?: string[]; manual?: string[] };
 const STATUS: Record<UserStatus, ["mint" | "danger" | "butter", string]> = {
@@ -662,8 +663,9 @@ export function UserDetail({ id }: { id: string }) {
                       return (
                         <li
                           key={bid + i}
-                          className="rounded-card border-[1.5px] border-white bg-white/85 p-5"
+                          className="wob relative rounded-card p-5"
                         >
+                          <Glass most={32} />
                           <p className="font-extrabold">{b?.course.title}</p>
                           <p className="text-sm text-muted">
                             {b && batchLabel(b)}
@@ -1020,7 +1022,8 @@ function StudentPreview({
         </div>
         <ul className="mt-3 grid grid-cols-1 gap-3 md:grid-cols-2">
           {enrolled.map((b, i) => (
-            <li key={b + i} className="rounded-card bg-white/85 p-4">
+            <li key={b + i} className="wob relative rounded-card p-4">
+              <Glass most={32} />
               <b>{getABatch(b)?.course.title}</b>
               <Bar
                 value={(30 + i * 23) / 100}

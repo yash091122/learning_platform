@@ -5,6 +5,7 @@ import { AvatarStack } from "@/components/ui";
 import { StarIcon } from "@/components/icons";
 import { STATS, TUTORS } from "@/lib/catalog";
 import { BRAND } from "@/lib/site";
+import { Glass } from "@/components/glass";
 
 export const metadata: Metadata = {
   title: "About us",
@@ -15,7 +16,7 @@ const BELIEFS = [
   {
     t: "Live beats recorded",
     d: "A real class, at a fixed time, with people you will see again next week. That is what keeps you going in week six.",
-    tone: "bg-brand",
+    tone: "bg-blush",
   },
   {
     t: "Small batches",
@@ -25,14 +26,14 @@ const BELIEFS = [
   {
     t: "Honest feedback",
     d: "Mock interviews are only useful if someone tells you what went wrong. Our tutors do, kindly.",
-    tone: "bg-mint",
+    tone: "bg-butter",
   },
 ];
 
 export default function AboutPage() {
   return (
     <div className="mx-auto max-w-6xl px-5 pt-6 sm:px-8 sm:pt-10">
-      <p className="-rotate-2 font-hand text-2xl text-brand-deep">
+      <p className="font-hand text-2xl text-brand-deep">
         hi, we’re {BRAND}
       </p>
       <h1 className="mt-2 max-w-4xl text-[clamp(2.4rem,1.5rem+3.8vw,4.6rem)] font-extrabold leading-[1.02] tracking-[-0.045em]">
@@ -61,8 +62,9 @@ export default function AboutPage() {
           <div
             key={x.k}
             data-reveal
-            className={`rounded-[28px] p-6 ${i === 0 ? "bg-ink text-white" : "border-[1.5px] border-white bg-white/80"}`}
+            className={`rounded-[28px] p-6 ${i === 0 ? "bg-ink text-white" : "wob relative"}`}
           >
+            {i > 0 && <Glass most={28} />}
             <p className="text-[clamp(2.2rem,1.6rem+2vw,3.2rem)] font-extrabold tracking-tight">
               {x.raw ? x.v : <Counter value={x.v} grouped />}
               {x.s}
@@ -94,7 +96,7 @@ export default function AboutPage() {
               data-reveal
               className={`rounded-[32px] p-7 ${b.tone} ${i === 1 ? "md:mt-10" : ""}`}
             >
-              <span className="text-5xl font-extrabold text-ink/20">
+              <span className="text-5xl font-extrabold text-ink/60">
                 0{i + 1}
               </span>
               <h3 className="mt-2 text-xl font-extrabold">{b.t}</h3>
@@ -104,7 +106,8 @@ export default function AboutPage() {
         </Reveal>
       </section>
 
-      <section className="mt-20 flex flex-col items-start gap-6 rounded-[36px] border-[1.5px] border-white bg-white/80 p-7 sm:flex-row sm:items-center sm:p-10">
+      <section className="wob relative mt-20 flex flex-col items-start gap-6 rounded-[36px] p-7 sm:flex-row sm:items-center sm:p-10">
+        <Glass most={36} />
         <AvatarStack seeds={TUTORS.map((t) => t.avatarSeed)} size={52} />
         <div className="flex-1">
           <p className="text-xl font-extrabold">The people who teach</p>

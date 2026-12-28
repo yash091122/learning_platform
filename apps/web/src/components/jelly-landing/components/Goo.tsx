@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef } from 'react';
 import { useVariant } from '../content/variant';
+import { Liquid as LiquidButton } from '../../liquid-glass';
 import { Skin } from '../lib/skin';
 
 /** Only Chromium can bend what is behind an element; the others get frosted glass. */
@@ -28,7 +29,7 @@ export function Goo({ dark = false, most, tinted = false }: { dark?: boolean; mo
 
 /** For buttons that are plain on the jelly page and glass on the furry and particle ones. */
 export function ButtonGlass({ tinted }: { tinted?: boolean }) {
-  return useVariant().glass ? <Goo tinted={tinted} /> : null;
+  return useVariant().glass ? <><LiquidButton clear={!tinted} />{tinted && <i hidden className="red" />}</> : null;
 }
 
 /** What the glass does to the picture behind it. Once per page. */
