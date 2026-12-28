@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { VerifyForm } from "@/components/site/verify-form";
+import { Glass } from "@/components/glass";
 
 export const metadata: Metadata = {
   title: "Verify a certificate",
@@ -18,7 +19,8 @@ export default function VerifyIndex() {
       <p className="mt-4 text-lg text-ink/70">
         Enter the ID printed at the bottom of the certificate.
       </p>
-      <div className="mt-8 rounded-[32px] border-[1.5px] border-white bg-white/85 p-6">
+      <div className="wob relative mt-8 rounded-[32px] p-6">
+        <Glass most={32} />
         <VerifyForm />
       </div>
     </div>

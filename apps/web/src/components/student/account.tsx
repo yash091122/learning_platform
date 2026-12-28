@@ -2,6 +2,7 @@
 
 /* S-18 Certificates, S-19 Payments, S-20 Refund sheet, S-21 Notifications. */
 
+import { Liquid } from "../liquid-glass";
 import Link from "next/link";
 import { AnimatePresence, motion } from "motion/react";
 import { useState, type MouseEvent } from "react";
@@ -52,6 +53,7 @@ import {
   PillTabs,
   type ChipTone,
 } from "./kit";
+import { Glass } from "../glass";
 
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
 
@@ -107,9 +109,9 @@ function EarnedCard({ c }: { c: Extract<Cert, { earned: true }> }) {
     download(
       `${c.certId}.html`,
       `<!doctype html><meta charset="utf-8"><title>${c.certId}</title><body style="font-family:system-ui,sans-serif;text-align:center;padding:80px;border:12px double #c2622b;margin:24px">
-${LOGO_SVG}<p style="letter-spacing:4px;color:#6f7482">CERTIFICATE OF COMPLETION</p><h1 style="font-size:44px;margin:16px 0">${esc(student.fullName)}</h1>
+${LOGO_SVG}<p style="letter-spacing:4px;color:#6b474c">CERTIFICATE OF COMPLETION</p><h1 style="font-size:44px;margin:16px 0">${esc(student.fullName)}</h1>
 <p>has completed</p><h2>${esc(course.title)}</h2><p>taught by ${esc(course.tutor)} · ${shortDate(c.issued)}</p>
-<p style="color:#6f7482;margin-top:48px">${esc(BRAND)} · ID ${c.certId} · verify at ${esc(verifyUrl())}</p><script>print()</script></body>`,
+<p style="color:#6b474c;margin-top:48px">${esc(BRAND)} · ID ${c.certId} · verify at ${esc(verifyUrl())}</p><script>print()</script></body>`,
       "text/html",
     );
 
@@ -149,7 +151,7 @@ ${LOGO_SVG}<p style="letter-spacing:4px;color:#6f7482">CERTIFICATE OF COMPLETION
         <button
           onClick={() => setRating(true)}
           className="mt-4 inline-flex min-h-11 items-center gap-2 rounded-pill bg-white/70 px-4 text-sm font-bold hover:bg-white"
-        >
+        ><Liquid clear />
           <StarIcon width={16} height={16} className="text-butter" /> How was
           the course? Rate it
         </button>
@@ -313,7 +315,7 @@ export function Payments() {
                     <button
                       onClick={() => invoice(p)}
                       className="inline-flex min-h-11 items-center gap-1.5 rounded-pill bg-ink/5 px-4 text-sm font-bold hover:bg-ink/10"
-                    >
+                    ><Liquid clear />
                       <FileIcon width={15} height={15} /> Invoice
                     </button>
                   )}
@@ -329,7 +331,7 @@ export function Payments() {
                     <button
                       onClick={() => setTrack(p.id)}
                       className="inline-flex min-h-11 items-center rounded-pill bg-butter/50 px-4 text-sm font-bold"
-                    >
+                    ><Liquid />
                       Track refund
                     </button>
                   )}
@@ -347,8 +349,8 @@ export function Payments() {
                     ) && (
                       <Link
                         href={`/courses/${CATALOG_SLUG[p.courseId]}`}
-                        className="inline-flex min-h-11 items-center gap-1.5 rounded-pill bg-brand px-4 text-sm font-bold text-ink"
-                      >
+                        className="inline-flex min-h-11 items-center gap-1.5 rounded-pill bg-press px-4 text-sm font-bold text-white"
+                      ><Liquid />
                         Retry payment <ExternalIcon width={14} height={14} />
                       </Link>
                     )}
@@ -541,24 +543,27 @@ export function Notifications() {
               <h2 className="mb-2 text-xs font-bold uppercase tracking-wider text-muted">
                 {g.label}
               </h2>
-              <motion.ul
-                layout
-                className="space-y-1 rounded-card border-[1.5px] border-white bg-white/50 p-2 backdrop-blur"
-              >
-                <AnimatePresence initial={false}>
-                  {g.items.map((n) => (
-                    <motion.li
-                      key={n.id}
-                      layout
-                      initial={{ opacity: 0, y: 8 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      exit={{ opacity: 0 }}
-                    >
-                      <NoticeRow n={n} onOpen={() => markRead(n.id)} />
-                    </motion.li>
-                  ))}
-                </AnimatePresence>
-              </motion.ul>
+              <div className="wob relative">
+                <Glass most={32} />
+                <motion.ul
+                  layout
+                  className="space-y-1 rounded-card p-2"
+                >
+                  <AnimatePresence initial={false}>
+                    {g.items.map((n) => (
+                      <motion.li
+                        key={n.id}
+                        layout
+                        initial={{ opacity: 0, y: 8 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        exit={{ opacity: 0 }}
+                      >
+                        <NoticeRow n={n} onOpen={() => markRead(n.id)} />
+                      </motion.li>
+                    ))}
+                  </AnimatePresence>
+                </motion.ul>
+              </div>
             </section>
           ))}
         </div>

@@ -6,11 +6,11 @@ import Link from "next/link";
 import { motion } from "motion/react";
 import { rupees } from "@/lib/site";
 import { DAY_MS, fmtDate, fmtTime } from "@/lib/student";
-import { batchCourse, ME, nextSessionOf, submissions, tutorDoubts, type BatchStatus, type CourseStatus, type Submission, type TBatch, type TDoubt } from "@/lib/tutor";
+import { batchCourse, nextSessionOf, submissions, tutorDoubts, type BatchStatus, type CourseStatus, type Submission, type TBatch, type TDoubt } from "@/lib/tutor";
 import { useStored } from "@/lib/use-now";
 import { CalendarIcon, ChevronRight, UsersIcon } from "../icons";
-import { Avatar } from "../ui";
 import { Chip, type ChipTone } from "../student/kit";
+import { Glass } from "../glass";
 
 export const BATCH_CHIP: Record<BatchStatus, [ChipTone, string]> = {
   draft: ["muted", "Draft"],
@@ -25,7 +25,7 @@ export const COURSE_CHIP: Record<CourseStatus, [ChipTone, string]> = {
   rejected: ["danger", "Changes needed"],
   archived: ["ink", "Archived"],
 };
-export const TONE_BG: Record<string, string> = { dark: "bg-ink text-white", violet: "bg-violet text-white", peach: "bg-brand text-ink", mint: "bg-mint text-ink" };
+export const TONE_BG: Record<string, string> = { dark: "bg-[linear-gradient(150deg,var(--color-ink-2),var(--color-ink))] text-white", violet: "bg-[linear-gradient(150deg,var(--color-butter),var(--color-blush))] text-ink", peach: "bg-[linear-gradient(150deg,var(--color-brand-soft),var(--color-blush))] text-ink", mint: "bg-[linear-gradient(150deg,var(--color-violet-soft),var(--color-butter))] text-ink" };
 
 export const money = rupees;
 export const when = (t: number) => `${fmtDate(t)}, ${fmtTime(t)}`;
@@ -47,27 +47,6 @@ export function useDoubts() {
   const [state, setState] = useStored<DoubtState>("tutor-doubts", {});
   const list = tutorDoubts.map((d) => (state[d.id] ? { ...d, ...state[d.id] } : d));
   return { list, unanswered: list.filter((d) => d.status === "unanswered"), save: (id: string, v: DoubtState[string]) => setState({ ...state, [id]: v }) };
-}
-
-export function TutorGreeting({ note }: { note: string }) {
-  return (
-    <header className="flex items-center gap-3.5">
-      <motion.span initial={{ scale: 0, rotate: -90 }} animate={{ scale: 1, rotate: 0 }} transition={{ type: "spring", stiffness: 220, damping: 14 }} className="rounded-full bg-white/60 p-1">
-        <Avatar seed={ME.avatarSeed} size={60} ring={false} label={`${ME.name}'s photo`} />
-      </motion.span>
-      <div className="min-w-0">
-        <motion.h1 initial={{ opacity: 0, x: -16 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.1 }} className="truncate text-2xl font-extrabold tracking-tight sm:text-[1.75rem]">
-          Hello, <span className="text-gradient">{ME.name.split(" ")[0]}</span>{" "}
-          <span className="animate-wave" aria-hidden>
-            👋
-          </span>
-        </motion.h1>
-        <motion.p initial={{ opacity: 0, x: -16 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.2 }} className="text-[15px] text-ink/75">
-          {note}
-        </motion.p>
-      </div>
-    </header>
-  );
 }
 
 export function SeatsFill({ filled, total, min, dark }: { filled: number; total: number; min?: number; dark?: boolean }) {
@@ -93,7 +72,8 @@ export function BatchCard({ b, now }: { b: TBatch; now: number }) {
   const next = now ? nextSessionOf(b.id, now) : undefined;
   const [tone, label] = BATCH_CHIP[b.status];
   return (
-    <Link href={`/tutor/batches/${b.id}`} className="group block h-full rounded-card border-[1.5px] border-white bg-white/80 p-5 backdrop-blur transition-[transform,box-shadow] hover:-translate-y-1 hover:shadow-soft">
+    <Link href={`/tutor/batches/${b.id}`} className="wob relative group block h-full rounded-card p-5 transition-transform hover:-translate-y-1">
+      <Glass most={32} />
       <div className="flex items-start justify-between gap-3">
         <span className={`grid h-11 w-11 shrink-0 place-items-center rounded-2xl ${TONE_BG[c.thumb] ?? TONE_BG.violet}`}>
           <UsersIcon width={18} height={18} />

@@ -1,0 +1,14 @@
+/* The loading screen of the landing page, see Splash.tsx. If the page never comes to life it clears away by itself. */
+.splash {position: fixed; inset: 0; z-index: 9999; display: grid; place-items: center; overflow: hidden; animation: splash-leave .5s ease 15s forwards;}
+.splash svg {width: min(56vmin, 320px); overflow: visible;}
+.splash .line {fill: none; stroke: var(--color-white); stroke-width: 4; stroke-dasharray: 0 .5 0 .5; animation: splash-line 1.2s ease-in-out both;}
+.splash .fill {fill: var(--color-white); stroke: var(--color-white); stroke-width: var(--swell, 0); stroke-linejoin: round; animation: splash-show .6s 1.2s both;}
+.splash.off .line {display: none;}
+.splash.off {pointer-events: none;}
+@keyframes splash-line {to {stroke-dasharray: .5 0 .5 0;}}
+@keyframes splash-show {from {opacity: 0;}}
+@keyframes splash-leave {to {opacity: 0; visibility: hidden;}}
+@media (prefers-reduced-motion: reduce) {
+  .splash .line {display: none;}
+  .splash .fill {animation: none;}
+}

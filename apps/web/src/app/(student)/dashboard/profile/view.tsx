@@ -2,6 +2,7 @@
 
 /* Profile hub: the way into every page that is not in the 5-tab mobile bar. */
 
+import { Liquid } from "@/components/liquid-glass";
 import Link from "next/link";
 import { motion } from "motion/react";
 import { useRouter } from "next/navigation";
@@ -29,6 +30,7 @@ import { useNotifications } from "@/components/student/header-tools";
 import { Avatar } from "@/components/ui";
 import { courses, student } from "@/lib/data";
 import { certificates, streak } from "@/lib/student";
+import { Glass } from "@/components/glass";
 
 type Item = { href: string; label: string; Icon: typeof UserIcon; tone: string; badge?: number };
 
@@ -114,10 +116,10 @@ export function ProfileView() {
           ))}
         </div>
         <div className="mt-5 flex flex-col gap-2 sm:flex-row">
-          <Link href="/dashboard/settings" className="flex min-h-12 flex-1 items-center justify-center gap-2 rounded-pill bg-ink px-6 font-bold text-white">
+          <Link href="/dashboard/settings" className="flex min-h-12 flex-1 items-center justify-center gap-2 rounded-pill bg-ink px-6 font-bold text-white"><Liquid />
             <UserIcon width={18} height={18} /> Edit profile
           </Link>
-          <button onClick={() => setOut(true)} className="flex min-h-12 flex-1 items-center justify-center gap-2 rounded-pill bg-white/50 px-6 font-bold text-ink hover:bg-white/70">
+          <button onClick={() => setOut(true)} className="flex min-h-12 flex-1 items-center justify-center gap-2 rounded-pill bg-white/50 px-6 font-bold text-ink hover:bg-white/70"><Liquid clear />
             <LogoutIcon width={18} height={18} /> Log out
           </button>
         </div>
@@ -129,25 +131,28 @@ export function ProfileView() {
             <h2 id={`g-${gi}`} className="mb-2 px-1 text-xs font-bold uppercase tracking-wider text-muted">
               {g.title}
             </h2>
-            <motion.ul
-              className="overflow-hidden rounded-[28px] border-[1.5px] border-white bg-white/75 backdrop-blur"
-              initial="hidden"
-              animate="show"
-              variants={{ hidden: {}, show: { transition: { staggerChildren: 0.04, delayChildren: 0.15 + gi * 0.1 } } }}
-            >
-              {g.items.map(({ href, label, Icon, tone, badge }) => (
-                <motion.li key={href} variants={{ hidden: { opacity: 0, x: 20 }, show: { opacity: 1, x: 0 } }} className="border-b border-line last:border-0">
-                  <Link href={href} className="group flex min-h-16 items-center gap-4 px-4 transition-colors hover:bg-white">
-                    <span className={`grid h-10 w-10 shrink-0 place-items-center rounded-2xl ${tone}`}>
-                      <Icon width={18} height={18} />
-                    </span>
-                    <span className="flex-1 font-bold">{label}</span>
-                    {!!badge && <span className="grid h-6 min-w-6 place-items-center rounded-pill bg-live px-1.5 text-xs font-extrabold text-white">{badge}</span>}
-                    <ChevronRight width={18} height={18} className="text-muted transition-transform group-hover:translate-x-1" />
-                  </Link>
-                </motion.li>
-              ))}
-            </motion.ul>
+            <div className="wob relative">
+              <Glass most={28} />
+              <motion.ul
+                className="overflow-hidden rounded-[28px]"
+                initial="hidden"
+                animate="show"
+                variants={{ hidden: {}, show: { transition: { staggerChildren: 0.04, delayChildren: 0.15 + gi * 0.1 } } }}
+              >
+                {g.items.map(({ href, label, Icon, tone, badge }) => (
+                  <motion.li key={href} variants={{ hidden: { opacity: 0, x: 20 }, show: { opacity: 1, x: 0 } }} className="border-b border-line last:border-0">
+                    <Link href={href} className="group flex min-h-16 items-center gap-4 px-4 transition-colors hover:bg-white">
+                      <span className={`grid h-10 w-10 shrink-0 place-items-center rounded-2xl ${tone}`}>
+                        <Icon width={18} height={18} />
+                      </span>
+                      <span className="flex-1 font-bold">{label}</span>
+                      {!!badge && <span className="grid h-6 min-w-6 place-items-center rounded-pill bg-live px-1.5 text-xs font-extrabold text-white">{badge}</span>}
+                      <ChevronRight width={18} height={18} className="text-muted transition-transform group-hover:translate-x-1" />
+                    </Link>
+                  </motion.li>
+                ))}
+              </motion.ul>
+            </div>
           </section>
         ))}
       </div>

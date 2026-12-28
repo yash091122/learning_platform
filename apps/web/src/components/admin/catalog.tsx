@@ -2,6 +2,7 @@
 
 /* AD-06 Courses, AD-07 Course review, AD-08 Batches, AD-14 Reviews */
 
+import { Liquid } from "../liquid-glass";
 import Link from "next/link";
 import { AnimatePresence, motion } from "motion/react";
 import { useState, type MouseEvent } from "react";
@@ -15,6 +16,7 @@ import { burstConfetti } from "../motion";
 import { Bar, Chip, PageHead, Panel, PillTabs, SearchBox } from "../student/kit";
 import { Avatar } from "../ui";
 import { ago, Confirm, DataTable, Guard, StatusChip, Toolbar, useAudit, usePatches } from "./kit";
+import { Glass } from "../glass";
 
 /* ═════════ AD-06 Courses ═════════ */
 type Course = ACourse & { featured?: boolean; comments?: string[] };
@@ -80,7 +82,7 @@ export function AdminCourses() {
             cell: (c) => (
               <span className="flex flex-wrap justify-end gap-1">
                 {(c.status === "pending" || c.status === "draft") && (
-                  <Link href={`/admin/courses/${c.id}/review`} className="inline-flex min-h-11 items-center rounded-pill bg-brand px-4 text-sm font-bold">
+                  <Link href={`/admin/courses/${c.id}/review`} className="inline-flex min-h-11 items-center rounded-pill bg-press text-white px-4 text-sm font-bold"><Liquid />
                     Review
                   </Link>
                 )}
@@ -557,7 +559,8 @@ export function AdminReviews() {
         <ul className="grid grid-cols-1 gap-3 md:grid-cols-2">
           <AnimatePresence initial={false}>
             {shown.map((r) => (
-              <motion.li key={r.id} layout initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, scale: 0.95 }} className={`flex flex-col rounded-card border-[1.5px] bg-white/85 p-5 ${r.status === "reported" ? "border-danger/40" : "border-white"}`}>
+              <motion.li key={r.id} layout initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, scale: 0.95 }} className={`wob relative flex flex-col rounded-card p-5 ${r.status === "reported" ? "[--rim:var(--color-danger)]" : ""}`}>
+                <Glass most={32} />
                 <div className="flex items-center gap-3">
                   <Avatar seed={r.seed} size={40} ring={false} />
                   <span className="min-w-0 flex-1">

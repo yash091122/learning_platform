@@ -65,7 +65,8 @@ export function useRoles(stage: RefObject<Stage | null>, reel: Reel, open: boole
     if (scene !== 'who' && !(face && scene === 'be')) return;
     const r = PARADE.includes(now.current) ? now.current : PARADE.find((p) => p.mold === now.current.mold) ?? PARADE[Math.max(turn.current, 0)];
     if (r !== now.current) { setTyped(''); be(r); }
-    reel.start(r); reel.word = called(r); reel.called = called; reel.onTurn = be;
+    if (!reel.kept) reel.start(r); else if (typed) reel.dress(stage.current!, r); else if (PARADE[reel.front] !== r) be(PARADE[reel.front]);
+    reel.word = called(r); reel.called = called; reel.onTurn = be;
   }, [reel, scene, be, face, called]);
 
   // and he becomes what is typed, as it is typed

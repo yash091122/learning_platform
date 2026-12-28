@@ -85,7 +85,8 @@ void main(){
 }`;
 
 const stars = air('vec3 c = vec3(.046, .029, .032) + vec3(.62, .09, .12) * glow * glow * .42 + vec3(1., .72, .7) * specks;');
-const motes = air(`vec3 c = mix(vec3(1., .988, .985), ${GL_LIGHT}, .62 * min(glow * glow, 1.)); c = mix(c, ${GL_PASTEL}, min(specks * .8, 1.));`);
+// far quieter than it could be: people look at it for a long time
+const motes = air(`vec3 c = mix(vec3(.988, .98, .973), ${GL_LIGHT}, .13 * min(glow * glow, 1.)); c = mix(c, ${GL_PASTEL}, min(specks * .4, 1.));`);
 
 export const BACKDROPS = {
   waves: { fs: waves, dots: 900_000, speed: -0.727 },

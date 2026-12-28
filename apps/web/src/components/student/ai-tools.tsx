@@ -272,7 +272,7 @@ function InterviewReport({ r, onAgain }: { r: Report; onAgain: () => void }) {
   ];
   return (
     <div className="space-y-5 print:space-y-3">
-      <motion.section initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="relative overflow-hidden rounded-card bg-violet p-6 text-white sm:p-8">
+      <motion.section initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="relative overflow-hidden rounded-card bg-ink p-6 text-white sm:p-8">
         <span aria-hidden className="absolute -right-16 -top-16 h-56 w-56 rounded-full bg-white/20 blur-3xl" />
         <p className="relative text-xs font-bold uppercase tracking-wider text-white/75">
           {r.mode} · {r.role} · {r.date}

@@ -11,6 +11,8 @@ import { AwardIcon, BoltIcon, CalendarIcon, ChecklistIcon, LockIcon, StarIcon, T
 import { Counter } from "../motion";
 import { RatingCard, WeeklyChart } from "../progress-widgets";
 import { Bar, COURSE_ICON, Panel, PillTabs } from "./kit";
+import { Glass } from "../glass";
+import { Leaderboard } from "./leaderboard";
 
 const RING_TONE = { dark: "var(--color-ink)", violet: "var(--color-violet)", peach: "var(--color-brand)", mint: "var(--color-success)" } as const;
 
@@ -151,8 +153,9 @@ export function ProgressView() {
             </ul>
           </Panel>
 
-          <div className="lg:col-span-8">
+          <div className="flex flex-col gap-4 sm:gap-5 lg:col-span-8">
             <WeeklyChart />
+            <Leaderboard />
           </div>
           <div className="flex flex-col gap-4 sm:gap-5 lg:col-span-4">
             <RatingCard />
@@ -223,7 +226,8 @@ export function ProgressView() {
 
 function Stat({ Icon, tone, label, value, unit, note, warn }: { Icon: typeof CalendarIcon; tone: string; label: string; value: number; unit: string; note: string; warn?: boolean }) {
   return (
-    <section className="rounded-card border-[1.5px] border-white bg-white/75 p-4 backdrop-blur sm:p-5">
+    <section className="wob relative rounded-card p-4 sm:p-5">
+      <Glass most={32} />
       <p className="flex items-center gap-2 text-sm font-bold">
         <span className={`grid h-8 w-8 place-items-center rounded-xl ${tone}`}>
           <Icon width={16} height={16} />

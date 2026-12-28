@@ -1,5 +1,6 @@
 "use client";
 
+import { Liquid } from "../liquid-glass";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
@@ -10,20 +11,24 @@ import {
 } from "motion/react";
 import { useMemo, useState, useSyncExternalStore, type ReactNode } from "react";
 import {
+  AwardIcon,
   BrandMark,
   BookIcon,
+  ChatIcon,
   CloseIcon,
   MenuIcon,
   SearchIcon,
   UserIcon,
+  UsersIcon,
   WhatsAppIcon,
 } from "../icons";
-import { Backdrop } from "../illustrations";
+import { Art } from "../art";
+import { Backdrop, Glass } from "../glass";
+import { GlassNav } from "../glass-nav";
 import { MaintenanceGate } from "../system";
 import { Button, ButtonLink, Dialog } from "../kit";
 import { activeCourses, TUTORS } from "@/lib/catalog";
 import { BRAND, CONTACT, FOOTER_LINKS, PUBLIC_NAV } from "@/lib/site";
-import { FooterScene } from "./footer-scene";
 
 export function Logo({ dark }: { dark?: boolean }) {
   return (
@@ -40,7 +45,7 @@ export function Logo({ dark }: { dark?: boolean }) {
         <BrandMark className="h-full w-full" />
       </motion.span>
       <span
-        className={`text-lg font-extrabold tracking-tight ${dark ? "text-white" : ""}`}
+        className={`text-[1.6rem] font-bold leading-none tracking-tight ${dark ? "text-white" : ""}`}
       >
         {BRAND}
       </span>
@@ -52,7 +57,7 @@ export function Logo({ dark }: { dark?: boolean }) {
 export function PublicShell({ children }: { children: ReactNode }) {
   return (
     <MaintenanceGate>
-      <div className="relative min-h-dvh">
+      <div className="relative min-h-dvh overflow-x-clip">
         <Backdrop />
         <SiteHeader />
         <main id="main" className="pt-24 sm:pt-28">
@@ -66,18 +71,23 @@ export function PublicShell({ children }: { children: ReactNode }) {
   );
 }
 
+const NAV_ICONS = {
+  "/courses": BookIcon,
+  "/tutors": UsersIcon,
+  "/teach": AwardIcon,
+  "/help": ChatIcon,
+};
+const PUBLIC_TABS = PUBLIC_NAV.map((n) => ({ ...n, Icon: NAV_ICONS[n.href] }));
+
 function SiteHeader() {
   const path = usePathname();
   const { scrollY } = useScroll();
   const [hidden, setHidden] = useState(false);
-  const [raised, setRaised] = useState(false);
-  const [hover, setHover] = useState<string | null>(null);
   const [menu, setMenu] = useState(false);
   const [search, setSearch] = useState(false);
 
   useMotionValueEvent(scrollY, "change", (y) => {
     const prev = scrollY.getPrevious() ?? 0;
-    setRaised(y > 12);
     if (Math.abs(y - prev) > 6) setHidden(y > prev && y > 220);
   });
 
@@ -103,49 +113,16 @@ function SiteHeader() {
             damping: 20,
             delay: 0.1,
           }}
-          className={`mx-auto flex h-16 max-w-6xl items-center gap-3 rounded-pill border-[1.5px] pl-3 pr-2 transition-[background-color,box-shadow,border-color] duration-500 sm:pl-4 ${
-            raised || menu
-              ? "border-white bg-white/85 shadow-[0_12px_40px_-18px_rgb(43_45_51/0.35)] backdrop-blur-xl"
-              : "border-transparent bg-white/40 backdrop-blur-md"
-          }`}
+          className="wob relative mx-auto flex h-16 max-w-6xl items-center gap-3 lg:h-[78px] pl-5 pr-2 sm:pl-6"
         >
+          <Glass tone="liquid" />
           <Logo />
-          <nav
-            aria-label="Main"
-            className="ml-6 hidden items-center lg:flex"
-            onMouseLeave={() => setHover(null)}
-          >
-            {PUBLIC_NAV.map((n) => {
-              const on = path.startsWith(n.href);
-              return (
-                <Link
-                  key={n.href}
-                  href={n.href}
-                  onMouseEnter={() => setHover(n.href)}
-                  aria-current={on ? "page" : undefined}
-                  className={`relative rounded-pill px-4 py-2.5 text-[15px] font-semibold transition-colors ${on ? "text-ink" : "text-ink/65 hover:text-ink"}`}
-                >
-                  {hover === n.href && (
-                    <motion.span
-                      layoutId="pub-hover"
-                      className="absolute inset-0 rounded-pill bg-ink/5"
-                      transition={{
-                        type: "spring",
-                        stiffness: 500,
-                        damping: 36,
-                      }}
-                    />
-                  )}
-                  <span className="relative">{n.label}</span>
-                  {on && (
-                    <motion.span
-                      layoutId="pub-active"
-                      className="absolute inset-x-4 -bottom-0.5 h-[3px] rounded-pill bg-brand"
-                    />
-                  )}
-                </Link>
-              );
-            })}
+          <nav aria-label="Main" className="ml-4 hidden lg:block">
+            <GlassNav
+              tabs={PUBLIC_TABS}
+              active={PUBLIC_NAV.findIndex((n) => path.startsWith(n.href))}
+              className="w-[480px]!"
+            />
           </nav>
           <div className="ml-auto flex items-center gap-1.5">
             <button
@@ -157,7 +134,7 @@ function SiteHeader() {
             </button>
             <Link
               href="/login"
-              className="hidden rounded-pill px-4 py-2.5 text-[15px] font-semibold transition-colors hover:bg-ink/5 sm:block"
+              className="hidden rounded-pill px-4 py-2.5 text-[17px] font-semibold transition-colors hover:bg-brand/20 sm:block"
             >
               Log in
             </Link>
@@ -172,7 +149,7 @@ function SiteHeader() {
               aria-controls="mobile-menu"
               aria-label={menu ? "Close menu" : "Open menu"}
               className="relative grid h-11 w-11 place-items-center rounded-full bg-ink text-white lg:hidden"
-            >
+            ><Liquid />
               <AnimatePresence mode="wait" initial={false}>
                 <motion.span
                   key={menu ? "x" : "m"}
@@ -209,7 +186,7 @@ function MobileMenu({ open, onClose }: { open: boolean; onClose: () => void }) {
           animate={{ clipPath: "circle(150% at calc(100% - 44px) 44px)" }}
           exit={{ clipPath: "circle(0% at calc(100% - 44px) 44px)" }}
           transition={{ type: "spring", stiffness: 80, damping: 18 }}
-          className="fixed inset-0 z-40 flex flex-col bg-brand px-6 pb-10 pt-28 lg:hidden"
+          className="fixed inset-0 z-40 flex flex-col bg-[linear-gradient(180deg,white,var(--color-app)_55%,var(--color-blush))] px-6 pb-10 pt-28 lg:hidden"
         >
           <nav aria-label="Mobile" className="flex flex-col">
             {[
@@ -231,7 +208,7 @@ function MobileMenu({ open, onClose }: { open: boolean; onClose: () => void }) {
                 <Link
                   href={n.href}
                   onClick={onClose}
-                  className="flex min-h-14 items-center justify-between border-b border-ink/10 text-[1.75rem] font-extrabold tracking-tight"
+                  className="flex min-h-14 items-center justify-between border-b border-ink/10 font-head text-[1.6rem] font-extrabold tracking-[-0.055em]"
                 >
                   {n.label}
                   <span aria-hidden className="text-xl">
@@ -419,50 +396,36 @@ const FOOTER_PILL_NAV = [
 function SiteFooter() {
   const [sent, setSent] = useState(false);
   return (
-    <footer className="relative mt-6 overflow-hidden pt-2 text-white">
-      {/* Illustrated 3-student laptop meadow scene dissolving smoothly from app background into sunset coral */}
-      <div className="relative bg-[linear-gradient(180deg,transparent_0%,rgb(255_231_204/0.55)_68%,rgb(243_162_94)_100%)]">
-        <FooterScene />
-      </div>
+    <footer className="relative mt-20 overflow-hidden">
+      <div className="relative mx-auto max-w-6xl px-5 pb-24 sm:px-10 sm:pb-10">
+        <div className="text-center">
+          <p
+            aria-label={BRAND}
+            className="select-none bg-[linear-gradient(180deg,var(--color-brand),var(--color-violet))] bg-clip-text font-head text-[clamp(3.4rem,15.5vw,12rem)] font-extrabold leading-none tracking-[-0.075em] text-transparent"
+          >
+            {BRAND}
+          </p>
+          <nav
+            aria-label="Footer primary"
+            className="wob relative mx-auto mt-6 inline-flex max-w-full flex-wrap items-center justify-center gap-x-1 p-2"
+          >
+            <Glass tone="liquid" most={32} />
+            {FOOTER_PILL_NAV.map((item) => (
+              <Link
+                key={item.href}
+                href={item.href}
+                className="inline-flex min-h-11 items-center whitespace-nowrap rounded-pill px-4 text-base font-semibold transition-colors hover:bg-brand/20"
+              >
+                {item.label}
+              </Link>
+            ))}
+          </nav>
+        </div>
 
-      {/* Lower rich sunset gradient canvas directly beneath the meadow at all screen sizes */}
-      <div className="bg-[linear-gradient(180deg,rgb(243_162_94)_0%,var(--color-brand-deep)_34%,rgb(162_66_44)_76%,var(--color-ink)_100%)]">
-        <div className="relative mx-auto max-w-6xl px-5 pb-24 pt-2 sm:px-10 sm:pb-10 sm:pt-4">
-          <div className="text-center">
-            <p
-              aria-label={BRAND}
-              className="select-none text-[clamp(3.2rem,12.5vw,9.4rem)] font-black leading-[0.88] tracking-[-0.045em] text-white drop-shadow-[0_6px_0_rgb(43_45_51/0.16)]"
-            >
-              {BRAND}
-            </p>
-
-            {/* Frosted pill navigation bar with upward arrows */}
-            <nav
-              aria-label="Footer primary"
-              className="mx-auto mt-6 inline-flex max-w-full flex-wrap items-center justify-center rounded-3xl border border-white/30 bg-white/15 p-1 backdrop-blur-md shadow-[0_14px_30px_-14px_rgb(43_45_51/0.35)] sm:mt-8 sm:flex-nowrap sm:rounded-pill sm:p-0 sm:divide-x sm:divide-white/25"
-            >
-              {FOOTER_PILL_NAV.map((item) => (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  className="group inline-flex min-h-10 items-center gap-2 whitespace-nowrap rounded-pill px-3.5 py-2 text-xs font-semibold text-white transition-colors hover:bg-white/15 sm:min-h-12 sm:rounded-none sm:first:rounded-l-pill sm:last:rounded-r-pill sm:px-5 sm:text-sm"
-                >
-                  <span>{item.label}</span>
-                  <span
-                    aria-hidden
-                    className="inline-block text-white/80 transition-transform duration-200 group-hover:-translate-y-0.5"
-                  >
-                    ↑
-                  </span>
-                </Link>
-              ))}
-            </nav>
-          </div>
-
-          {/* Maintained placement-prep tagline, weekly tips signup, and link directory */}
-          <div className="mt-12 grid gap-8 border-t border-white/20 pt-8 lg:grid-cols-[1.2fr_1.8fr] lg:items-start">
+          {/* tagline, weekly tips, all links */}
+          <div className="mt-12 grid gap-8 border-t border-ink/10 pt-8 lg:grid-cols-[1.2fr_1.8fr] lg:items-start">
             <div>
-              <p className="max-w-md text-sm leading-relaxed text-white/85">
+              <p className="max-w-md text-sm leading-relaxed text-ink/85">
                 Live placement prep with tutors who have sat on the other side
                 of the table. Small batches, fixed days, real feedback.
               </p>
@@ -481,17 +444,16 @@ function SiteFooter() {
                   type="email"
                   required
                   placeholder="you@college.edu"
-                  className="h-11 min-w-0 flex-1 rounded-pill border border-white/25 bg-white/15 px-4 text-sm text-white outline-none placeholder:text-white/60 backdrop-blur-md focus:border-white"
+                  className="h-11 min-w-0 flex-1 rounded-pill border-[1.5px] border-line bg-white px-4 text-base outline-none placeholder:text-muted focus:border-brand"
                 />
                 <Button
-                  variant="dark"
-                  type="submit"
+                                    type="submit"
                   className="!min-h-11 !px-5 !text-sm"
                 >
                   {sent ? "Done ✓" : "Subscribe"}
                 </Button>
               </form>
-              <p className="mt-2 text-xs text-white/65">
+              <p className="mt-2 text-xs text-muted">
                 One email on Sundays. Placement tips, no spam.
               </p>
             </div>
@@ -499,7 +461,7 @@ function SiteFooter() {
             <div className="grid grid-cols-2 gap-6 sm:grid-cols-3">
               {Object.entries(FOOTER_LINKS).map(([title, links]) => (
                 <div key={title}>
-                  <p className="text-xs font-extrabold uppercase tracking-wider text-butter">
+                  <p className="text-xs font-extrabold uppercase tracking-wider text-brand-deep">
                     {title}
                   </p>
                   <ul className="mt-3 space-y-1">
@@ -507,7 +469,7 @@ function SiteFooter() {
                       <li key={l.href}>
                         <Link
                           href={l.href}
-                          className="inline-flex min-h-8 items-center text-sm text-white/80 transition-colors hover:text-white"
+                          className="inline-flex min-h-8 items-center text-[15px] text-ink/85 transition-colors hover:text-brand-deep"
                         >
                           {l.label}
                         </Link>
@@ -519,27 +481,27 @@ function SiteFooter() {
             </div>
           </div>
 
-          {/* Bottom bar matching screenshot: copyright left, legal center, social icons right */}
-          <div className="mt-8 flex flex-col items-center justify-between gap-4 border-t border-white/20 pt-6 text-xs text-white/75 sm:flex-row">
+          {/* copyright left, legal centre, social right */}
+          <div className="mt-8 flex flex-col items-center justify-between gap-4 border-t border-ink/10 pt-6 text-xs text-ink/80 sm:flex-row">
             <p className="text-center sm:text-left">
               © 2026 {BRAND}. Made in Bengaluru. · {CONTACT.email}
             </p>
             <div className="flex items-center gap-5 uppercase tracking-wide">
               <Link
                 href="/privacy"
-                className="underline underline-offset-4 transition-colors hover:text-white"
+                className="underline underline-offset-4 transition-colors hover:text-brand-deep"
               >
                 Privacy
               </Link>
               <Link
                 href="/terms"
-                className="underline underline-offset-4 transition-colors hover:text-white"
+                className="underline underline-offset-4 transition-colors hover:text-brand-deep"
               >
                 Terms
               </Link>
               <Link
                 href="/refund-policy"
-                className="underline underline-offset-4 transition-colors hover:text-white"
+                className="underline underline-offset-4 transition-colors hover:text-brand-deep"
               >
                 Refunds
               </Link>
@@ -548,7 +510,7 @@ function SiteFooter() {
               <a
                 href="#"
                 aria-label="Instagram"
-                className="rounded-full p-1.5 text-white/85 transition-colors hover:bg-white/15 hover:text-white"
+                className="rounded-full p-1.5 text-ink/85 transition-colors hover:bg-brand/20 hover:text-brand-deep"
               >
                 <svg
                   width="16"
@@ -573,7 +535,7 @@ function SiteFooter() {
               <a
                 href="#"
                 aria-label="YouTube"
-                className="rounded-full p-1.5 text-white/85 transition-colors hover:bg-white/15 hover:text-white"
+                className="rounded-full p-1.5 text-ink/85 transition-colors hover:bg-brand/20 hover:text-brand-deep"
               >
                 <svg
                   width="17"
@@ -588,7 +550,7 @@ function SiteFooter() {
               <a
                 href="#"
                 aria-label="LinkedIn"
-                className="rounded-full p-1.5 text-white/85 transition-colors hover:bg-white/15 hover:text-white"
+                className="rounded-full p-1.5 text-ink/85 transition-colors hover:bg-brand/20 hover:text-brand-deep"
               >
                 <svg
                   width="16"
@@ -602,7 +564,6 @@ function SiteFooter() {
               </a>
             </div>
           </div>
-        </div>
       </div>
     </footer>
   );
@@ -618,11 +579,9 @@ export function WhatsAppButton() {
       aria-label="Chat with us on WhatsApp"
       initial={{ scale: 0, rotate: -90 }}
       animate={{ scale: 1, rotate: 0 }}
-      whileHover={{ scale: 1.08 }}
-      whileTap={{ scale: 0.92 }}
       transition={{ type: "spring", stiffness: 260, damping: 16, delay: 1.2 }}
       className="group fixed bottom-24 right-4 z-30 grid h-14 w-14 place-items-center rounded-full bg-success text-white shadow-[0_14px_30px_-10px_var(--color-success)] sm:bottom-6 sm:right-6"
-    >
+    ><Liquid />
       <WhatsAppIcon width={28} height={28} />
       <span className="pointer-events-none absolute right-16 hidden whitespace-nowrap rounded-pill bg-ink px-3 py-1.5 text-xs font-semibold opacity-0 transition-opacity group-hover:opacity-100 sm:block">
         Questions? Chat with us
@@ -741,19 +700,33 @@ export function PageHeader({
   note,
   title,
   body,
+  art,
   children,
 }: {
   note?: string;
   title: ReactNode;
   body?: ReactNode;
+  /** An icon beside the title, by its name in jelly-landing/jelly/drawings.ts. */
+  art?: string;
   children?: ReactNode;
 }) {
   return (
-    <section className="mx-auto max-w-6xl px-5 pb-10 pt-6 sm:px-8 sm:pt-10">
+    <section className="relative mx-auto max-w-6xl px-5 pb-10 pt-6 sm:px-8 sm:pt-10">
+      {art && (
+        <motion.div
+          aria-hidden
+          initial={{ opacity: 0, y: 90, scale: 0.5, rotate: -24 }}
+          animate={{ opacity: 1, y: 0, scale: 1, rotate: 0 }}
+          transition={{ type: "spring", stiffness: 90, damping: 10, delay: 0.15 }}
+          className="pointer-events-none absolute right-10 top-2 hidden w-52 lg:block"
+        >
+          <Art name={art} className="animate-float w-full [--r:-5deg]" />
+        </motion.div>
+      )}
       {note && (
         <motion.p
-          initial={{ opacity: 0, y: 10, rotate: -6 }}
-          animate={{ opacity: 1, y: 0, rotate: -3 }}
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.1 }}
           className="font-hand text-2xl leading-none text-brand-deep"
         >
@@ -764,7 +737,7 @@ export function PageHeader({
         initial={{ opacity: 0, y: 24, filter: "blur(8px)" }}
         animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
         transition={{ type: "spring", stiffness: 120, damping: 18 }}
-        className="mt-4 max-w-3xl text-[clamp(2.2rem,1.5rem+3vw,4rem)] font-extrabold leading-[1.02] tracking-[-0.04em]"
+        className="mt-4 max-w-3xl text-[clamp(2.2rem,1.5rem+3vw,4rem)] font-extrabold leading-[1.05]"
       >
         {title}
       </motion.h1>
@@ -773,7 +746,7 @@ export function PageHeader({
           initial={{ opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.15 }}
-          className="mt-4 max-w-2xl text-lg leading-relaxed text-ink/70"
+          className="mt-4 max-w-2xl text-lg leading-relaxed text-ink/80"
         >
           {body}
         </motion.p>

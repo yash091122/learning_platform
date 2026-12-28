@@ -7,7 +7,7 @@ import { useEffect, useLayoutEffect, useRef } from "react";
 import { Liquid } from "./components/Goo";
 import { NamePlates } from "./components/NamePlates";
 import { Nav } from "./components/Nav";
-import { CALM, DAY, DOTS, FACE, FURRY, NERVES, NIGHT, PLAYFUL, WAVES, useVariant, VariantContext, type Variant } from "./content/variant";
+import { DAY, useVariant, VariantContext, type Variant } from "./content/variant";
 import { dress } from "./jelly/flavours";
 import { font } from "./jelly/font";
 import { JellicoProvider } from "./jellico/JellicoProvider";
@@ -18,20 +18,17 @@ import { GetJellico } from "./sections/GetJellico";
 import { Hero } from "./sections/Hero";
 import { HisDay } from "./sections/HisDay";
 import { HowHeSplits } from "./sections/HowHeSplits";
-import { MeetTutors } from "./sections/MeetTutors";
 import { PickCourse } from "./sections/PickCourse";
 import { Questions } from "./sections/Questions";
-import { StartingSoon } from "./sections/StartingSoon";
 import { WhoHeCanBe } from "./sections/WhoHeCanBe";
 import { YouStayTheBoss } from "./sections/YouStayTheBoss";
 import "./jelly.css";
-import "./calm.css";
 import "./fur.css";
 
 const bagel = Bagel_Fat_One({ weight: "400", subsets: ["latin"], variable: "--font-bagel", preload: true });
-/* Bold lettering on /landing-new-3 and -4. Variable weight, 300 to 700. */
+/* Bold lettering. Variable weight, 300 to 700. */
 const fredoka = Fredoka({ subsets: ["latin"], variable: "--font-fredoka", preload: false });
-/* Headings and the big word on /landing-new-5. */
+/* Headings and the big word. */
 const mono = JetBrains_Mono({ subsets: ["latin"], variable: "--font-mono-head", preload: false });
 const figtree = Figtree({ subsets: ["latin"], variable: "--font-figtree" });
 
@@ -91,46 +88,14 @@ function Landing({ variant }: { variant: Variant }) {
   );
 }
 
-export default function JellyLanding() {
-  return <Landing variant={PLAYFUL} />;
-}
-
-export function FurryLanding() {
-  return <Landing variant={FURRY} />;
-}
-
-export function ParticleLanding() {
-  return <Landing variant={DOTS} />;
-}
-
-export function FaceLanding() {
-  return <Landing variant={FACE} />;
-}
-
-export function WavesLanding() {
-  return <Landing variant={WAVES} />;
-}
-
-export function NervesLanding() {
-  return <Landing variant={NERVES} />;
-}
-
-export function NightLanding() {
-  return <Landing variant={NIGHT} />;
-}
-
-export function DayLanding() {
+export default function DayLanding() {
   return <Landing variant={DAY} />;
-}
-
-export function CalmLanding() {
-  return <Landing variant={CALM} />;
 }
 
 function Page() {
   const page = useRef<HTMLDivElement>(null),
     { open, broken } = useJellico(),
-    { calm, face } = useVariant();
+    { face } = useVariant();
   useArrival(page, open);
   return (
     <div ref={page} className={broken ? "broken" : undefined}>
@@ -139,12 +104,10 @@ function Page() {
       <main>
         <Hero />
         <WhoHeCanBe />
-        {calm && <StartingSoon />}
         {face && <PickCourse />}
         <HisDay />
         <HowHeSplits />
         <YouStayTheBoss />
-        {calm && <MeetTutors />}
         <Questions />
         <GetJellico />
       </main>

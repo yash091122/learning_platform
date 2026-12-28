@@ -420,7 +420,7 @@ function Cohorts() {
     v >= 90
       ? "bg-violet-deep text-white"
       : v >= 80
-        ? "bg-violet text-white"
+        ? "bg-violet-deep text-white"
         : v >= 70
           ? "bg-violet/60"
           : "bg-violet-soft";

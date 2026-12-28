@@ -54,6 +54,8 @@ uniform mat3 uTurn, uStretch; uniform vec3 uSq[3], uMix[3]; uniform vec2 uAt, uX
 uniform vec3 uTint, uInk; uniform vec4 uHow; // time, dot size, gathered, glow
 uniform float uFade; // the figure fades out below the shoulders
 uniform float uDust; // how much of the dots there is to see
+uniform vec2 uTrail; uniform float uSpray, uGone, uLift, uWide; // what falls behind him as he drops, the dust as he lands, and how far he has fallen to dust
+uniform float uBorn; uniform vec2 uBrain; // how far he has come out of the student's head, and where that is
 uniform float uGrain, uOnRed; // 1: grains of light by night, 2: of ink by day, 3: off a drawing. The mouse is the lamp. On a red card nothing is red
 void main(){
   float t = uHow.x; vec3 p = aPos, n = uGrain > 2.5 ? vec3(0., 0., 1.) : normalize(aNor + 1e-4);
@@ -104,7 +106,24 @@ void main(){
     }
     alpha = max(min(alpha, 1.) * mix(1., sin(3.14 * life), loose) * seen, twinkle);
   }
-  show(px, size, vec4(col, alpha * max(uDust, loose * step(2.5, uGrain)))); gl_Position.z = -v.z * .3 - .012;
+  if (uBorn < 1.) { // the dots leave the head one after the other, in a few strands that rise, part and close again
+    float go = clamp(uBorn * 1.8 - .8 * aSeed.z, 0., 1.), e = go * go * (3. - 2. * go), mid = sin(3.1416 * e), a = aSeed.x * 6.2832, strand = floor(aSeed.w * 5.) - 2.;
+    vec2 way = px - uBrain, side = vec2(-way.y, way.x) * sign(way.x + .01), from = uBrain + vec2(cos(a) * 1.3, sin(a)) * 26. * sqrt(aSeed.y);
+    px = mix(from, px, e) + mid * (side * (-.07 + .028 * strand + .02 * sin(e * 8. + strand * 2. - t * 2.)) + vec2(cos(a), sin(a)) * 9. * aSeed.y);
+    alpha *= smoothstep(0., .12, go); alpha = min(alpha * (1. + .6 * mid), 1.); size *= 1. + .8 * mid;
+  }
+  float seen_ = uDust;
+  float any = aSeed.w * 6.2832 * 7.; vec2 stray = vec2(cos(any), sin(any)) * sqrt(fract(aSeed.x * 13. + aSeed.y * 7.)); // somewhere in a round cloud
+  if (dot(uTrail, uTrail) > 1.) { // a loose cloud that is left behind, wider and thinner the further back
+    float lag = aSeed.z * aSeed.z * (.35 + .65 * aSeed.y); px += uTrail * lag + stray * length(uTrail) * .3 * lag; alpha *= 1. - .75 * lag; size *= 1. + .4 * lag;
+  }
+  if (uSpray > 0. && aSeed.w > .86) { // as he lands some dots burst off him all round, float a little and fade
+    float o = 1. - uSpray * uSpray * uSpray; vec2 off = px - uAt;
+    px += (normalize(off + stray * uWide * .5 + .01) * (.12 + .6 * aSeed.y) + stray * .22) * uWide * o + vec2(0., (.3 * o - .22) * o * uWide);
+    alpha = pow(uSpray, 1.5) * (.35 + .65 * aSeed.x) * smoothstep(0., .15, o); seen_ = 1.; size *= 1.15;
+  }
+  if (uGone > 0.) { px += vec2((aSeed.x - .5) * .9, (.15 + 1.7 * aSeed.y) * uLift) * uWide * uGone * uGone; alpha *= 1. - uGone; }
+  show(px, size, vec4(col, alpha * max(seen_, loose * step(2.5, uGrain)))); gl_Position.z = -v.z * .3 - .012;
 }`;
 
 /** Loose dots: the trail between two of him. */
@@ -148,7 +167,8 @@ interface Program { p: WebGLProgram; u: Record<string, WebGLUniformLocation | nu
 /** One of him: his dots, where they are going, and his colours, which run into the next ones. */
 interface Swarm {
   now: Float32Array; speed: Float32Array; to: Float32Array; count: number; age: number;
-  cast: Cast; flavour: FlavourName; tint: RGB; dark: RGB; fade: number; /** Whether the card he stands on has turned red. */ onRed: number;
+  /** Where he was on the screen, and what falls behind him. */ at: [number, number] | null; trail: [number, number];
+  cast: Cast; flavour: FlavourName; tint: RGB; dark: RGB; fade: number; /** Whether the card he stands on has turned red. */ onRed: number; /** How far he is on a card at all: there his drawing has no grain. */ onCard: number;
   /** Among the pieces round a photo: the skin that is coming apart, and how much of it there was. */
   was: { cast: Cast; from: number } | null;
   vao: WebGLVertexArrayObject; buffer: WebGLBuffer;
@@ -194,7 +214,7 @@ export class Particles extends Flat {
   private seed = Float32Array.from({ length: MOST * 4 }, Math.random);
   private clouds = new Map<Cast, Promise<void>>(); private spread = new Map<Cast, Float32Array>(); private skins = new Map<Cast, Skin>();
   private swarms = new Map<Body, Swarm>(); private spare: Swarm[] = [];
-  private solid!: Program; private satin!: Satin; private glass!: Clouds; private windows!: Windows; private frame!: Program; private grains: Portrait | null = null; private make!: (vs: string, fs?: string) => Program; private said = ''; private print: WebGLTexture | null = null; private image: HTMLImageElement | null = null; private there = 0; private paper: HTMLCanvasElement | null = null;
+  private solid!: Program; private satin!: Satin; private glass!: Clouds; private windows!: Windows; private panes: Pane[] = []; private frame!: Program; private grains: Portrait | null = null; private make!: (vs: string, fs?: string) => Program; private said = ''; private print: WebGLTexture | null = null; private image: HTMLImageElement | null = null; private there = 0; private paper: HTMLCanvasElement | null = null;
   /** By day the icons are drawings. */
   private flat!: Program; private easel!: Pictures; private pictures = new Map<Cast, Picture>();
   private words = new WeakMap<HTMLCanvasElement, HTMLCanvasElement>();
@@ -271,7 +291,7 @@ export class Particles extends Flat {
   private dye(f: FlavourName) { const look = this.photo?.grains && GRAIN_LOOKS[this.photo.grains]; return look ? { jelly: look.skin, ink: look.dark } : this.photo ? MONO : FLAVOURS[f]; }
 
   private hatch(gl: WebGL2RenderingContext, b: Body, to: Float32Array): Swarm {
-    const f = this.dye(b.flavour), fresh = { to, count: 0, age: SETTLED, cast: b.to, flavour: b.flavour, tint: rgb(f.jelly), dark: rgb(f.ink), fade: +!b.to.vol, onRed: 0, was: null }, used = this.spare.pop();
+    const f = this.dye(b.flavour), fresh = { to, at: null, trail: [0, 0] as [number, number], count: 0, age: SETTLED, cast: b.to, flavour: b.flavour, tint: rgb(f.jelly), dark: rgb(f.ink), fade: +!b.to.vol, onRed: 0, onCard: 0, was: null }, used = this.spare.pop();
     if (used) return Object.assign(used, fresh);
     const vao = gl.createVertexArray()!, buffer = gl.createBuffer()!, now = new Float32Array(MOST * EACH);
     gl.bindVertexArray(vao); gl.bindBuffer(gl.ARRAY_BUFFER, buffer); gl.bufferData(gl.ARRAY_BUFFER, now.byteLength, gl.DYNAMIC_DRAW);
@@ -297,7 +317,7 @@ export class Particles extends Flat {
     s.flavour = b.flavour; const f = this.dye(b.flavour), run = this.still ? 1 : 1 - Math.exp(-dt * 6);
     for (const [c, hex] of [[s.tint, f.jelly], [s.dark, f.ink]] as const) rgb(hex).forEach((v, i) => { c[i] += (v - c[i]) * run; }); s.fade += (+!b.to.vol - s.fade) * run;
     const had = s.count; let moved = false;
-    if (s.to !== to) { s.to = to; if (this.still || wide < 2) { s.count = 0; s.was = null; s.age = SETTLED; } else this.scare(s); }
+    if (s.to !== to) { s.to = to; if (this.still || wide < 2 || b.born < 0.05) { s.count = 0; s.was = null; s.age = SETTLED; } else this.scare(s); }
     s.cast = b.to;
     const count = Math.round(clamp((wide / 200) ** 1.25, 0.05, 1) * MOST), { now, speed } = s;
     // dots that were not needed until now start out in place
@@ -332,7 +352,7 @@ export class Particles extends Flat {
     // a new word sends a ring of light out over the student
     const word = s.wall.worlds[1].word?.text ?? '', bust = this.grains && this.photo?.where();
     if (bust && word !== this.said) { this.said = word; this.grains!.ripple(bust.x + bust.w * 0.5, bust.y + bust.h * 0.4); }
-    if (this.photo) this.windows.draw(this.photo.windows(), this.w, this.h, this.time, this.still ? 1 : dt);
+    this.panes = this.photo?.windows() ?? []; if (this.photo) this.windows.draw(this.panes, this.w, this.h, this.time, this.still ? 1 : dt);
     const core = s.bodies[0];
     for (const n of s.strands) this.trail(s, n.from, n.to, n.ra, n.rb, rgb(this.dye(n.flavour).ink));
     for (const b of s.bodies.slice(1)) if (b.goo > 0.02) this.trail(s, core.at, b.at, core.scale * 0.4, b.scale * 0.5, rgb(this.dye(b.flavour).ink));
@@ -368,10 +388,13 @@ export class Particles extends Flat {
   }
 
   private figure(gl: WebGL2RenderingContext, b: Body, s: Scene, dt: number) {
-    const [x, y, u] = s.see(b.at), wide = b.scale * u; if (wide < 1) return;
+    const [x, y, u] = s.see(b.at), wide = b.scale * u; if (wide < 1 || b.born <= 0) return;
     if (b.id === 'drop') return this.trail(s, b.at, b.at, b.scale, b.scale, rgb(this.dye(b.flavour).ink)); // on its way to become the navigation
     const one = this.keep(gl, b, wide, dt); if (!one) return;
-    const red = this.photo?.windows().some(({ box: c, lit }) => lit && x > c.x && x < c.x + c.w && y > c.y && y < c.y + c.h); one.onRed += (+!!red - one.onRed) * (this.still ? 1 : 1 - Math.exp(-dt * 6));
+    const card = this.panes.find(({ box: c, there }) => there > 0.5 && x > c.x && x < c.x + c.w && y > c.y && y < c.y + c.h), turns = (speed: number) => (this.still ? 1 : 1 - Math.exp(-dt * speed));
+    one.onRed += (+!!card?.lit - one.onRed) * turns(6); one.onCard += (+!!card - one.onCard) * turns(4);
+    const falls = this.photo?.grains === 'day' && b.path && one.at && !this.still, ease = 1 - Math.exp(-dt * (falls ? 14 : 7));
+    [x, y].forEach((v, i) => { const to = falls ? clamp((one.at![i] - v) / Math.max(dt, 0.004) * 0.13, -260, 260) : 0; one.trail[i] += (to - one.trail[i]) * ease; }); one.at = [x, y];
     const grown = 1 + ((this.photo ? WHOLE : this.w < 760 ? GROWN_PHONE : GROWN) - 1) * one.fade;
     // what one step along each axis is on the screen, from where he is
     const axis = (i: number) => { const p: V3 = [...b.at]; p[i] += b.scale * grown; const q = s.see(p); return [q[0] - x, q[1] - y] as const; };
@@ -381,15 +404,15 @@ export class Particles extends Flat {
     const pose = (program: Program) => {
       const at = this.use(gl, program);
       gl.uniformMatrix3fv(at.uTurn, true, turn); gl.uniformMatrix3fv(at.uStretch, true, b.m); gl.uniform3fv(at.uSq, part(0)); gl.uniform3fv(at.uMix, part(3));
-      gl.uniform1f(at.uOnRed, one.onRed); gl.uniform2f(at.uAt, x, y + (grown - 1) * CROWN * wide); gl.uniform2f(at.uX, ...axis(0)); gl.uniform2f(at.uY, ...axis(1)); gl.uniform2f(at.uZ, ...(flat ? [0, 0] as const : axis(2)));
+      gl.uniform1f(at.uOnRed, one.onRed); gl.uniform1f(at.uClean, one.onCard); gl.uniform2f(at.uAt, x, y + (grown - 1) * CROWN * wide); gl.uniform2f(at.uX, ...axis(0)); gl.uniform2f(at.uY, ...axis(1)); gl.uniform2f(at.uZ, ...(flat ? [0, 0] as const : axis(2)));
       return at;
     };
     const grains = this.photo?.grains, drawn = this.pictures.has(one.cast); if (this.photo) this.whole(b, one, wide, pose);
-    const dust = this.photo && (!grains || drawn) ? 1 - soft(0.8, 1.7, one.age) : 1; if (dust <= 0 && !drawn) return gl.disable(gl.DEPTH_TEST); // once the skin has closed it is clean
+    const long = Math.hypot(...one.trail), dust = this.photo && (!grains || drawn) ? Math.max(1 - Math.min(soft(0.8, 1.7, one.age), soft(0.86, 1, b.born)), clamp(long / 50), clamp(b.gone * 9)) : 1; if (dust <= 0 && !drawn) return gl.disable(gl.DEPTH_TEST); // once the skin has closed it is clean
     const at = pose(this.skin);
     gl.uniform3fv(at.uTint, one.tint); gl.uniform3fv(at.uInk, one.dark); gl.uniform1f(at.uGrain, drawn ? 3 : GRAIN_NO[grains ?? 'none']); gl.uniform1f(at.uFade, this.photo ? 0 : one.fade);
     gl.uniform4f(at.uHow, this.time, clamp(wide / 95, 1.2, 2.5), clamp(b.round), clamp(b.glow));
-    gl.uniform1f(at.uDust, dust);
+    gl.uniform1f(at.uDust, dust); gl.uniform2f(at.uTrail, ...one.trail); gl.uniform1f(at.uSpray, b.spray); gl.uniform1f(at.uGone, b.gone); gl.uniform1f(at.uLift, b.lift); gl.uniform1f(at.uWide, wide * grown); gl.uniform1f(at.uBorn, b.born); gl.uniform2f(at.uBrain, ...b.brain);
     gl.bindVertexArray(one.vao);
     if (this.photo) { gl.uniform1f(at.uSoft, 0); gl.drawArrays(gl.POINTS, 0, one.count); gl.disable(gl.DEPTH_TEST); return; }
     // a dark body first, so the word behind him does not read through the dots
@@ -410,7 +433,7 @@ export class Particles extends Flat {
       gl.uniform3f(at.uHow, this.time, shown, clamp(b.glow)); this.satin.draw(skin);
     };
     if (one.was) { show(one.was.cast, one.was.from * (1 - soft(0, 0.45, one.age))); if (one.age > 0.45) one.was = null; }
-    show(one.cast, closed(one.age));
+    show(one.cast, Math.min(closed(one.age), soft(0.66, 1, b.born), 1 - soft(0, 0.6, b.gone)));
   }
 
   private trail(s: Scene, from: V3, to: V3, ra: number, rb: number, tint: RGB) {

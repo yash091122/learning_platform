@@ -64,10 +64,10 @@ async function CoursePageBody({
           </div>
         </div>
         <h2 className="mt-14 text-2xl font-extrabold">Similar courses</h2>
-        <ul className="mt-5 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {fill.map((c, i) => (
+        <ul className="mt-5 grid gap-4 sm:grid-cols-2 md:grid-cols-3 lg:gap-5 xl:grid-cols-4">
+          {fill.map((c) => (
             <li key={c.slug}>
-              <CourseTile course={c} index={i} />
+              <CourseTile course={c} />
             </li>
           ))}
         </ul>
@@ -113,10 +113,10 @@ async function CoursePageBody({
           <h2 className="text-2xl font-extrabold tracking-tight">
             Students also took
           </h2>
-          <ul className="mt-5 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {similar.map((c, i) => (
+          <ul className="mt-5 grid gap-4 sm:grid-cols-2 md:grid-cols-3 lg:gap-5 xl:grid-cols-4">
+            {similar.map((c) => (
               <li key={c.slug}>
-                <CourseTile course={c} index={i} />
+                <CourseTile course={c} />
               </li>
             ))}
           </ul>

@@ -14,6 +14,7 @@ import { LockIcon } from "../icons";
 import { Button, ButtonLink, Dialog, Field, PasswordField, TextArea } from "../kit";
 import { Counter } from "../motion";
 import { Chip, type ChipTone } from "../student/kit";
+import { Glass } from "../glass";
 
 /* ───────── staff ───────── */
 export const STAFF_KEY = "admin-staff";
@@ -29,7 +30,8 @@ export function Guard({ perm, children }: { perm: Perm; children: ReactNode }) {
   if (!staff.ready) return <div className="skeleton h-80 rounded-card" aria-busy="true" aria-label="Loading" />;
   if (staff.can(perm)) return <>{children}</>;
   return (
-    <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} className="mx-auto mt-10 max-w-md rounded-card border-[1.5px] border-line bg-white/85 p-8 text-center">
+    <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} className="wob relative mx-auto mt-10 max-w-md rounded-card p-8 text-center">
+      <Glass most={32} />
       <span className="mx-auto grid h-14 w-14 place-items-center rounded-full bg-ink text-white">
         <LockIcon width={22} height={22} />
       </span>
@@ -131,17 +133,18 @@ export function Confirm({
 
 /* ───────── stat tile ───────── */
 const TILE: Record<string, string> = {
-  white: "border-white bg-white/85",
-  peach: "border-brand-deep bg-brand",
-  violet: "border-violet-deep bg-violet-soft",
-  mint: "border-success bg-mint/35",
-  butter: "border-warning bg-butter/40",
-  blush: "border-danger/50 bg-blush/40",
-  dark: "border-ink bg-ink text-white",
+  white: "wob relative",
+  peach: "border-[1.5px] border-brand-deep bg-brand",
+  violet: "wob relative",
+  mint: "wob relative",
+  butter: "border-[1.5px] border-warning/50 bg-butter/50",
+  blush: "border-[1.5px] border-danger/30 bg-blush/60",
+  dark: "border-[1.5px] border-ink bg-ink text-white",
 };
 export function StatTile({ label, value, money, suffix, sub, href, tone = "white", i = 0 }: { label: string; value: number; money?: boolean; suffix?: string; sub?: ReactNode; href?: string; tone?: keyof typeof TILE; i?: number }) {
   const inner = (
     <>
+      {TILE[tone].startsWith("wob") && <Glass most={28} />}
       <p className={`text-sm font-semibold ${tone === "dark" ? "text-white/70" : "text-ink/70"}`}>{label}</p>
       <p className="mt-1 text-[clamp(1.5rem,3.2vw,2.1rem)] font-extrabold leading-tight tracking-tight">
         {money && "₹"}
@@ -151,7 +154,7 @@ export function StatTile({ label, value, money, suffix, sub, href, tone = "white
       {sub && <p className={`mt-0.5 text-xs ${tone === "dark" ? "text-white/60" : "text-muted"}`}>{sub}</p>}
     </>
   );
-  const cls = `block h-full min-w-0 rounded-[28px] border-[1.5px] p-4 sm:p-5 ${TILE[tone]}`;
+  const cls = `block h-full min-w-0 rounded-[28px] p-4 sm:p-5 ${TILE[tone]}`;
   return (
     <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.04, type: "spring", stiffness: 260, damping: 24 }} whileHover={href ? { y: -4 } : undefined}>
       {href ? (
@@ -172,40 +175,44 @@ export function DataTable<T>({ rows, cols, rowKey, href, empty, caption }: { row
   const [first, ...rest] = cols;
   return (
     <>
-      <div className="hidden overflow-x-auto rounded-card border-[1.5px] border-white bg-white/85 md:block">
-        <table className="w-full text-left text-sm">
-          <caption className="sr-only">{caption}</caption>
-          <thead className="text-xs uppercase tracking-wider text-muted">
-            <tr>
-              {cols.map((c) => (
-                <th key={c.key} scope="col" className={`whitespace-nowrap px-4 py-3 ${c.className ?? ""}`}>
-                  {c.label}
-                </th>
-              ))}
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-line">
-            {rows.map((r) => (
-              <tr key={rowKey(r)} className="transition-colors hover:bg-app/60">
-                {cols.map((c, i) => (
-                  <td key={c.key} className={`px-4 py-3 align-middle ${c.className ?? ""}`}>
-                    {i === 0 && href ? (
-                      <Link href={href(r)} className="font-bold underline-offset-2 hover:underline">
-                        {c.cell(r)}
-                      </Link>
-                    ) : (
-                      c.cell(r)
-                    )}
-                  </td>
+      <div className="wob relative hidden md:block">
+        <Glass most={32} />
+        <div className="overflow-x-auto rounded-card">
+          <table className="w-full text-left text-sm">
+            <caption className="sr-only">{caption}</caption>
+            <thead className="text-xs uppercase tracking-wider text-muted">
+              <tr>
+                {cols.map((c) => (
+                  <th key={c.key} scope="col" className={`whitespace-nowrap px-4 py-3 ${c.className ?? ""}`}>
+                    {c.label}
+                  </th>
                 ))}
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody className="divide-y divide-line">
+              {rows.map((r) => (
+                <tr key={rowKey(r)} className="transition-colors hover:bg-app/60">
+                  {cols.map((c, i) => (
+                    <td key={c.key} className={`px-4 py-3 align-middle ${c.className ?? ""}`}>
+                      {i === 0 && href ? (
+                        <Link href={href(r)} className="font-bold underline-offset-2 hover:underline">
+                          {c.cell(r)}
+                        </Link>
+                      ) : (
+                        c.cell(r)
+                      )}
+                    </td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       </div>
       <ul className="space-y-2.5 md:hidden" aria-label={caption}>
         {rows.map((r) => (
-          <li key={rowKey(r)} className="rounded-[24px] border-[1.5px] border-white bg-white/85 p-4">
+          <li key={rowKey(r)} className="wob relative rounded-[24px] p-4">
+            <Glass most={24} />
             {href ? (
               <Link href={href(r)} className="block font-bold">
                 {first.cell(r)}

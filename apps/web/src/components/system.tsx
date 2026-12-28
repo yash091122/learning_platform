@@ -2,6 +2,7 @@
 
 /* Part G system screens: SH-01 not found, SH-02 something went wrong, SH-03 access denied, SH-04 maintenance. */
 
+import { Liquid } from "./liquid-glass";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { motion } from "motion/react";
@@ -11,7 +12,6 @@ import { STATUS_URL } from "@/lib/site";
 import { useNow, useStored } from "@/lib/use-now";
 import { CheckIcon, ExternalIcon, SearchIcon } from "./icons";
 import {
-  Backdrop,
   Glint,
   LostMap,
   Padlock,
@@ -19,7 +19,9 @@ import {
   Toolkit,
   Unplugged,
 } from "./illustrations";
+import { Backdrop } from "./glass";
 import { Button, ButtonLink, useToast } from "./kit";
+import { Glass } from "./glass";
 
 type Art = ComponentType<{ className?: string }>;
 
@@ -43,8 +45,9 @@ function SystemScreen({
       initial={{ opacity: 0, y: 24, scale: 0.97 }}
       animate={{ opacity: 1, y: 0, scale: 1 }}
       transition={{ type: "spring", stiffness: 220, damping: 24 }}
-      className="relative mx-auto w-full max-w-xl rounded-card border-[1.5px] border-line bg-white/80 px-5 py-8 text-center shadow-soft backdrop-blur sm:px-10 sm:py-10"
+      className="wob relative mx-auto w-full max-w-xl rounded-card px-5 py-8 text-center sm:px-10 sm:py-10"
     >
+      <Glass most={32} />
       <div className="relative mx-auto w-40 sm:w-48">
         <Sparkle className="absolute -left-6 top-2 w-6" />
         <Glint
@@ -135,7 +138,7 @@ export function NotFoundScreen() {
           placeholder="Try “DSA” or “aptitude”"
           className="min-h-11 min-w-0 flex-1 bg-transparent text-[15px] outline-none placeholder:text-muted"
         />
-        <button className="min-h-11 shrink-0 rounded-pill bg-ink px-5 text-sm font-bold text-white transition-transform hover:scale-105">
+        <button className="min-h-11 shrink-0 rounded-pill bg-ink px-5 text-sm font-bold text-white"><Liquid />
           Search
         </button>
       </form>

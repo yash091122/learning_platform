@@ -15,7 +15,7 @@ const nice = (max: number) => {
   return ([1, 2, 2.5, 5, 10].map((m) => m * p).find((v) => v >= max) ?? max);
 };
 
-export function BarChart({ data, format, tone = "violet", title, height = 180 }: { data: Point[]; format: (v: number) => string; tone?: keyof typeof FILL; title: string; height?: number }) {
+export function BarChart({ data, format, tone = "violet", title, height = 180, today }: { data: Point[]; format: (v: number) => string; tone?: keyof typeof FILL; title: string; height?: number; /** Grey, with only the last bar in red. */ today?: boolean }) {
   const [hover, setHover] = useState<number | null>(null);
   const top = nice(Math.max(...data.map((d) => d.value)));
   const ticks = [top, top / 2, 0];
@@ -55,7 +55,7 @@ export function BarChart({ data, format, tone = "violet", title, height = 180 }:
                   initial={{ height: 0 }}
                   animate={{ height: `${(d.value / top) * 100}%` }}
                   transition={{ delay: i * (0.4 / data.length), type: "spring", stiffness: 140, damping: 20 }}
-                  className={`block w-full rounded-t-[4px] ${FILL[tone]} transition-opacity ${hover !== null && hover !== i ? "opacity-50" : ""}`}
+                  className={`block w-full rounded-t-[4px] ${today ? (i === data.length - 1 ? "bg-brand" : "bg-ink/20") : FILL[tone]} transition-opacity ${hover !== null && hover !== i ? "opacity-50" : ""}`}
                 />
                 {hover === i && (
                   <span

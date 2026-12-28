@@ -2,6 +2,7 @@
 
 /* Tutor menu: the way into pages that are not in the 5-tab mobile bar. */
 
+import { Liquid } from "../liquid-glass";
 import Link from "next/link";
 import { motion } from "motion/react";
 import { useRouter } from "next/navigation";
@@ -10,7 +11,8 @@ import { BookIcon, ChartIcon, ChatIcon, ChevronRight, LogoutIcon, SettingsIcon, 
 import { Button, Dialog } from "../kit";
 import { Counter } from "../motion";
 import { Avatar } from "../ui";
-import { ME, tutorBatches, tutorCourses } from "@/lib/tutor";
+import { adminNotes, ME, tutorBatches, tutorCourses } from "@/lib/tutor";
+import { Glass } from "../glass";
 
 type Item = { href: string; label: string; Icon: typeof UserIcon; tone: string };
 const GROUPS: { title: string; items: Item[] }[] = [
@@ -62,10 +64,10 @@ export function TutorMenu() {
           ))}
         </div>
         <div className="mt-5 flex flex-col gap-2 sm:flex-row">
-          <Link href={`/tutors/${ME.slug}`} className="flex min-h-12 flex-1 items-center justify-center gap-2 rounded-pill bg-ink px-6 font-bold text-white">
+          <Link href={`/tutors/${ME.slug}`} className="flex min-h-12 flex-1 items-center justify-center gap-2 rounded-pill bg-ink px-6 font-bold text-white"><Liquid />
             <UserIcon width={18} height={18} /> Public page
           </Link>
-          <button onClick={() => setOut(true)} className="flex min-h-12 flex-1 items-center justify-center gap-2 rounded-pill bg-white/70 px-6 font-bold hover:bg-white">
+          <button onClick={() => setOut(true)} className="flex min-h-12 flex-1 items-center justify-center gap-2 rounded-pill bg-white/70 px-6 font-bold hover:bg-white"><Liquid clear />
             <LogoutIcon width={18} height={18} /> Log out
           </button>
         </div>
@@ -77,21 +79,36 @@ export function TutorMenu() {
             <h2 id={`tg-${gi}`} className="mb-2 px-1 text-xs font-bold uppercase tracking-wider text-muted">
               {g.title}
             </h2>
-            <motion.ul initial="hidden" animate="show" variants={{ hidden: {}, show: { transition: { staggerChildren: 0.04, delayChildren: 0.15 + gi * 0.1 } } }} className="overflow-hidden rounded-[28px] border-[1.5px] border-white bg-white/75 backdrop-blur">
-              {g.items.map(({ href, label, Icon, tone }) => (
-                <motion.li key={href} variants={{ hidden: { opacity: 0, x: 20 }, show: { opacity: 1, x: 0 } }} className="border-b border-line last:border-0">
-                  <Link href={href} className="group flex min-h-16 items-center gap-4 px-4 transition-colors hover:bg-white">
-                    <span className={`grid h-10 w-10 shrink-0 place-items-center rounded-2xl ${tone}`}>
-                      <Icon width={18} height={18} />
-                    </span>
-                    <span className="flex-1 font-bold">{label}</span>
-                    <ChevronRight width={18} height={18} className="text-muted transition-transform group-hover:translate-x-1" />
-                  </Link>
-                </motion.li>
-              ))}
-            </motion.ul>
+            <div className="wob relative">
+              <Glass most={28} />
+              <motion.ul initial="hidden" animate="show" variants={{ hidden: {}, show: { transition: { staggerChildren: 0.04, delayChildren: 0.15 + gi * 0.1 } } }} className="overflow-hidden rounded-[28px]">
+                {g.items.map(({ href, label, Icon, tone }) => (
+                  <motion.li key={href} variants={{ hidden: { opacity: 0, x: 20 }, show: { opacity: 1, x: 0 } }} className="border-b border-line last:border-0">
+                    <Link href={href} className="group flex min-h-16 items-center gap-4 px-4 transition-colors hover:bg-white">
+                      <span className={`grid h-10 w-10 shrink-0 place-items-center rounded-2xl ${tone}`}>
+                        <Icon width={18} height={18} />
+                      </span>
+                      <span className="flex-1 font-bold">{label}</span>
+                      <ChevronRight width={18} height={18} className="text-muted transition-transform group-hover:translate-x-1" />
+                    </Link>
+                  </motion.li>
+                ))}
+              </motion.ul>
+            </div>
           </section>
         ))}
+        <section aria-labelledby="tg-team">
+          <h2 id="tg-team" className="mb-2 px-1 text-xs font-bold uppercase tracking-wider text-muted">
+            From the team
+          </h2>
+          <ul className="divide-y divide-ink/10 px-1">
+            {adminNotes.map((a) => (
+              <li key={a.id} className="py-3">
+                {a.text} <span className="whitespace-nowrap text-sm text-muted">{a.ago}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
       </div>
 
       <Dialog open={out} onClose={() => setOut(false)} title="Log out?">

@@ -6,6 +6,7 @@
    Here the stream is a stand-in so every state can be tried: add ?state=waiting|live|ended|denied
    or ?net=weak to the URL. */
 
+import { Liquid } from "../liquid-glass";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { AnimatePresence, motion } from "motion/react";
@@ -19,6 +20,7 @@ import { Button, ButtonLink, Dialog, useToast } from "../kit";
 import { RollingDigits } from "../motion";
 import { Avatar, LiveBadge } from "../ui";
 import { Chip, KindIcon } from "./kit";
+import { Glass } from "../glass";
 
 type Phase = "waiting" | "live" | "ended" | "denied";
 
@@ -74,7 +76,7 @@ function Waiting({ s, start, now, tutorSeed }: { s: Session; start: number; now:
         </p>
         <div className="mt-8 flex flex-wrap items-center gap-3">
           {open ? (
-            <Link href="?state=live" className="inline-flex min-h-14 items-center gap-2 rounded-pill bg-live px-7 font-extrabold text-white shadow-[0_14px_30px_-10px_var(--color-live)]">
+            <Link href="?state=live" className="inline-flex min-h-14 items-center gap-2 rounded-pill bg-live px-7 font-extrabold text-white shadow-[0_14px_30px_-10px_var(--color-live)]"><Liquid />
               Join class <ArrowRight width={18} height={18} />
             </Link>
           ) : (
@@ -87,7 +89,8 @@ function Waiting({ s, start, now, tutorSeed }: { s: Session; start: number; now:
       </motion.section>
 
       <aside className="space-y-4">
-        <section className="rounded-card border-[1.5px] border-white bg-white/80 p-5 backdrop-blur" aria-labelledby="check">
+        <section className="wob relative rounded-card p-5" aria-labelledby="check">
+          <Glass most={32} />
           <h2 id="check" className="text-lg font-extrabold">
             Quick check
           </h2>
@@ -111,7 +114,8 @@ function Waiting({ s, start, now, tutorSeed }: { s: Session; start: number; now:
             })}
           </ul>
         </section>
-        <section className="rounded-card border-[1.5px] border-white bg-white/80 p-5 backdrop-blur" aria-labelledby="pre">
+        <section className="wob relative rounded-card p-5" aria-labelledby="pre">
+          <Glass most={32} />
           <h2 id="pre" className="text-lg font-extrabold">
             Today&apos;s materials
           </h2>
@@ -251,7 +255,7 @@ function LiveRoom({ s, courseTitle, tutorSeed, weak, onLeave }: { s: Session; co
               <span className="sr-only">Message</span>
               <input value={draft} onChange={(e) => setDraft(e.target.value)} maxLength={300} placeholder="Say something" className="h-11 w-full rounded-pill border-[1.5px] border-line bg-white px-4 text-sm outline-none focus:border-brand" />
             </label>
-            <button type="submit" aria-label="Send" className="grid h-11 w-11 place-items-center rounded-full bg-ink text-white disabled:opacity-40" disabled={!draft.trim()}>
+            <button type="submit" aria-label="Send" className="grid h-11 w-11 place-items-center rounded-full bg-ink text-white disabled:opacity-40" disabled={!draft.trim()}><Liquid />
               <ArrowRight width={17} height={17} />
             </button>
           </form>
@@ -357,7 +361,7 @@ function LiveRoom({ s, courseTitle, tutorSeed, weak, onLeave }: { s: Session; co
         {!seenNote && (
           <div className="mt-3 flex items-center gap-3 rounded-2xl bg-white/80 p-3 text-sm">
             <span className="min-w-0 flex-1">The stream runs about 3 seconds behind the tutor, so answers in chat may arrive a moment late.</span>
-            <button onClick={() => setSeenNote(true)} className="min-h-10 rounded-pill bg-ink px-4 text-xs font-bold text-white">
+            <button onClick={() => setSeenNote(true)} className="min-h-10 rounded-pill bg-ink px-4 text-xs font-bold text-white"><Liquid />
               Got it
             </button>
           </div>
@@ -381,7 +385,10 @@ function LiveRoom({ s, courseTitle, tutorSeed, weak, onLeave }: { s: Session; co
       </div>
 
       {/* desktop side panel */}
-      <aside className="hidden h-[calc(100dvh-7rem)] min-h-[520px] rounded-card border-[1.5px] border-white bg-white/75 p-4 backdrop-blur lg:sticky lg:top-6 lg:block">{panel}</aside>
+      <aside className="wob hidden h-[calc(100dvh-7rem)] min-h-[520px] rounded-card p-4 lg:sticky lg:top-6 lg:block">
+        <Glass most={32} />
+        {panel}
+      </aside>
 
       {/* mobile bottom sheet */}
       <AnimatePresence>
@@ -494,7 +501,8 @@ function Ended({ s }: { s: Session }) {
       </motion.p>
       <h1 className="mt-4 text-[clamp(1.75rem,1.4rem+1.4vw,2.5rem)] font-extrabold tracking-tight">Thanks for joining!</h1>
       <p className="mt-2 text-muted">The recording of “{s.title}” will appear here soon. We will notify you when it is ready.</p>
-      <div className="mt-6 rounded-card border-[1.5px] border-white bg-white/80 p-5">
+      <div className="wob relative mt-6 rounded-card p-5">
+        <Glass most={32} />
         <p className="font-extrabold">How was today&apos;s class?</p>
         <div className="mt-3 flex justify-center gap-1" role="radiogroup" aria-label="Rate the class">
           {[1, 2, 3, 4, 5].map((n) => (

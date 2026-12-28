@@ -15,6 +15,7 @@ import {
 } from "../icons";
 import { RollingDigits } from "../motion";
 import { COURSE_ICONS } from "../site/course-tile";
+import { Backdrop } from "../glass";
 import { Logo, WhatsAppButton } from "../site/shell";
 import { Avatar } from "../ui";
 import { MaintenanceGate } from "../system";
@@ -23,12 +24,8 @@ import { MaintenanceGate } from "../system";
 export function CheckoutShell({ children }: { children: ReactNode }) {
   return (
     <MaintenanceGate>
-      <div className="relative min-h-dvh overflow-clip bg-[linear-gradient(180deg,var(--color-brand-soft),var(--color-app)_38rem)]">
-        <span
-          aria-hidden
-          className="aurora-blob -right-40 -top-48 h-[50vmax] w-[50vmax] bg-violet/30"
-        />
-        <span aria-hidden className="grain" />
+      <div className="relative min-h-dvh overflow-x-clip">
+        <Backdrop />
         <div className="relative mx-auto flex min-h-dvh max-w-[1200px] flex-col px-4 sm:px-8">
           <header className="flex items-center justify-between py-5">
             <Logo />
@@ -207,16 +204,8 @@ export function OrderSummary({
       initial={{ opacity: 0, y: 24 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ type: "spring", stiffness: 140, damping: 20 }}
-      className="relative overflow-hidden rounded-card bg-ink p-5 text-white shadow-[0_30px_60px_-30px_rgb(43_45_51/0.7)] sm:p-6"
+      className="relative overflow-hidden rounded-card bg-ink p-5 text-white shadow-[0_30px_60px_-30px_rgb(60_44_42/0.7)] sm:p-6"
     >
-      <span
-        aria-hidden
-        className="absolute -right-16 -top-20 h-56 w-56 rounded-full bg-brand/25 blur-3xl"
-      />
-      <span
-        aria-hidden
-        className="absolute -bottom-24 -left-10 h-56 w-56 rounded-full bg-violet/25 blur-3xl"
-      />
       <div className="relative">
         <p
           className="text-xs font-bold uppercase tracking-wider text-white/50"
@@ -310,8 +299,8 @@ function PriceBreakup({
         className="overflow-hidden"
       >
         <p className={row}>
-          <span className="text-mint">Coupon {offer?.code}</span>
-          <span className="font-semibold tabular-nums text-mint">
+          <span className="text-white">Coupon {offer?.code}</span>
+          <span className="font-semibold tabular-nums text-white">
             −{rupees(q.discount)}
           </span>
         </p>
@@ -354,7 +343,7 @@ export function StatusMark({
       initial={{ scale: 0, rotate: -40 }}
       animate={{ scale: 1, rotate: 0 }}
       transition={{ type: "spring", stiffness: 220, damping: 13 }}
-      className={`relative mx-auto grid h-24 w-24 place-items-center rounded-full ${bg} shadow-[0_20px_40px_-20px_rgb(43_45_51/0.5)]`}
+      className={`relative mx-auto grid h-24 w-24 place-items-center rounded-full ${bg} shadow-[0_20px_40px_-20px_rgb(60_44_42/0.5)]`}
     >
       {children}
     </motion.div>

@@ -25,6 +25,11 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // copied from liquidglass.onemorethink.dev and kept as they are
+    "src/components/liquid-glass/{dom-snapshot,engine,glass-adapt}.ts",
+    "src/components/liquid-glass/glass-{layer,surface,lens,tab-bar}.tsx",
+    "src/components/liquid-glass/glass-tab-bar-motion.ts",
+    "src/components/liquid-glass/controls/**",
   ]),
 ]);
 

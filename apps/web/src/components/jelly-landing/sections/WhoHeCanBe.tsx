@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent } from 'react';
-import { Goo } from '../components/Goo';
+import { ButtonGlass } from '../components/Goo';
 import { PARADE } from '../content/roles';
 import { useVariant } from '../content/variant';
 import { useJellico } from '../jellico/useJellico';
@@ -43,9 +43,9 @@ export function WhoHeCanBe() {
         </ul>
       </div>
       <div className="told">
-        <button className="arrow" aria-label="The one before" onClick={() => turn(-1)}><Goo dark /><svg viewBox="0 0 24 24"><path d="M14.5 6l-6 6 6 6" /></svg></button>
+        <button className="arrow" aria-label="The one before" onClick={() => turn(-1)}><ButtonGlass /><svg viewBox="0 0 24 24"><path d="M14.5 6l-6 6 6 6" /></svg></button>
         <p className="does" key={told.word} aria-live={auto && !used ? 'off' : 'polite'}>{line.before}<b>{line.name}</b>{line.after}</p>
-        <button className="arrow" aria-label="The next one" onClick={() => turn(1)}><Goo dark /><svg viewBox="0 0 24 24"><path d="M9.5 6l6 6-6 6" /></svg></button>
+        <button className="arrow" aria-label="The next one" onClick={() => turn(1)}><ButtonGlass /><svg viewBox="0 0 24 24"><path d="M9.5 6l6 6-6 6" /></svg></button>
       </div>
       {calm ? <p className="more"><Link href="/courses">See all courses</Link></p> : <p className="more">{broken ? (face ? 'Pick one' : 'Pick somebody') : face ? 'See more' : 'Swipe to swap'}, or <a href="#be" onClick={() => setTimeout(() => document.getElementById('role')?.focus({ preventScroll: true }), 900)}>type your own</a>.</p>}
     </section>

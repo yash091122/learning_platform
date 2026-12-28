@@ -14,6 +14,7 @@ import { Button, ButtonLink, Checkbox, EmptyState, Field, SeatsBar } from "../ki
 import { burstConfetti } from "../motion";
 import { Gateway } from "./gateway";
 import { OrderSummary, Steps, useNow } from "./shared";
+import { Glass } from "../glass";
 
 type Props = { course: Course; batch: Batch; tutor?: Tutor };
 
@@ -238,8 +239,9 @@ function Card({ n, title, sub, children }: { n: number; title: string; sub: stri
       initial={{ opacity: 0, y: 24 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ type: "spring", stiffness: 140, damping: 20, delay: 0.08 * n }}
-      className="rounded-card border-[1.5px] border-white bg-white/75 p-5 shadow-[0_18px_40px_-30px_rgb(43_45_51/0.4)] backdrop-blur sm:p-6"
+      className="wob relative rounded-card p-5 sm:p-6"
     >
+      <Glass most={32} />
       <header className="mb-5 flex items-center gap-3">
         <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-ink text-sm font-extrabold text-white">{n}</span>
         <div>
@@ -406,7 +408,8 @@ function BatchFull({ course, batch }: { course: Course; batch: Batch }) {
       {alts.length > 0 && (
         <ul className="mt-5 space-y-3">
           {alts.map((b) => (
-            <li key={b.id} className="flex flex-col gap-4 rounded-card border-[1.5px] border-white bg-white/80 p-5 sm:flex-row sm:items-center">
+            <li key={b.id} className="wob relative flex flex-col gap-4 rounded-card p-5 sm:flex-row sm:items-center">
+              <Glass most={32} />
               <div className="min-w-0 flex-1">
                 <p className="font-extrabold">
                   {dayPattern(b.days)} · {istTime(b.time)} IST

@@ -12,6 +12,7 @@ export default function DemoPage() {
   return (
     <>
       <PageHeader
+        art="clock"
         note="try before you buy"
         title="Free live demo classes"
         body="Join a real class with a real tutor. No card, no catch. Stay till the end and you get 15% off any course for 48 hours."

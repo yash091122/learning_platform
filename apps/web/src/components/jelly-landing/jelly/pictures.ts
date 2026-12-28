@@ -1,7 +1,7 @@
 // Puts the drawings of drawings.ts on the page: each is printed once for the page and once for a card that has turned red, and the
 // dots it falls into and comes together from are taken off the print. A little grain lies in its shadows.
 import { GL_PASTEL } from './flavours';
-import { drawing, type On } from './drawings';
+import { drawing, type Printed } from './drawings';
 
 const SIZE = 640, FEW = 160;
 /** How far a drawing reaches from the middle, where 1 is his size. */
@@ -21,22 +21,22 @@ void main(){
 }`;
 export const FS_PICTURE = `#version 300 es
 precision highp float;
-in vec2 vAt; out vec4 o; uniform sampler2D uPic, uPicRed; uniform float uOnRed; uniform vec3 uHow; // time, how much of it is there, how many grains lie side by side
+in vec2 vAt; out vec4 o; uniform sampler2D uPic, uPicRed; uniform float uOnRed, uClean; uniform vec3 uHow; // time, how much of it is there, how many grains lie side by side
 float hash(vec2 p){ vec3 q = fract(vec3(p.xyx) * .1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
 void main(){
   float chance = hash(floor(vAt * uHow.z)), edge = uHow.y * 1.1 - .05 - .3 * chance - .7 * (1. - vAt.y); if (uHow.y < 1. && edge < 0.) discard;
   vec4 c = mix(texture(uPic, vAt), texture(uPicRed, vAt), uOnRed);
-  // grain: dark towards the lower right, light towards the upper left, hardly any on what is white, and now and then a gleam that runs over it
+  // grain, where it is not on a card: dark towards the lower right, light towards the upper left, hardly any on what is white, and now and then a gleam that runs over it
   float slope = dot(vAt - .5, vec2(.75, .85)), run = slope - (mod(uHow.x * .35, 3.4) - 1.2);
-  float bright = min(c.g, c.b); c.rgb *= 1. - .26 * (1. - .8 * smoothstep(.55, .85, bright)) * step(chance, smoothstep(-.05, .6, slope) * .5); c.rgb += c.a * .14 * step(chance, smoothstep(.1, .6, -slope) * .5) + c.a * .16 * exp(-run * run * 60.);
+  float bright = min(c.g, c.b); float rough = 1. - uClean; c.rgb *= 1. - rough * .26 * (1. - .8 * smoothstep(.55, .85, bright)) * step(chance, smoothstep(-.05, .6, slope) * .5); c.rgb += rough * c.a * .14 * step(chance, smoothstep(.1, .6, -slope) * .5) + c.a * .16 * exp(-run * run * 60.);
   if (uHow.y < 1.) c.rgb = mix(c.rgb, ${GL_PASTEL} * c.a, 1. - smoothstep(0., .1, edge)); // where it is still closing it glows
   o = min(c, c.a);
 }`;
 
-type Print = Record<On, HTMLCanvasElement>;
+type Print = Record<Printed, HTMLCanvasElement>;
 export interface Picture { print: Print; dots: Float32Array }
 
-async function print(name: string, on: On) {
+async function print(name: string, on: Printed) {
   const img = new Image(); img.src = `data:image/svg+xml,${encodeURIComponent(drawing(name, on))}`; await img.decode();
   const c = document.createElement('canvas'); c.width = c.height = SIZE; c.getContext('2d')!.drawImage(img, 0, 0, SIZE, SIZE); return c;
 }

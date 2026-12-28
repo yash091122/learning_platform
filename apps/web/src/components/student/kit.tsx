@@ -2,12 +2,14 @@
 
 /* Small building blocks shared by the Part D student screens. */
 
+import { Liquid } from "../liquid-glass";
 import Link from "next/link";
 import { motion } from "motion/react";
 import { useId, type ReactNode } from "react";
 import type { Tone } from "@/lib/data";
 import { shortCourse } from "@/lib/student";
 import { ArrowLeft, BrainIcon, ChatIcon, CodeIcon, ExternalIcon, FileIcon, PlayIcon, SearchIcon, ServerIcon } from "../icons";
+import { Glass } from "../glass";
 import { AnimatedTitle } from "../motion";
 
 /* ───────── page header: big title, muted note, one action ───────── */
@@ -18,7 +20,7 @@ export function PageHead({ title, note, back, action, children }: { title: strin
         <Link
           href={back.href}
           className="group mb-4 inline-flex min-h-11 items-center gap-2 rounded-pill bg-white/70 py-1.5 pl-1.5 pr-4 text-sm font-bold text-ink/75 backdrop-blur transition-colors hover:bg-white hover:text-ink"
-        >
+        ><Liquid clear />
           <span className="grid h-8 w-8 place-items-center rounded-full bg-ink text-white transition-transform group-hover:-translate-x-0.5">
             <ArrowLeft width={16} height={16} />
           </span>
@@ -40,6 +42,16 @@ export function PageHead({ title, note, back, action, children }: { title: strin
           </motion.div>
         )}
       </div>
+      {children}
+    </header>
+  );
+}
+
+/** The large title of a list page; `children` stand at its right. */
+export function PageTitle({ children, text }: { children?: ReactNode; text: string }) {
+  return (
+    <header className="flex items-start justify-between gap-4 pt-2 lg:pt-6">
+      <AnimatedTitle key={text} as="h1" by="words" text={text} className="text-[clamp(2.5rem,1.4rem+4.4vw,4.75rem)] leading-[1.02]" />
       {children}
     </header>
   );
@@ -91,7 +103,8 @@ export function PillTabs<T extends string>({
 /* ───────── card surfaces ───────── */
 export function Panel({ children, className = "", as: As = "section", ...rest }: { children: ReactNode; className?: string; as?: "section" | "div" | "article"; "aria-labelledby"?: string; "aria-label"?: string }) {
   return (
-    <As className={`rounded-card border-[1.5px] border-white bg-white/75 p-5 shadow-[0_18px_40px_-32px_rgb(43_45_51/0.45)] backdrop-blur sm:p-6 ${className}`} {...rest}>
+    <As className={`wob relative p-5 sm:p-6 ${className}`} {...rest}>
+      <Glass most={32} />
       {children}
     </As>
   );

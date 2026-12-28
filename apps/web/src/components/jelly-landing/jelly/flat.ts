@@ -117,7 +117,7 @@ export class Flat {
       g.clip(); this.world(wall, next); g.restore();
     } else this.world(wall, next);
 
-    for (const b of s.bodies) if (!b.carded) { const [x, y, u] = s.see(b.at), r = b.scale * u * 1.75; g.drawImage(this.shade(b.flavour), x - r + b.scale * u * 0.16, y - r + b.scale * u * 0.3, 2 * r, 2 * r); }
+    for (const b of s.bodies) if (!b.carded) { const [x, y, u] = s.see(b.at), r = b.scale * u * 1.75; g.globalAlpha = b.born ** 3 * (1 - b.gone); g.drawImage(this.shade(b.flavour), x - r + b.scale * u * 0.16, y - r + b.scale * u * 0.3, 2 * r, 2 * r); g.globalAlpha = 1; }
     for (const n of s.strands) this.strand(n, s);
     const all = [...s.bodies.map((b) => ({ z: b.at[2], draw: () => this.body(b, s, dt) })), ...s.drops.map((d) => ({ z: d.pos[2], draw: () => this.drop(d, s) }))];
     for (const one of all.sort((a, b) => a.z - b.z)) one.draw();

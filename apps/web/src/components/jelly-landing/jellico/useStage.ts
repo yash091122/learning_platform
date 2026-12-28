@@ -2,7 +2,9 @@
 import gsap from 'gsap';
 import { useEffect, useRef, useState, type RefObject } from 'react';
 import { Stage } from '../jelly/engine';
+import { SHELF } from '../content/shelf';
 import { asked, boxOf, find, spotOf, still } from '../lib/dom';
+import { splash } from '../lib/splash';
 import { intro } from './intro';
 import { place } from './place';
 import type { Reel } from './reel';
@@ -12,6 +14,7 @@ import { useVariant } from '../content/variant';
 
 /** How much longer a change takes on the page than in the opening. 1 is as fast as the opening, 2 is half as fast. */
 const TEMPO = 1.3;
+const PHOTO = '/hero/orbit/student.webp';
 
 /** What can be done to him by hand. */
 export interface Hands {
@@ -35,7 +38,7 @@ export interface OnStage {
 }
 
 /** The windows in the course cards, as they lie on the screen just now. */
-const windows = () => [...document.querySelectorAll<HTMLElement>('.course')].map((card) => ({ box: boxOf(card)!, there: Number(card.style.opacity || 1), lit: card.matches(':hover, :focus-within') }));
+const windows = () => [...document.querySelectorAll<HTMLElement>('.course')].map((card, i) => ({ hue: SHELF[i].hue, box: boxOf(card)!, there: Number(card.style.opacity || 1), lit: card.matches(':hover, :focus-within') }));
 
 export function useStage(canvas: RefObject<HTMLCanvasElement | null>, hands: RefObject<Hands | null>, reel: Reel): OnStage {
   const stage = useRef<Stage | null>(null);
@@ -44,6 +47,7 @@ export function useStage(canvas: RefObject<HTMLCanvasElement | null>, hands: Ref
   const { calm, fur, dots, face, backdrop, grains } = useVariant();
 
   useEffect(() => {
+    reel.brainy = grains === 'day';
     let gone = false, placing = false, s: Stage | null = null, near = 'be', since = 0;
     const stop = new AbortController(), hurry = (e: KeyboardEvent) => { if (e.key === 'Escape') stop.abort(); };
     addEventListener('keydown', hurry); history.scrollRestoration = 'manual';
@@ -64,7 +68,8 @@ export function useStage(canvas: RefObject<HTMLCanvasElement | null>, hands: Ref
           frame: follow,
           tap: (id) => hands.current?.tap(id), pinch: (id) => hands.current?.pinch(id), returned: (id) => hands.current?.returned(id),
           broken: (e) => { console.error(e); setBroken(true); stop.abort(); },
-        }, fur ? 'fur' : dots ? 'dots' : 'jelly', face ? { src: '/hero/orbit/student.webp', paper: backdrop ? null : Number(new URLSearchParams(location.search).get('bg')), grains, word: grains ? GRAIN_LOOKS[grains].word : backdrop ? DEEP_WORD : WORD, where: () => boxOf(find('.bust')), thoughts: () => reel.clouds, windows } : undefined);
+        }, fur ? 'fur' : dots ? 'dots' : 'jelly', face ? { src: PHOTO, paper: backdrop ? null : Number(new URLSearchParams(location.search).get('bg')), grains, word: grains ? GRAIN_LOOKS[grains].word : backdrop ? DEEP_WORD : WORD, where: () => (splash.on ? null : boxOf(find('.bust'))), // behind the loading screen he waits with coming together
+           thoughts: () => reel.clouds, windows } : undefined);
         if (gone) return made.destroy();
         s = stage.current = made;
         if (straight) { placing = true; follow(); s.rest(); }
@@ -83,6 +88,7 @@ export function useStage(canvas: RefObject<HTMLCanvasElement | null>, hands: Ref
         const slowly = () => { if (s) s.tempo = TEMPO; };
         if (straight) slowly(); else gsap.delayedCall(1.5, slowly); // not before the page has arrived
       } catch (e) { console.error(e); setBroken(true); }
+      if (splash.on) { const photo = new Image(); photo.src = PHOTO; await photo.decode().catch(() => {}); if (!gone) splash.ready(); await splash.gone; }
       if (!gone) setOpen(true);
     })();
     return () => { gone = true; stop.abort(); removeEventListener('keydown', hurry); s?.destroy(); stage.current = null; };

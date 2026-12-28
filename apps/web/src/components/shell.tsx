@@ -3,12 +3,11 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { motion, useSpring, useTransform } from "motion/react";
-import { Fragment, useRef, useState, type ReactNode } from "react";
+import type { ReactNode } from "react";
 import {
   AwardIcon,
   BellIcon,
   BookIcon,
-  BoltIcon,
   BrandMark,
   CalendarIcon,
   ChartIcon,
@@ -18,35 +17,33 @@ import {
   GlobeIcon,
   HomeIcon,
   LockIcon,
-  LogoutIcon,
   MenuIcon,
   SettingsIcon,
   ShareIcon,
   ShieldIcon,
   SparkIcon,
   StarIcon,
-  TargetIcon,
   UploadIcon,
   UserIcon,
   UsersIcon,
   VideoIcon,
 } from "./icons";
 import { Avatar } from "./ui";
-import { Backdrop, Rocket } from "./illustrations";
+import { MeshBackdrop, Glass } from "./glass";
+import { GlassNav } from "./glass-nav";
 import { useHideOnScroll } from "./motion";
-import { gsap, useAnim } from "@/lib/gsap";
-import { student } from "@/lib/data";
+import { courses, student } from "@/lib/data";
 import { SessionExpired } from "./auth/session-expired";
-import { AppSearch, NotificationBell } from "./student/header-tools";
 import { useStaff } from "./admin/kit";
-import { refunds, applications, type Perm } from "@/lib/admin";
+import type { Perm } from "@/lib/admin";
+import { ME } from "@/lib/tutor";
 import { SESSION_KEY, type Session } from "@/lib/mock-auth";
 import { BRAND } from "@/lib/site";
 import { useStored } from "@/lib/use-now";
 import { AccessDenied, MaintenanceGate } from "./system";
 import { InstallPrompt } from "./install-prompt";
 
-/* Mobile bottom bar: max 5 tabs. Desktop sidebar: the full student menu. */
+/* Mobile bottom bar: max 5 tabs. Desktop: a slim rail (Rail) of 5, whose face opens the hub with every other page. */
 const TABS = [
   { href: "/dashboard", label: "Home", Icon: HomeIcon },
   { href: "/dashboard/courses", label: "Courses", Icon: BookIcon },
@@ -56,15 +53,10 @@ const TABS = [
 ] as const;
 const SIDE = [
   { href: "/dashboard", label: "Home", Icon: HomeIcon },
-  { href: "/dashboard/courses", label: "My courses", Icon: BookIcon },
+  { href: "/dashboard/courses", label: "Courses", Icon: BookIcon },
   { href: "/dashboard/schedule", label: "Schedule", Icon: CalendarIcon },
-  { href: "/dashboard/recordings", label: "Recordings", Icon: VideoIcon },
   { href: "/dashboard/tests", label: "Tests", Icon: ChecklistIcon },
-  { href: "/dashboard/progress", label: "Progress", Icon: ChartIcon },
   { href: "/dashboard/doubts", label: "Doubts", Icon: ChatIcon },
-  { href: "/dashboard/certificates", label: "Certificates", Icon: AwardIcon },
-  { href: "/dashboard/payments", label: "Payments", Icon: FileIcon },
-  { href: "/dashboard/settings", label: "Settings", Icon: SettingsIcon },
 ] as const;
 
 /* Tutor app: same shell, its own menu */
@@ -77,13 +69,10 @@ const T_TABS = [
 ] as const;
 const T_SIDE = [
   { href: "/tutor", label: "Today", Icon: HomeIcon },
-  { href: "/tutor/courses", label: "My courses", Icon: BookIcon },
   { href: "/tutor/batches", label: "Batches", Icon: UsersIcon },
-  { href: "/tutor/assignments", label: "Assignments", Icon: ChecklistIcon },
-  { href: "/tutor/tests", label: "Tests", Icon: TargetIcon },
+  { href: "/tutor/courses", label: "Courses", Icon: BookIcon },
+  { href: "/tutor/assignments", label: "Grading", Icon: ChecklistIcon },
   { href: "/tutor/doubts", label: "Doubts", Icon: ChatIcon },
-  { href: "/tutor/earnings", label: "Earnings", Icon: ChartIcon },
-  { href: "/tutor/settings", label: "Settings", Icon: SettingsIcon },
 ] as const;
 const T_TAB_ALIAS: [string, string][] = [
   ["/tutor/sessions", "/tutor/batches"],
@@ -94,12 +83,12 @@ const T_TAB_ALIAS: [string, string][] = [
 const T_SIDE_ALIAS: [string, string][] = [
   ["/tutor/sessions", "/tutor/batches"],
   ["/tutor/live", "/tutor/batches"],
-  ["/tutor/menu", "/tutor/settings"],
+  ["/tutor/tests", "/tutor/assignments"],
 ];
 
-/* Admin: grouped sidebar; each item needs a permission, so a support agent sees fewer */
+/* Admin: each item needs a permission, so a support agent sees fewer */
 const A_TABS = [
-  { href: "/admin", label: "Dashboard", Icon: HomeIcon, perm: "dashboard" },
+  { href: "/admin", label: "Home", Icon: HomeIcon, perm: "dashboard" },
   { href: "/admin/live", label: "Live", Icon: VideoIcon, perm: "live" },
   { href: "/admin/users", label: "Users", Icon: UsersIcon, perm: "users" },
   {
@@ -110,6 +99,14 @@ const A_TABS = [
   },
   { href: "/admin/menu", label: "Menu", Icon: MenuIcon },
 ] as const;
+const A_RAIL = [
+  { href: "/admin", label: "Home", Icon: HomeIcon, perm: "dashboard" },
+  { href: "/admin/live", label: "Live", Icon: VideoIcon, perm: "live" },
+  { href: "/admin/users", label: "Users", Icon: UsersIcon, perm: "users" },
+  { href: "/admin/payments", label: "Payments", Icon: FileIcon, perm: "payments" },
+  { href: "/admin/support", label: "Support", Icon: ChatIcon, perm: "support" },
+] as const;
+/* every screen, for the menu page */
 export const A_SIDE: readonly Item[] = [
   {
     href: "/admin",
@@ -277,12 +274,12 @@ const TAB_ALIAS: [string, string][] = [
   ["/dashboard/", "/dashboard/profile"],
 ];
 const SIDE_ALIAS: [string, string][] = [
+  ["/dashboard/recordings", "/dashboard/courses"],
   ["/dashboard/materials", "/dashboard/courses"],
   ["/dashboard/assignments", "/dashboard/courses"],
   ["/dashboard/live", "/dashboard/schedule"],
   ["/dashboard/interview", "/dashboard/doubts"],
   ["/dashboard/resume", "/dashboard/doubts"],
-  ["/dashboard/", "/dashboard/settings"],
 ];
 
 type Role = "student" | "tutor" | "admin";
@@ -304,9 +301,9 @@ const NAV: Record<Role, Nav> = {
   admin: {
     home: "/admin",
     tabs: A_TABS,
-    side: A_SIDE,
+    side: A_RAIL,
     tabAlias: A_TAB_ALIAS,
-    sideAlias: [["/admin/menu", "/admin"]],
+    sideAlias: [["/admin/refunds", "/admin/payments"]],
   },
 };
 
@@ -350,9 +347,11 @@ export function AppShell({
   if (ready && session && session.role !== role)
     return <AccessDenied area={role} signedInAs={session} />;
   const shell = (
+    /* clipped at the edges of the screen, not of the 1440px: a course's red shape runs out to them */
+    <div className="overflow-x-clip">
     <div className="relative mx-auto flex min-h-dvh w-full max-w-[1440px]">
-      <Backdrop />
-      <Sidebar nav={nav} role={role} />
+      <MeshBackdrop />
+      <Rail nav={nav} role={role} />
       <main className="min-w-0 flex-1 px-4 pb-32 pt-5 sm:px-6 lg:px-10 lg:pb-12 lg:pt-8">
         <div className="mx-auto w-full max-w-[1200px]">{children}</div>
       </main>
@@ -360,236 +359,65 @@ export function AppShell({
       <SessionExpired />
       {role === "student" && <InstallPrompt />}
     </div>
+    </div>
   );
   return role === "admin" ? shell : <MaintenanceGate>{shell}</MaintenanceGate>;
 }
 
-function Logo({ href }: { href: string }) {
-  return (
-    <Link href={href} className="group flex items-center gap-2.5 rounded-2xl">
-      <motion.span
-        className="block h-11 w-11"
-        whileHover={{ rotate: [0, -12, 12, 0], scale: 1.08 }}
-        transition={{ duration: 0.5 }}
-      >
-        <BrandMark className="h-full w-full" />
-      </motion.span>
-      <span className="text-xl font-extrabold tracking-tight">
-        {BRAND}
-      </span>
-    </Link>
-  );
-}
+/* The desktop menu: five icons, and a face that opens the page with everything else (a student's in a ring of their progress). */
+const started = courses.filter((c) => c.status !== "upcoming");
+const DONE = started.reduce((n, c) => n + c.lessonsDone, 0) / started.reduce((n, c) => n + c.lessonsTotal, 0);
 
-function Sidebar({ nav, role }: { nav: Nav; role: Role }) {
+function Rail({ nav, role }: { nav: Nav; role: Role }) {
+  const staff = useStaff();
+  const more = {
+    student: { href: "/dashboard/profile", seed: student.avatarSeed, label: `Profile and more, ${Math.round(DONE * 100)}% of your lessons done` },
+    tutor: { href: "/tutor/menu", seed: ME.avatarSeed, label: "Profile and more" },
+    admin: { href: "/admin/menu", seed: staff.seed, label: "All pages" },
+  }[role];
   const active = useActiveIndex(nav.side, nav.sideAlias, nav.home);
-  const [hovered, setHovered] = useState<number | null>(null);
-  const ref = useRef<HTMLElement>(null);
-
-  // GSAP: sidebar items cascade in on first load
-  useAnim(ref, (el) => {
-    gsap.set(el, { autoAlpha: 1 });
-    gsap.from(el.querySelectorAll("[data-side]"), {
-      x: -40,
-      autoAlpha: 0,
-      stagger: 0.07,
-      duration: 0.9,
-      ease: "expo.out",
-      delay: 0.1,
-    });
-  });
-
   return (
-    <aside
-      ref={ref}
-      data-anim
-      className="no-scrollbar sticky top-0 hidden h-dvh w-[264px] shrink-0 flex-col gap-6 overflow-y-auto p-6 lg:flex"
+    <motion.aside
+      initial={{ x: -120 }}
+      animate={{ x: 0 }}
+      transition={{ type: "spring", stiffness: 130, damping: 20 }}
+      className="wob sticky top-3 z-10 my-3 ml-3 hidden h-[calc(100dvh-1.5rem)] w-[100px] shrink-0 lg:block"
     >
-      <span
-        aria-hidden
-        className="pointer-events-none absolute inset-y-6 right-0 w-px bg-gradient-to-b from-transparent via-line to-transparent"
-      />
-      <div data-side>
-        <Logo href={nav.home} />
-      </div>
-      <nav
-        aria-label="Main"
-        className="flex flex-col gap-1"
-        onMouseLeave={() => setHovered(null)}
-      >
-        {nav.side.map(({ href, label, Icon, group }, i) => {
-          const on = i === active;
-          return (
-            <Fragment key={href}>
-              {group && group !== nav.side[i - 1]?.group && (
-                <p
-                  data-side
-                  className="mt-3 px-5 pb-1 text-[11px] font-bold uppercase tracking-wider text-muted first:mt-0"
-                >
-                  {group}
-                </p>
-              )}
-              <Link
-                data-side
-                href={href}
-                aria-current={on ? "page" : undefined}
-                onMouseEnter={() => setHovered(i)}
-                className={`relative flex h-11 shrink-0 items-center gap-3.5 rounded-pill px-5 text-[15px] font-semibold transition-colors duration-300 ${
-                  on ? "text-white" : "text-ink/70 hover:text-ink"
-                }`}
-              >
-                {hovered === i && !on && (
-                  <motion.span
-                    layoutId="side-hover"
-                    className="absolute inset-0 rounded-pill bg-white/70 shadow-soft"
-                    transition={navSpring}
-                  />
-                )}
-                {on && (
-                  <motion.span
-                    layoutId="side-active"
-                    className="absolute inset-0 rounded-pill bg-ink shadow-lift"
-                    transition={navSpring}
-                  />
-                )}
-                <motion.span
-                  className={`relative ${on ? "text-brand" : ""}`}
-                  animate={
-                    hovered === i
-                      ? { rotate: [0, -14, 10, 0], scale: 1.12 }
-                      : { rotate: 0, scale: 1 }
-                  }
-                  transition={{ duration: 0.45 }}
-                >
-                  <Icon width={20} height={20} />
-                </motion.span>
-                <span className="relative">{label}</span>
+      <Glass tone="liquid" most={34} />
+      <div className="no-scrollbar flex h-full flex-col items-center justify-between gap-4 overflow-y-auto py-5">
+        <Link href={nav.home} aria-label={`${BRAND} home`} className="rounded-2xl">
+          <motion.span className="block h-11 w-11" whileHover={{ rotate: [0, -12, 12, 0], scale: 1.08 }} transition={{ duration: 0.5 }}>
+            <BrandMark className="h-full w-full" />
+          </motion.span>
+        </Link>
+        <nav aria-label="Main" className="flex flex-col gap-2">
+          {nav.side.map(({ href, label, Icon }, i) => {
+            const on = i === active;
+            return (
+              <Link key={href} href={href} aria-current={on ? "page" : undefined} className={`group flex w-20 flex-col items-center gap-1 rounded-2xl py-1 text-xs font-semibold transition-colors ${on ? "text-ink" : "text-muted hover:text-ink"}`}>
+                <span className={`relative grid h-11 w-14 place-items-center transition-colors duration-300 ${on ? "text-white" : ""}`}>
+                  {on && <motion.span layoutId="rail" transition={navSpring} className="absolute inset-0 rounded-[18px] bg-press" />}
+                  <Icon width={22} height={22} className="relative transition-transform duration-500 ease-spring group-hover:-translate-y-0.5 group-hover:scale-110" />
+                </span>
+                {label}
               </Link>
-            </Fragment>
-          );
-        })}
-      </nav>
-
-      {role === "student" ? (
-        <AiCard />
-      ) : role === "tutor" ? (
-        <TutorCard />
-      ) : (
-        <AdminCard />
-      )}
-      <Link
-        href="/login"
-        prefetch={false}
-        data-side
-        className="flex min-h-11 shrink-0 items-center gap-3 rounded-pill px-5 font-semibold text-muted transition-colors hover:text-danger"
-      >
-        <LogoutIcon /> Log out
-      </Link>
-    </aside>
-  );
-}
-
-function AiCard() {
-  return (
-    <motion.div
-      data-side
-      className="glow-border group relative mt-auto shrink-0 overflow-hidden rounded-card border-[1.5px] border-violet-deep bg-violet p-5 text-white shadow-[0_20px_40px_-18px_rgb(92_96_196/0.7)]"
-      whileHover={{ y: -4 }}
-    >
-      <motion.span
-        className="absolute -right-4 -top-3 w-24"
-        animate={{ y: [0, -8, 0], rotate: [0, 4, 0] }}
-        transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }}
-      >
-        <Rocket className="w-full transition-transform duration-700 ease-(--ease-spring) group-hover:-translate-y-4 group-hover:translate-x-4" />
-      </motion.span>
-      <p className="relative w-2/3 text-lg font-extrabold leading-tight">
-        Ask the AI doubt solver
-      </p>
-      <p className="relative mt-1 text-sm text-white/85">
-        12 of 20 questions left today
-      </p>
-      <motion.span
-        className="relative mt-4 inline-block"
-        whileHover={{ scale: 1.06 }}
-        whileTap={{ scale: 0.94 }}
-      >
-        <Link
-          href="/dashboard/doubts"
-          className="shine inline-flex min-h-11 items-center rounded-pill bg-white px-5 text-sm font-bold text-ink"
-        >
-          Ask a doubt
+            );
+          })}
+        </nav>
+        <Link href={more.href} aria-label={more.label} aria-current={active < 0 ? "page" : undefined} className="group flex w-20 flex-col items-center gap-1 rounded-2xl py-1 text-xs font-semibold text-muted transition-colors hover:text-ink aria-[current]:text-ink">
+          <span className="relative grid h-14 w-14 place-items-center">
+            <svg aria-hidden viewBox="0 0 56 56" className="absolute inset-0 -rotate-90 fill-none" strokeWidth="3.5">
+              <circle cx="28" cy="28" r="26" className="stroke-line" />
+              {role === "student" && <motion.circle cx="28" cy="28" r="26" strokeLinecap="round" className="stroke-brand" initial={{ pathLength: 0 }} animate={{ pathLength: DONE }} transition={{ type: "spring", stiffness: 40, damping: 14, delay: 0.5 }} />}
+            </svg>
+            <span className="transition-transform duration-500 ease-spring group-hover:scale-110">
+              <Avatar seed={more.seed} size={42} ring={false} />
+            </span>
+          </span>
+          More
         </Link>
-      </motion.span>
-    </motion.div>
-  );
-}
-
-function TutorCard() {
-  return (
-    <motion.div
-      data-side
-      className="relative mt-auto shrink-0 overflow-hidden rounded-card bg-ink p-5 text-white shadow-lift"
-      whileHover={{ y: -4 }}
-    >
-      <span
-        aria-hidden
-        className="absolute -right-10 -top-10 h-32 w-32 rounded-full bg-brand/30 blur-2xl"
-      />
-      <p className="relative text-lg font-extrabold leading-tight">
-        Start a new batch
-      </p>
-      <p className="relative mt-1 text-sm text-white/70">
-        Jan alternate-day batch needs 8 more students
-      </p>
-      <motion.span
-        className="relative mt-4 inline-block"
-        whileHover={{ scale: 1.06 }}
-        whileTap={{ scale: 0.94 }}
-      >
-        <Link
-          href="/tutor/batches/new"
-          className="shine inline-flex min-h-11 items-center rounded-pill bg-brand px-5 text-sm font-bold text-ink"
-        >
-          Create batch
-        </Link>
-      </motion.span>
-    </motion.div>
-  );
-}
-
-function AdminCard() {
-  const waiting = refunds.filter((r) => r.status === "waiting").length;
-  const apps = applications.filter((a) => a.status === "new").length;
-  return (
-    <motion.div
-      data-side
-      className="relative mt-auto shrink-0 overflow-hidden rounded-card bg-ink p-5 text-white shadow-lift"
-      whileHover={{ y: -4 }}
-    >
-      <span
-        aria-hidden
-        className="absolute -right-10 -top-10 h-32 w-32 rounded-full bg-violet/40 blur-2xl"
-      />
-      <p className="relative text-lg font-extrabold leading-tight">
-        Needs you today
-      </p>
-      <p className="relative mt-1 text-sm text-white/70">
-        {waiting} refunds waiting · {apps} new tutor applications
-      </p>
-      <motion.span
-        className="relative mt-4 inline-block"
-        whileHover={{ scale: 1.06 }}
-        whileTap={{ scale: 0.94 }}
-      >
-        <Link
-          href="/admin/refunds"
-          className="shine inline-flex min-h-11 items-center rounded-pill bg-brand px-5 text-sm font-bold text-ink"
-        >
-          Review refunds
-        </Link>
-      </motion.span>
-    </motion.div>
+      </div>
+    </motion.aside>
   );
 }
 
@@ -611,167 +439,10 @@ function BottomNav({ nav }: { nav: Nav }) {
         initial={{ y: 120 }}
         animate={{ y: 0 }}
         transition={{ type: "spring", stiffness: 160, damping: 20, delay: 0.3 }}
-        className="relative mx-auto flex h-[76px] max-w-[460px] items-center rounded-pill bg-ink/95 p-2 shadow-[0_18px_40px_-10px_rgba(43,45,51,0.5)] backdrop-blur-xl"
+        className="flex justify-center"
       >
-        {nav.tabs.map(({ href, label, Icon }, i) => {
-          const on = i === active;
-          return (
-            <Link
-              key={href}
-              href={href}
-              aria-label={label}
-              aria-current={on ? "page" : undefined}
-              className="relative z-10 grid h-full flex-1 place-items-center rounded-full"
-            >
-              {on && (
-                <motion.span
-                  layoutId="nav-circle"
-                  className="absolute h-[60px] w-[60px] rounded-full bg-black shadow-[0_0_0_1px_rgb(255_255_255/0.06),0_0_24px_rgb(142_146_232/0.5)]"
-                  transition={{ type: "spring", stiffness: 380, damping: 26 }}
-                />
-              )}
-              <motion.span
-                className={`relative ${on ? "text-violet" : "text-white/55"}`}
-                animate={on ? { y: -3, scale: 1.15 } : { y: 0, scale: 1 }}
-                whileTap={{ scale: 0.75 }}
-                transition={{ type: "spring", stiffness: 500, damping: 18 }}
-              >
-                <Icon width={24} height={24} />
-              </motion.span>
-              {on && (
-                <motion.span
-                  layoutId="nav-dot"
-                  aria-hidden
-                  className="absolute bottom-[15px] h-1 w-1 rounded-full bg-brand"
-                  transition={{ type: "spring", stiffness: 380, damping: 26 }}
-                />
-              )}
-            </Link>
-          );
-        })}
+        <GlassNav tabs={nav.tabs} active={active} />
       </motion.div>
     </motion.nav>
-  );
-}
-
-/* Greeting header used on Home and Progress */
-const RING_R = 33;
-const RING_LEN = 2 * Math.PI * RING_R;
-
-export function Greeting() {
-  const ref = useRef<HTMLElement>(null);
-  useAnim(ref, (el) => {
-    gsap.set(el, { autoAlpha: 1 });
-    gsap
-      .timeline({ defaults: { ease: "expo.out" } })
-      .from(el.querySelector("[data-g='avatar']"), {
-        scale: 0,
-        rotate: -90,
-        duration: 1.1,
-        ease: "back.out(1.8)",
-      })
-      .from(
-        el.querySelectorAll("[data-g='text']"),
-        { x: -24, autoAlpha: 0, stagger: 0.1, duration: 0.9 },
-        "-=0.8",
-      )
-      .from(
-        el.querySelector("[data-g='bell']"),
-        { scale: 0, rotate: 45, duration: 0.8, ease: "back.out(2)" },
-        "-=0.7",
-      );
-  });
-
-  return (
-    <header
-      ref={ref}
-      data-anim
-      className="flex items-center justify-between gap-3"
-    >
-      <div className="flex min-w-0 items-center gap-3.5">
-        <Link
-          href="/dashboard/profile"
-          aria-label="Open profile"
-          className="shrink-0 rounded-full"
-        >
-          <motion.span
-            data-g="avatar"
-            className="relative grid h-[72px] w-[72px] shrink-0 place-items-center"
-            whileHover={{ scale: 1.08, rotate: -6 }}
-          >
-            {/* progress ring fills to the student's progress */}
-            <svg
-              aria-hidden
-              viewBox="0 0 72 72"
-              className="absolute inset-0 -rotate-90"
-            >
-              <circle
-                cx="36"
-                cy="36"
-                r={RING_R}
-                fill="none"
-                stroke="var(--color-violet-soft)"
-                strokeWidth="5"
-              />
-              <circle
-                cx="36"
-                cy="36"
-                r={RING_R}
-                fill="none"
-                stroke="url(#ring-grad)"
-                strokeWidth="5"
-                strokeLinecap="round"
-                className="ring-progress"
-                style={{
-                  ["--len" as string]: RING_LEN,
-                  ["--to" as string]: RING_LEN * (1 - student.progress / 100),
-                }}
-              />
-              <defs>
-                <linearGradient id="ring-grad" x1="0" x2="1" y1="0" y2="1">
-                  <stop offset="0" stopColor="var(--color-violet)" />
-                  <stop offset="1" stopColor="var(--color-brand)" />
-                </linearGradient>
-              </defs>
-            </svg>
-            <Avatar
-              seed={student.avatarSeed}
-              size={54}
-              ring={false}
-              label={`${student.name}'s avatar`}
-            />
-          </motion.span>
-        </Link>
-        <div className="min-w-0">
-          <h1
-            data-g="text"
-            className="truncate text-2xl font-extrabold tracking-tight sm:text-[1.75rem]"
-          >
-            Hello, <span className="text-gradient">{student.name}</span>{" "}
-            <span className="animate-wave" aria-hidden>
-              👋
-            </span>
-          </h1>
-          <p
-            data-g="text"
-            className="flex items-center gap-1.5 text-[15px] text-ink/80"
-          >
-            <BoltIcon
-              width={16}
-              height={16}
-              className="animate-twinkle text-violet"
-            />
-            Progress: <span className="font-bold">{student.progress}%</span>
-          </p>
-        </div>
-      </div>
-      <div
-        data-g="bell"
-        className="flex shrink-0 items-center gap-1.5 sm:gap-2"
-      >
-        <AppSearch />
-        <NotificationBell />
-      </div>
-    </header>
   );
 }

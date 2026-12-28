@@ -13,7 +13,7 @@
 .jl.glass .goo .s1 { stop-color: #fff; stop-opacity: .05; }
 .jl.glass .goo .s2 { stop-color: #fff; stop-opacity: .5; }
 .jl.glass .goo .rim { stroke: #fff; stroke-width: 3; opacity: .95; }
-.jl.glass .goo .rim.wide { stroke: var(--jelly); stroke-width: 16; opacity: .2; filter: blur(4px); }
+.jl.glass .goo .rim.wide { stroke: var(--jelly); stroke-width: 16; opacity: .06; filter: blur(4px); }
 .jl.glass .goo .glint { stroke-width: 3.5; opacity: .95; filter: blur(.4px); }
 .jl.glass .goo .glow { stroke: #fff; stroke-width: 5; opacity: .55; filter: blur(1.5px); }
 
@@ -72,7 +72,7 @@ html.jl-on.red .jl.dots :is(.nav, .ask, .knobs button) > .pane { background: lin
 @media (hover: hover) { .jl .thoughts button:hover span { scale: 1.12; } }
 @media (max-width: 760px) { .jl .thoughts button:not([aria-current]) span { opacity: 0; } .jl .thoughts [aria-current] span { font-size: 15px; line-height: 29px; padding: 0 13px; } }
 
-/* The courses: small posters. The red and the icon are on the canvas (jelly/window.ts); the card is a rim of glass round them, with the words on top. */
+/* The courses: small posters. The colour (--hue-*, lib/course-hue.ts) and the icon are on the canvas (jelly/window.ts); the card is a rim of glass round them, with the words on top. */
 .jl .courses { padding: 104px var(--pad) 6svh; display: grid; justify-items: center; grid-template-columns: minmax(0, 1fr); }
 .jl .courses > ul { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px; width: min(1120px, 100%); margin: clamp(24px, 4svh, 44px) 0 32px; }
 .jl .course { position: relative; isolation: isolate; display: flex; flex-direction: column; gap: 6px; height: 336px; padding: 26px 26px 18px; pointer-events: auto; font-size: 16px; line-height: 1.4; transition: translate .7s var(--boing); }
@@ -80,24 +80,25 @@ html.jl-on.red .jl.dots :is(.nav, .ask, .knobs button) > .pane { background: lin
 .jl .course > .pane { -webkit-backdrop-filter: none; backdrop-filter: none; background: none; }
 .jl .course > .pane::before { content: ''; position: absolute; inset: 28px; border-radius: 30px; box-shadow: 0 0 0 100vmax #fff, inset 0 0 0 1px rgb(26 5 9 / .06); }
 .jl .course > .goo .flesh { opacity: 0; }
+.jl .course > .goo .rim.wide { stroke: var(--hue-main); }
 .jl .course h3 { font-size: 23px; line-height: 1.12; }
 .jl .course h3 a { text-decoration: none; }
 .jl .course h3 a::after { content: ''; position: absolute; inset: 0; z-index: 1; border-radius: 38px; }
 .jl .course h3 a:focus-visible { outline: 0; }
 .jl .course h3 a:focus-visible::after { outline: 3px solid var(--ink); outline-offset: 4px; }
-.jl .course .left { align-self: flex-start; margin-top: 4px; padding: 0 12px; border-radius: 15px; font-weight: 600; font-size: 14px; line-height: 30px; background: #fff; box-shadow: inset 0 0 0 1px rgb(26 5 9 / .1); }
+.jl .course .left { align-self: flex-start; margin-top: 4px; padding: 0 12px; border-radius: 15px; font-weight: 600; font-size: 14px; line-height: 30px; color: var(--hue-deep); background: #fff; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--hue-deep) 22%, transparent); }
 .jl .course .spot { position: absolute; inset: 94px 22px 97px 44%; transition: inset .7s var(--boing); }
 /* the price and the button, in a bar like the one at the top of the page */
-.jl .course .deal { display: flex; align-items: center; justify-content: space-between; gap: 12px; height: 60px; margin: auto -8px 0; padding: 0 6px 0 20px; border-radius: 30px; background: #fff; box-shadow: 0 6px 16px color-mix(in srgb, var(--jelly) 9%, transparent), inset 0 0 0 1px rgb(26 5 9 / .07), inset 0 -8px 14px color-mix(in srgb, var(--jelly) 8%, transparent); }
+.jl .course .deal { display: flex; align-items: center; justify-content: space-between; gap: 12px; height: 60px; margin: auto -8px 0; padding: 0 6px 0 20px; border-radius: 30px; background: #fff; box-shadow: 0 6px 16px color-mix(in srgb, var(--hue-deep) 9%, transparent), inset 0 0 0 1px rgb(26 5 9 / .07), inset 0 -8px 14px color-mix(in srgb, var(--hue-deep) 8%, transparent); }
 .jl .course .deal b { font: 700 26px/1.1 var(--fat); }
 .jl .course .deal s { font-size: 15px; opacity: .75; }
 /* the button opens up and says what it does when somebody points at the card */
 .jl .course .go { position: relative; isolation: isolate; flex: none; display: flex; align-items: center; justify-content: flex-end; width: 48px; height: 48px; padding-right: 12px; border-radius: 24px; transition: width .7s var(--boing); }
 .jl .course .go em { position: absolute; right: 42px; font: 700 17px/1 var(--fat); opacity: 0; translate: 10px 0; transition: opacity .15s, translate .5s var(--boing); }
 .jl .course .go svg:not(.goo) { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2.8; stroke-linecap: round; stroke-linejoin: round; }
-/* the red floods the card when somebody points at it, and the words turn white */
+/* the colour floods the card when somebody points at it, and the words turn with it */
 .jl .course :is(h3, .when) { transition: color .3s; }
-.jl .course:is(:hover, :focus-within) :is(h3, .when) { color: #fff; }
+.jl .course:is(:hover, :focus-within) :is(h3, .when) { color: var(--hue-over); }
 .jl .courses .all { padding: 0 34px; min-height: 60px; }
 .jl .course:focus-within .go { width: 102px; }
 .jl .course:focus-within .go em { opacity: 1; translate: 0 0; }
@@ -150,3 +151,7 @@ html.jl-on.red .jl.dots :is(.nav, .ask, .knobs button) > .pane { background: lin
 .jl.night .course > .pane::before { box-shadow: 0 0 0 100vmax #211517, inset 0 0 0 1px var(--edge); }
 .jl.night .course :is(.left, .deal) { background: rgb(20 12 13 / .86); box-shadow: inset 0 0 0 1px var(--edge); }
 @media (prefers-reduced-transparency: reduce) { .jl.night .pane:not(.tinted) { background: #1c1113; } }
+/* the things you press are the glass of components/liquid-glass, painted in their own background */
+.jl.glass [data-glass-host] { background-color: rgb(255 255 255 / .85); }
+.jl.glass.face [data-glass-host]:has(> .red) { background-color: var(--color-brand); color: #fff; }
+.jl.glass .knobs button[data-glass-host]:hover { transform: none; }

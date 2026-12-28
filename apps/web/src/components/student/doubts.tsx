@@ -1,305 +1,35 @@
 "use client";
 
-/* S-15 Doubts. The AI answers come from the API (Claude, server side, grounded in the course
-   notes, with per-user daily limits). Here answers are canned and streamed to show the UX. */
+/* S-15 Doubts: the AI (./doubt-ai) and the tutor. */
 
-import Link from "next/link";
+import { Liquid } from "../liquid-glass";
 import { AnimatePresence, motion } from "motion/react";
-import { useEffect, useRef, useState, type FormEvent } from "react";
-import { ongoingCourses, student } from "@/lib/data";
-import { AI_DAILY_LIMIT, courseTone, shortCourse, threads as seedThreads, type Thread } from "@/lib/student";
+import { useState, type FormEvent } from "react";
+import { ongoingCourses } from "@/lib/data";
+import { courseTone, shortCourse, threads as seedThreads, type Thread } from "@/lib/student";
 import { useStored } from "@/lib/use-now";
-import { ArrowRight, BrainIcon, ChatIcon, CheckIcon, CloseIcon, SparkIcon, TargetIcon, UploadIcon } from "../icons";
+import { ChatIcon, CheckIcon } from "../icons";
 import { Button, EmptyState, Field, SelectField, TextArea, useToast } from "../kit";
 import { Avatar } from "../ui";
-import { Chip, CourseTag, Panel, PillTabs } from "./kit";
+import { Chip, CourseTag, PageHead, Panel, PillTabs } from "./kit";
 import { Uploader, uploadsDone, type UpFile } from "./uploader";
+import { Glass } from "../glass";
+import { DoubtAi } from "./doubt-ai";
 
-const TABS = ["AI doubt solver", "Ask the tutor"] as const;
-type Tab = (typeof TABS)[number];
+const TABS = ["Ask AI", "Ask the tutor"] as const;
 
 export function Doubts() {
-  const [tab, setTab] = useState<Tab>("AI doubt solver");
-  const [escalated, setEscalated] = useState("");
+  /** What the AI could not settle; null while the AI is open. */
+  const [forTutor, setForTutor] = useState<string | null>(null);
+  if (forTutor === null) return <DoubtAi onTutor={setForTutor} />;
   return (
-    <div>
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <PillTabs tabs={TABS} value={tab} onChange={setTab} label="Doubts" />
-        <div className="flex gap-2">
-          <Link href="/dashboard/interview" className="inline-flex min-h-11 items-center gap-2 rounded-pill bg-white/70 px-4 text-sm font-bold hover:bg-white">
-            <TargetIcon width={16} height={16} /> Mock interview
-          </Link>
-          <Link href="/dashboard/resume" className="inline-flex min-h-11 items-center gap-2 rounded-pill bg-white/70 px-4 text-sm font-bold hover:bg-white">
-            <SparkIcon width={16} height={16} /> Resume review
-          </Link>
-        </div>
+    <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3 }}>
+      <PageHead title="Doubts" note="Your tutors usually reply within a day" />
+      <PillTabs tabs={TABS} value="Ask the tutor" onChange={(t) => t === "Ask AI" && setForTutor(null)} label="Who to ask" />
+      <div className="mt-5">
+        <TutorDoubts prefill={forTutor} />
       </div>
-      <AnimatePresence mode="wait">
-        <motion.div key={tab} initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }} transition={{ duration: 0.25 }} className="mt-5">
-          {tab === "AI doubt solver" ? (
-            <AiChat
-              onEscalate={(q) => {
-                setEscalated(q);
-                setTab("Ask the tutor");
-              }}
-            />
-          ) : (
-            <TutorDoubts prefill={escalated} />
-          )}
-        </motion.div>
-      </AnimatePresence>
-    </div>
-  );
-}
-
-/* ═════════ AI tab ═════════ */
-type Msg = { id: number; role: "me" | "ai"; text: string; code?: string; source?: string; image?: string; vote?: "up" | "down"; refused?: boolean };
-
-const OFF_TOPIC = /\b(movie|cricket|ipl|politic|election|weather|joke|song|girlfriend|boyfriend|bitcoin|crypto|write my|do my homework|essay)\b/i;
-function answerFor(q: string, courseId: string): Omit<Msg, "id" | "role"> {
-  const s = q.toLowerCase();
-  if (OFF_TOPIC.test(s)) return { text: "I can only help with your course topics, like DSA, aptitude, system design and interviews. Try asking about something from your classes.", refused: true };
-  if (/lca|ancestor/.test(s))
-    return {
-      text: "The lowest common ancestor is the deepest node that has both p and q below it. Walk down from the root. If both nodes are on the left, go left; if both are on the right, go right. The first node where they split is the answer. In a plain binary tree, recurse into both sides and return the node where both sides found something.",
-      code: "TreeNode* lca(TreeNode* root, TreeNode* p, TreeNode* q) {\n  if (!root || root == p || root == q) return root;\n  auto l = lca(root->left, p, q);\n  auto r = lca(root->right, p, q);\n  return l && r ? root : (l ? l : r);\n}",
-      source: "LCA notes and dry runs · Class 19",
-    };
-  if (/window|subarray|substring/.test(s))
-    return {
-      text: "Use a sliding window when the answer is a contiguous part of the array. Grow the right end, and shrink the left end while the window breaks the rule. Each element enters and leaves once, so it is O(n).",
-      code: "int longest(string s) {\n  unordered_map<char,int> seen; int best = 0;\n  for (int l = 0, r = 0; r < s.size(); r++) {\n    if (seen.count(s[r])) l = max(l, seen[s[r]] + 1);\n    seen[s[r]] = r; best = max(best, r - l + 1);\n  }\n  return best;\n}",
-      source: "Sliding window · Class 02",
-    };
-  if (/percent|ratio|work|speed|interest/.test(s))
-    return { text: "For successive changes of a% and b%, the net change is a + b + ab/100. So +20% then −20% gives 20 − 20 − 4 = −4%, a 4% fall. Use the same trick for discounts and population growth.", source: "Shortcut formulas · Time & work" };
-  if (/cache|load balanc|database|scal/.test(s))
-    return { text: "Start from the read/write ratio. Read-heavy systems gain the most from a cache in front of the database. Use write-through when the cache must never be stale, and write-back when write speed matters more and you can accept a small risk of loss.", source: "Numbers every engineer should know" };
-  return {
-    text: `Here is how I would think about it for ${shortCourse(courseId)}: break the question into the input, the output and the rule that links them. Try a tiny example by hand first, then look for the pattern your tutor showed in class. If you share the exact problem, I can walk through it step by step.`,
-    source: "Your course notes",
-  };
-}
-
-function AiChat({ onEscalate }: { onEscalate: (q: string) => void }) {
-  const toast = useToast();
-  const [course, setCourse] = useState(ongoingCourses[0].id);
-  const [used, setUsed] = useStored("ai-used", 8);
-  const [msgs, setMsgs] = useState<Msg[]>([]);
-  const [draft, setDraft] = useState("");
-  const [image, setImage] = useState<string>();
-  const [streaming, setStreaming] = useState(false);
-  const end = useRef<HTMLDivElement>(null);
-  const seq = useRef(1);
-  const left = AI_DAILY_LIMIT - used;
-
-  useEffect(() => {
-    if (msgs.length) end.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
-  }, [msgs]);
-
-  const ask = (e?: FormEvent, preset?: string) => {
-    e?.preventDefault();
-    const q = (preset ?? draft).trim();
-    if (!q || streaming) return;
-    if (left <= 0) return toast({ tone: "error", text: "You have used today's questions. They reset at midnight." });
-    const a = answerFor(q, course);
-    const id = (seq.current += 2);
-    setMsgs((m) => [...m, { id, role: "me", text: q, image }, { id: id + 1, role: "ai", text: "", source: a.source, refused: a.refused }]);
-    setDraft("");
-    setImage(undefined);
-    setStreaming(true);
-    if (!a.refused) setUsed(used + 1);
-    // stream word by word
-    const words = a.text.split(" ");
-    let k = 0;
-    const t = setInterval(() => {
-      k += 2;
-      setMsgs((m) => m.map((x) => (x.id === id + 1 ? { ...x, text: words.slice(0, k).join(" ") } : x)));
-      if (k >= words.length) {
-        clearInterval(t);
-        setMsgs((m) => m.map((x) => (x.id === id + 1 ? { ...x, code: a.code } : x)));
-        setStreaming(false);
-      }
-    }, 45);
-  };
-
-  return (
-    <div className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1fr)_300px]">
-      <section className="flex min-h-[60dvh] flex-col overflow-hidden rounded-card border-[1.5px] border-white bg-white/75 backdrop-blur" aria-label="AI chat">
-        <div className="flex flex-wrap items-center gap-2 border-b border-line px-4 py-3">
-          <span className="grid h-9 w-9 place-items-center rounded-full bg-violet text-white">
-            <BrainIcon width={18} height={18} />
-          </span>
-          <p className="mr-auto font-extrabold">Doubt solver</p>
-          <label className="flex items-center gap-2 text-sm">
-            <span className="text-muted">Course</span>
-            <select value={course} onChange={(e) => setCourse(e.target.value)} className="min-h-10 rounded-pill border-[1.5px] border-line bg-white px-3 font-semibold outline-none focus:border-brand">
-              {ongoingCourses.map((c) => (
-                <option key={c.id} value={c.id}>
-                  {shortCourse(c.id)}
-                </option>
-              ))}
-            </select>
-          </label>
-        </div>
-
-        <div className="flex-1 space-y-4 overflow-y-auto p-4 sm:p-5" aria-live="polite">
-          {!msgs.length && (
-            <div className="grid h-full place-items-center py-8 text-center">
-              <div>
-                <motion.span animate={{ y: [0, -6, 0] }} transition={{ duration: 3, repeat: Infinity }} className="mx-auto grid h-16 w-16 place-items-center rounded-full bg-violet-soft text-violet-deep">
-                  <SparkIcon width={28} height={28} />
-                </motion.span>
-                <p className="mt-3 text-lg font-extrabold">Stuck on something, {student.name}?</p>
-                <p className="mx-auto mt-1 max-w-sm text-sm text-muted">Ask in plain words. Answers use your course notes, so they match what your tutor taught.</p>
-                <div className="mt-4 flex flex-wrap justify-center gap-2">
-                  {["Explain LCA in a binary tree", "When do I use a sliding window?", "Shortcut for successive percentage change"].map((s) => (
-                    <button key={s} onClick={() => ask(undefined, s)} className="min-h-11 rounded-pill border-[1.5px] border-line bg-white px-4 text-sm font-semibold hover:border-violet">
-                      {s}
-                    </button>
-                  ))}
-                </div>
-              </div>
-            </div>
-          )}
-          <AnimatePresence initial={false}>
-            {msgs.map((m) => (
-              <motion.div key={m.id} initial={{ opacity: 0, y: 12, scale: 0.98 }} animate={{ opacity: 1, y: 0, scale: 1 }} className={`flex ${m.role === "me" ? "justify-end" : "justify-start"}`}>
-                {m.role === "me" ? (
-                  <div className="max-w-[85%] rounded-[22px] rounded-br-md bg-ink px-4 py-3 text-white">
-                    {/* eslint-disable-next-line @next/next/no-img-element -- local blob preview */}
-                    {m.image && <img src={m.image} alt="Attached screenshot" className="mb-2 max-h-40 rounded-xl" />}
-                    <p className="text-[15px]">{m.text}</p>
-                  </div>
-                ) : (
-                  <AiBubble m={m} onVote={(v) => setMsgs((all) => all.map((x) => (x.id === m.id ? { ...x, vote: v } : x)))} onEscalate={() => onEscalate(msgs[msgs.indexOf(m) - 1]?.text ?? "")} />
-                )}
-              </motion.div>
-            ))}
-          </AnimatePresence>
-          {streaming && msgs.at(-1)?.text === "" && (
-            <span className="ml-2 inline-flex gap-1" aria-label="Thinking">
-              {[0, 1, 2].map((i) => (
-                <motion.span key={i} className="h-2 w-2 rounded-full bg-violet" animate={{ y: [0, -5, 0] }} transition={{ duration: 0.6, repeat: Infinity, delay: i * 0.12 }} />
-              ))}
-            </span>
-          )}
-          <div ref={end} />
-        </div>
-
-        <form onSubmit={ask} className="border-t border-line p-3">
-          {image && (
-            <div className="mb-2 inline-flex items-center gap-2 rounded-2xl bg-white p-1.5 pr-2">
-              {/* eslint-disable-next-line @next/next/no-img-element -- local blob preview */}
-              <img src={image} alt="Screenshot to send" className="h-12 w-12 rounded-xl object-cover" />
-              <button type="button" onClick={() => setImage(undefined)} aria-label="Remove screenshot" className="grid h-8 w-8 place-items-center rounded-full hover:bg-ink/5">
-                <CloseIcon width={14} height={14} />
-              </button>
-            </div>
-          )}
-          <div className="flex items-end gap-2">
-            <label className="grid h-12 w-12 shrink-0 cursor-pointer place-items-center rounded-full bg-ink/5 hover:bg-ink/10" title="Attach a screenshot">
-              <UploadIcon width={18} height={18} />
-              <span className="sr-only">Attach a screenshot</span>
-              <input
-                type="file"
-                accept="image/png,image/jpeg,image/webp"
-                className="sr-only"
-                onChange={(e) => {
-                  const f = e.target.files?.[0];
-                  if (!f) return;
-                  if (f.size > 5 * 1024 * 1024) return toast({ tone: "error", text: "Screenshots up to 5 MB, please" });
-                  setImage(URL.createObjectURL(f));
-                  e.target.value = "";
-                }}
-              />
-            </label>
-            <label className="min-w-0 flex-1">
-              <span className="sr-only">Your question</span>
-              <textarea
-                value={draft}
-                onChange={(e) => setDraft(e.target.value)}
-                onKeyDown={(e) => {
-                  if (e.key === "Enter" && !e.shiftKey) ask(e as unknown as FormEvent);
-                }}
-                rows={1}
-                maxLength={1500}
-                placeholder={left > 0 ? "Ask a doubt…" : "Daily limit reached"}
-                disabled={left <= 0}
-                className="max-h-40 min-h-12 w-full resize-none rounded-[24px] border-[1.5px] border-line bg-white px-4 py-3 text-[15px] outline-none focus:border-violet focus:shadow-[0_0_0_4px_var(--color-violet-soft)]"
-              />
-            </label>
-            <Button type="submit" variant="dark" disabled={!draft.trim() || streaming || left <= 0} aria-label="Send" className="!h-12 !min-h-12 !w-12 !px-0">
-              <ArrowRight width={18} height={18} />
-            </Button>
-          </div>
-          <p className="mt-2 px-1 text-[11px] text-muted">AI can make mistakes. Check important steps with your tutor.</p>
-        </form>
-      </section>
-
-      <aside className="space-y-4">
-        <Panel>
-          <p className="text-sm font-bold text-muted">Today&apos;s questions</p>
-          <p className="mt-1 text-3xl font-extrabold tabular-nums">
-            {left} <span className="text-base font-bold text-muted">of {AI_DAILY_LIMIT} left</span>
-          </p>
-          <div className="mt-3 flex gap-1" aria-hidden>
-            {Array.from({ length: AI_DAILY_LIMIT }, (_, i) => (
-              <motion.span key={i} className={`h-2 flex-1 rounded-pill ${i < left ? "bg-violet" : "bg-ink/10"}`} initial={{ scaleY: 0 }} animate={{ scaleY: 1 }} transition={{ delay: i * 0.02 }} />
-            ))}
-          </div>
-          <p className="mt-3 text-xs text-muted">Resets at midnight. Off-topic questions do not count.</p>
-        </Panel>
-        <Panel>
-          <p className="font-extrabold">Need a human?</p>
-          <p className="mt-1 text-sm text-muted">Send any doubt to your tutor. They usually reply within a day.</p>
-          <Button variant="ghost" className="mt-3 w-full" onClick={() => onEscalate(msgs.filter((m) => m.role === "me").at(-1)?.text ?? "")}>
-            Ask the tutor
-          </Button>
-        </Panel>
-      </aside>
-    </div>
-  );
-}
-
-function AiBubble({ m, onVote, onEscalate }: { m: Msg; onVote: (v: "up" | "down") => void; onEscalate: () => void }) {
-  const toast = useToast();
-  return (
-    <div className="max-w-[92%] sm:max-w-[85%]">
-      <div className={`rounded-[22px] rounded-bl-md px-4 py-3 ${m.refused ? "bg-butter/50" : "bg-white"}`}>
-        <p className="whitespace-pre-wrap text-[15px] leading-relaxed">{m.text}</p>
-        {m.code && (
-          <motion.div initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} className="relative mt-3 overflow-hidden rounded-2xl bg-ink">
-            <button
-              onClick={() => {
-                void navigator.clipboard?.writeText(m.code!);
-                toast({ tone: "success", text: "Code copied" });
-              }}
-              className="absolute right-2 top-2 min-h-9 rounded-pill bg-white/10 px-3 text-xs font-bold text-white hover:bg-white/20"
-            >
-              Copy
-            </button>
-            <pre className="overflow-x-auto p-4 pr-16 text-[13px] leading-relaxed text-white/90">
-              <code>{m.code}</code>
-            </pre>
-          </motion.div>
-        )}
-      </div>
-      {m.text && !m.refused && (
-        <div className="mt-1.5 flex flex-wrap items-center gap-1 pl-1 text-xs">
-          {m.source && <Chip tone="violet">From: {m.source}</Chip>}
-          <button onClick={() => onVote("up")} aria-pressed={m.vote === "up"} aria-label="Helpful" className={`grid h-9 w-9 place-items-center rounded-full ${m.vote === "up" ? "bg-mint" : "hover:bg-white"}`}>
-            👍
-          </button>
-          <button onClick={() => onVote("down")} aria-pressed={m.vote === "down"} aria-label="Not helpful" className={`grid h-9 w-9 place-items-center rounded-full ${m.vote === "down" ? "bg-blush" : "hover:bg-white"}`}>
-            👎
-          </button>
-          <button onClick={onEscalate} className="min-h-9 rounded-pill px-3 font-bold text-brand-deep hover:bg-brand-soft">
-            Escalate to tutor
-          </button>
-        </div>
-      )}
-    </div>
+    </motion.div>
   );
 }
 
@@ -346,7 +76,8 @@ function TutorDoubts({ prefill }: { prefill: string }) {
             <AnimatePresence initial={false}>
               {list.map((t) => (
                 <motion.li key={t.id} layout initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}>
-                  <button onClick={() => setOpenId(openId === t.id ? null : t.id)} aria-expanded={openId === t.id} className="w-full rounded-card border-[1.5px] border-white bg-white/80 p-4 text-left backdrop-blur transition-shadow hover:shadow-soft sm:p-5">
+                  <button onClick={() => setOpenId(openId === t.id ? null : t.id)} aria-expanded={openId === t.id} className="wob relative w-full rounded-card p-4 text-left sm:p-5">
+                    <Glass most={32} />
                     <div className="flex flex-wrap items-center gap-2">
                       <Chip tone={STATUS_TONE[t.status]}>{t.status[0].toUpperCase() + t.status.slice(1)}</Chip>
                       <CourseTag id={t.courseId} tone={courseTone(t.courseId)} />
@@ -393,7 +124,7 @@ function TutorDoubts({ prefill }: { prefill: string }) {
                             </form>
                           )}
                           {t.status === "answered" && (
-                            <button onClick={() => setResolved([...resolved, t.id])} className="mt-3 inline-flex min-h-11 items-center gap-2 rounded-pill bg-mint px-4 text-sm font-bold">
+                            <button onClick={() => setResolved([...resolved, t.id])} className="mt-3 inline-flex min-h-11 items-center gap-2 rounded-pill bg-mint px-4 text-sm font-bold"><Liquid />
                               <CheckIcon width={15} height={15} strokeWidth={3} /> Mark resolved
                             </button>
                           )}

@@ -126,12 +126,12 @@ export function NotificationPrefs({ types = TYPES, store = "notif-prefs" }: { ty
                 <span className="block font-bold">{t.label}</span>
                 <span className="block text-sm text-muted">{t.hint}</span>
               </span>
-              <span className="flex gap-4 sm:contents">
+              <span className="flex justify-between gap-2 sm:contents">
                 {CHANNELS.map((c) => {
                   const key = `${t.id}:${c}`;
                   const locked = t.lock === c;
                   return (
-                    <span key={c} className="flex items-center gap-2 sm:justify-center">
+                    <span key={c} className="flex flex-col items-center gap-1 sm:flex-row sm:justify-center">
                       <span className="text-xs font-semibold text-muted sm:hidden">{c}</span>
                       {locked ? (
                         <span className="grid h-8 w-14 place-items-center rounded-pill bg-ink/10 text-muted" title="Always on" aria-label={`${t.label} by ${c}: always on`}>

@@ -1,5 +1,7 @@
 /* Soft, playful SVG illustrations. Colors come from tokens via CSS vars. */
 
+import { Art } from "./art";
+
 type IllProps = { className?: string };
 
 export function Sparkle({ className, delay = 0 }: IllProps & { delay?: number }) {
@@ -48,88 +50,11 @@ export function Star({ className, delay = 0 }: IllProps & { delay?: number }) {
   );
 }
 
-export function Trophy({ className }: IllProps) {
-  return (
-    <svg viewBox="0 0 220 260" className={className} aria-hidden>
-      <defs>
-        <linearGradient id="cup" x1="0" x2="1">
-          <stop offset="0" stopColor="var(--color-butter)" />
-          <stop offset="1" stopColor="var(--color-warning)" />
-        </linearGradient>
-        <linearGradient id="base" x1="0" x2="1">
-          <stop offset="0" stopColor="var(--color-brand)" />
-          <stop offset="1" stopColor="var(--color-brand-deep)" />
-        </linearGradient>
-      </defs>
-      <g stroke="var(--color-ink)" strokeWidth="3" strokeLinejoin="round">
-        {/* handles */}
-        <path d="M40 70c-30 0-34 50 6 62" fill="none" strokeWidth="10" stroke="var(--color-violet-deep)" />
-        <path d="M180 70c30 0 34 50-6 62" fill="none" strokeWidth="10" stroke="var(--color-violet-deep)" />
-        {/* cup */}
-        <path d="M36 52h148c0 70-26 112-74 112S36 122 36 52z" fill="url(#cup)" />
-        <ellipse cx="110" cy="52" rx="74" ry="20" fill="var(--color-blush)" />
-        <ellipse cx="110" cy="56" rx="58" ry="12" fill="var(--color-violet)" opacity=".55" stroke="none" />
-        {/* shine */}
-        <path d="M58 80c4 30 16 52 32 64" fill="none" stroke="var(--color-app)" strokeWidth="7" strokeLinecap="round" opacity=".8" />
-        {/* star */}
-        <path
-          d="M118 86l7 15 16 2-12 11 3 16-14-8-14 8 3-16-12-11 16-2z"
-          fill="var(--color-blush)"
-        />
-        {/* stem + base */}
-        <rect x="98" y="162" width="24" height="28" rx="8" fill="url(#base)" />
-        <circle cx="110" cy="190" r="14" fill="var(--color-brand)" />
-        <path d="M62 236c0-26 20-38 48-38s48 12 48 38z" fill="url(#base)" />
-        <ellipse cx="110" cy="236" rx="48" ry="10" fill="var(--color-brand-deep)" />
-      </g>
-    </svg>
-  );
-}
-
-export function GradCap({ className }: IllProps) {
-  return (
-    <svg viewBox="0 0 260 200" className={className} aria-hidden>
-      <g stroke="var(--color-ink)" strokeWidth="3" strokeLinejoin="round">
-        <path d="M70 92v46c0 18 28 32 62 32s62-14 62-32V92" fill="var(--color-violet-deep)" />
-        <path d="M70 138c0 18 28 32 62 32s62-14 62-32" fill="none" />
-        <path d="M14 78 132 26l118 52-118 50z" fill="var(--color-violet)" />
-        <path d="M44 74l88-38" stroke="var(--color-violet-soft)" strokeWidth="6" strokeLinecap="round" opacity=".8" />
-        <path d="M132 78l70 22v54" fill="none" strokeWidth="4" stroke="var(--color-ink)" />
-        <circle cx="202" cy="160" r="9" fill="var(--color-blush)" />
-        <path d="M196 168l-6 22h24l-6-22z" fill="var(--color-butter)" />
-        <ellipse cx="132" cy="78" rx="12" ry="6" fill="var(--color-ink)" />
-      </g>
-    </svg>
-  );
-}
-
-export function Rocket({ className }: IllProps) {
-  return (
-    <svg viewBox="0 0 200 200" className={className} aria-hidden>
-      <g stroke="var(--color-ink)" strokeWidth="3" strokeLinejoin="round">
-        <path d="M70 150c-14 6-22 20-24 36 16-2 30-10 36-24z" fill="var(--color-brand)" />
-        <path d="M60 128 40 126l24-34 26 4z" fill="var(--color-violet)" />
-        <path d="M72 140l2 20 34-24-4-26z" fill="var(--color-violet)" />
-        <path d="M70 136c20-60 60-104 112-118-14 52-58 92-118 112z" fill="var(--color-app)" />
-        <circle cx="132" cy="70" r="16" fill="var(--color-sky)" />
-        <path d="M162 22c6 4 12 10 16 16" stroke="var(--color-brand)" strokeWidth="8" strokeLinecap="round" />
-      </g>
-    </svg>
-  );
-}
-
-/* Decorative background: soft drifting aurora + fine grain, fixed behind content. */
-export function Backdrop() {
-  return (
-    <div aria-hidden className="pointer-events-none fixed inset-0 -z-10 overflow-hidden">
-      {/* aurora */}
-      <span className="aurora-blob -left-[10vw] -top-[10vh] h-[55vmax] w-[55vmax] bg-brand/60" />
-      <span className="aurora-blob right-[-15vw] top-[20vh] h-[45vmax] w-[45vmax] bg-violet/45" style={{ animationDelay: "-7s" }} />
-      <span className="aurora-blob bottom-[-20vh] left-[20vw] h-[40vmax] w-[40vmax] bg-blush/40" style={{ animationDelay: "-14s" }} />
-      <span className="grain" />
-    </div>
-  );
-}
+/* The landing's drawings, under the names these pages know. `on="dark"` is for the charcoal cards. */
+type DrawnProps = IllProps & { on?: "page" | "dark" };
+export const Trophy = (p: DrawnProps) => <Art name="trophy" {...p} />;
+export const GradCap = (p: DrawnProps) => <Art name="cap" {...p} />;
+export const Rocket = (p: DrawnProps) => <Art name="rocket" {...p} />;
 
 /* ───────── system screens (SH-01 to SH-04, SH-08) ───────── */
 

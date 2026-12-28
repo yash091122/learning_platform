@@ -6,8 +6,12 @@ const PAINT = {
   page: { R: ['#ff9490', '#ee3b3e'], K: ['#54212b', '#1c070b'], P: ['#ffffff', '#ffe0de'], r: '#fb5a59', p: '#ffffff', d: '#ffe4e1' },
   /** On a card that has turned red, what was red is white. */
   red: { R: ['#ffffff', '#ffd3d0'], K: ['#54212b', '#1c070b'], P: ['#ef4a4b', '#cf3031'], r: '#ffffff', p: '#dd3c3d', d: '#ffe4e1' },
+  /** On the pages' charcoal cards, where the ink would not show. */
+  dark: { R: ['#ff9490', '#ee3b3e'], K: ['#fffaf8', '#dfd1cd'], P: ['#ffffff', '#ffe0de'], r: '#fb5a59', p: '#ffffff', d: '#a8605f' },
 };
 export type On = keyof typeof PAINT;
+/** The two the landing draws. */
+export type Printed = Exclude<On, 'dark'>;
 type Fill = 'R' | 'K' | 'P';
 
 /** A shape with the light on its upper left rim. */

@@ -1,5 +1,6 @@
 "use client";
 
+import { Liquid } from "../liquid-glass";
 import Link from "next/link";
 import { AnimatePresence, motion } from "motion/react";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -73,10 +74,8 @@ export function NotificationBell() {
         aria-label={`Notifications, ${unread} unread`}
         aria-expanded={open}
         onClick={() => setOpen((o) => !o)}
-        whileHover={{ scale: 1.08 }}
-        whileTap={{ scale: 0.9 }}
         className="group relative grid h-12 w-12 shrink-0 place-items-center rounded-full border-[1.5px] border-line bg-white/70 shadow-soft backdrop-blur sm:h-14 sm:w-14"
-      >
+      ><Liquid clear />
         <motion.span whileHover={{ rotate: [0, -18, 14, -8, 4, 0] }} transition={{ duration: 0.6 }}>
           <BellIcon />
         </motion.span>
@@ -115,7 +114,7 @@ export function NotificationBell() {
                 </li>
               ))}
             </ul>
-            <Link href="/dashboard/notifications" onClick={() => setOpen(false)} className="mt-2 flex min-h-11 items-center justify-center rounded-pill bg-ink text-sm font-bold text-white">
+            <Link href="/dashboard/notifications" onClick={() => setOpen(false)} className="mt-2 flex min-h-11 items-center justify-center rounded-pill bg-ink text-sm font-bold text-white"><Liquid />
               See all notifications
             </Link>
           </motion.div>
@@ -146,10 +145,8 @@ export function AppSearch() {
       <motion.button
         aria-label="Search"
         onClick={() => setOpen(true)}
-        whileHover={{ scale: 1.08 }}
-        whileTap={{ scale: 0.9 }}
         className="grid h-12 w-12 shrink-0 place-items-center rounded-full border-[1.5px] border-line bg-white/70 shadow-soft backdrop-blur sm:h-14 sm:w-14"
-      >
+      ><Liquid clear />
         <SearchIcon />
       </motion.button>
       <Dialog open={open} onClose={() => setOpen(false)} title="Search">

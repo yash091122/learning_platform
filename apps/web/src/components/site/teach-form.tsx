@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "motion/react";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { CATEGORIES } from "@/lib/catalog";
 import { fieldErrors, RESUME_MAX, RESUME_TYPES, teachSchema } from "@/lib/validation";
 import { FileIcon, UploadIcon } from "../icons";
@@ -19,6 +19,11 @@ export function TeachForm() {
   const [file, setFile] = useState<File | null>(null);
   const [drag, setDrag] = useState(false);
   const [busy, setBusy] = useState(false);
+
+  // only where the form is beside the headline: on a phone it would scroll past it
+  useEffect(() => {
+    if (matchMedia("(min-width: 64rem)").matches) formRef.current?.querySelector<HTMLElement>("[name=name]")?.focus({ preventScroll: true });
+  }, []);
 
   const pickFile = (f: File | undefined) => {
     if (!f) return;
@@ -59,9 +64,9 @@ export function TeachForm() {
   };
 
   return (
-    <form ref={formRef} noValidate onSubmit={submit} className="space-y-5 rounded-[32px] border-[1.5px] border-white bg-white/85 p-5 shadow-[0_30px_60px_-40px_rgb(43_45_51/0.6)] backdrop-blur sm:p-8">
+    <form ref={formRef} noValidate onSubmit={submit} className="frost space-y-5 rounded-[32px] p-5 sm:p-8">
       <div className="grid gap-5 sm:grid-cols-2">
-        <Field label="Full name" name="name" autoComplete="name" autoFocus error={errors.name} />
+        <Field label="Full name" name="name" autoComplete="name" error={errors.name} />
         <Field label="Email" name="email" type="email" autoComplete="email" error={errors.email} />
         <Field label="Phone" name="phone" type="tel" inputMode="numeric" autoComplete="tel-national" prefix="+91" maxLength={10} error={errors.phone} />
         <Field label="Current role and company" name="role" placeholder="SDE-2 at a fintech" hint="A description is fine. No need to name your employer." error={errors.role} />

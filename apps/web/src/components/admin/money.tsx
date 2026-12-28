@@ -32,6 +32,7 @@ import { Button, Checkbox, Dialog, EmptyState, Field, SelectField, TextArea, use
 import { Bar, Chip, PageHead, Panel, PillTabs, SearchBox } from "../student/kit";
 import { Segmented, Toggle } from "../ui";
 import { ago, Confirm, csv, DataTable, Guard, StatusChip, Toolbar, useAudit, usePatches } from "./kit";
+import { Glass } from "../glass";
 
 /* ═════════ AD-10 Payments ═════════ */
 type Order = AOrder & { resynced?: boolean };
@@ -263,7 +264,8 @@ export function AdminRefunds() {
               const rule = refundRule(r);
               const s = state(r);
               return (
-                <motion.li key={r.id} layout initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, x: 30 }} className="rounded-card border-[1.5px] border-white bg-white/85 p-5">
+                <motion.li key={r.id} layout initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, x: 30 }} className="wob relative rounded-card p-5">
+                  <Glass most={32} />
                   <div className="flex flex-wrap items-start justify-between gap-2">
                     <div className="min-w-0">
                       <p className="font-extrabold">{student(o)}</p>

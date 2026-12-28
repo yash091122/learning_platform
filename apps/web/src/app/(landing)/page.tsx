@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import { JellyLanding } from "@/components/jelly-landing/client";
+import { DayLanding } from "@/components/jelly-landing/client";
+import { Splash } from "@/components/jelly-landing/components/Splash";
 import { JsonLd } from "@/components/site/json-ld";
 import { activeCourses } from "@/lib/catalog";
 import { BRAND, CONTACT } from "@/lib/site";
@@ -45,7 +46,8 @@ export default function HomePage() {
           })),
         }}
       />
-      <JellyLanding />
+      <Splash />
+      <DayLanding />
     </>
   );
 }

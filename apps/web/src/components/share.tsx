@@ -3,6 +3,7 @@
 /* SH-06 Share sheet: preview card, copy link, WhatsApp, LinkedIn, X (and the phone's own share menu where there is one).
    A dialog on desktop, a bottom sheet on mobile. */
 
+import { Liquid } from "./liquid-glass";
 import { AnimatePresence, motion } from "motion/react";
 import { useState, type ComponentType, type SVGProps } from "react";
 import { BRAND } from "@/lib/site";
@@ -25,7 +26,7 @@ export type ShareCard = {
 };
 const TONE = {
   peach: "bg-brand text-ink",
-  violet: "bg-violet text-white",
+  violet: "bg-violet-deep text-white",
   dark: "bg-ink text-white",
 };
 const enc = encodeURIComponent;
@@ -195,9 +196,9 @@ export function ShareSheet({
         <button
           data-autofocus
           onClick={copy}
-          className={`relative inline-flex min-h-11 shrink-0 items-center gap-1.5 overflow-hidden rounded-pill px-5 text-sm font-bold transition-colors ${copied ? "bg-mint text-ink" : "bg-ink text-white"}`}
+          className={`relative inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-pill px-5 text-sm font-bold transition-colors ${copied ? "bg-mint text-ink" : "bg-ink text-white"}`}
           aria-live="polite"
-        >
+        ><Liquid />
           <AnimatePresence mode="wait" initial={false}>
             <motion.span
               key={String(copied)}

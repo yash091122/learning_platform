@@ -1,5 +1,6 @@
 "use client";
 
+import { Liquid } from "../liquid-glass";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { AnimatePresence, motion } from "motion/react";
@@ -10,6 +11,7 @@ import { CalendarIcon, CheckIcon, FileIcon, WhatsAppIcon } from "../icons";
 import { Button, ButtonLink, EmptyState } from "../kit";
 import { burstConfetti, RollingDigits } from "../motion";
 import { DrawnMark, mmss, StatusMark, useNow } from "./shared";
+import { Glass } from "../glass";
 
 /* Read ?order= and load it from the (mock) API once on the client */
 function useOrder() {
@@ -109,28 +111,31 @@ export function PaymentStatus() {
         {slow ? "Your bank is taking longer than usual. You do not need to pay again; we will email you as soon as it confirms." : "This usually takes a few seconds. Please keep this page open and do not pay again."}
       </p>
 
-      <ol className="mt-8 space-y-2 rounded-card border-[1.5px] border-white bg-white/75 p-4 text-left backdrop-blur">
-        {steps.map((s, i) => (
-          <motion.li
-            key={s.label}
-            initial={{ opacity: 0, x: -12 }}
-            animate={{ opacity: 1, x: 0 }}
-            transition={{ delay: 0.2 + i * 0.12 }}
-            className="flex items-center gap-3 rounded-2xl px-2 py-2"
-          >
-            <span className={`grid h-8 w-8 shrink-0 place-items-center rounded-full ${s.done ? "bg-mint" : s.active ? "bg-brand-soft" : "bg-ink/5"}`}>
-              {s.done ? (
-                <CheckIcon width={15} height={15} strokeWidth={3} />
-              ) : s.active ? (
-                <span className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-brand-deep border-r-transparent" />
-              ) : (
-                <span className="h-2 w-2 rounded-full bg-ink/25" />
-              )}
-            </span>
-            <span className={`font-semibold ${s.done || s.active ? "" : "text-muted"}`}>{s.label}</span>
-          </motion.li>
-        ))}
-      </ol>
+      <div className="wob relative mt-8">
+        <Glass most={32} />
+        <ol className="space-y-2 rounded-card p-4 text-left">
+          {steps.map((s, i) => (
+            <motion.li
+              key={s.label}
+              initial={{ opacity: 0, x: -12 }}
+              animate={{ opacity: 1, x: 0 }}
+              transition={{ delay: 0.2 + i * 0.12 }}
+              className="flex items-center gap-3 rounded-2xl px-2 py-2"
+            >
+              <span className={`grid h-8 w-8 shrink-0 place-items-center rounded-full ${s.done ? "bg-mint" : s.active ? "bg-brand-soft" : "bg-ink/5"}`}>
+                {s.done ? (
+                  <CheckIcon width={15} height={15} strokeWidth={3} />
+                ) : s.active ? (
+                  <span className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-brand-deep border-r-transparent" />
+                ) : (
+                  <span className="h-2 w-2 rounded-full bg-ink/25" />
+                )}
+              </span>
+              <span className={`font-semibold ${s.done || s.active ? "" : "text-muted"}`}>{s.label}</span>
+            </motion.li>
+          ))}
+        </ol>
+      </div>
 
       <AnimatePresence>
         {slow && (
@@ -230,9 +235,10 @@ export function PaymentSuccess() {
           initial={{ opacity: 0, y: 24 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ type: "spring", stiffness: 140, damping: 20, delay: 0.7 }}
-          className="rounded-card border-[1.5px] border-white bg-white/80 p-5 backdrop-blur sm:p-6 md:col-span-2"
+          className="wob relative rounded-card p-5 sm:p-6 md:col-span-2"
           aria-label="Order summary"
         >
+          <Glass most={32} />
           <p className="text-xs font-bold uppercase tracking-wider text-muted">Order summary</p>
           <p className="mt-2 font-extrabold leading-snug">{course.title}</p>
           <p className="text-sm text-muted">with {tutor?.name}</p>
@@ -265,8 +271,8 @@ export function PaymentSuccess() {
           href={CONTACT.whatsapp}
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex min-h-12 items-center rounded-pill bg-ink px-6 font-bold text-white transition-transform hover:-translate-y-0.5"
-        >
+          className="inline-flex min-h-12 items-center rounded-pill bg-ink px-6 font-bold text-white"
+        ><Liquid />
           Join the group
         </a>
       </motion.div>
@@ -318,15 +324,15 @@ function invoiceHtml(order: Order) {
   const row = (k: string, v: string) => `<tr><td>${k}</td><td style="text-align:right">${v}</td></tr>`;
   const esc = (s: string) => s.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
   return `<!doctype html><meta charset="utf-8"><title>Invoice ${order.id}</title>
-<body style="font-family:system-ui,sans-serif;max-width:640px;margin:40px auto;color:#2b2d33">
+<body style="font-family:system-ui,sans-serif;max-width:640px;margin:40px auto;color:#1a0509">
 ${LOGO_SVG}<h1 style="margin:8px 0 0">${esc(BRAND)}</h1><p>Tax invoice · ${order.id}<br>${new Date(order.paidAt ?? Date.now()).toLocaleString("en-IN")}</p>
 <p><b>Billed to</b><br>${esc(order.payer?.name ?? "")}<br>${esc(order.payer?.email ?? "")}<br>+91 ${esc(order.payer?.phone ?? "")}</p>
 <p><b>${esc(item.course.title)}</b><br>${dayPattern(item.batch.days)} · ${istTime(item.batch.time)} IST · starts ${shortDate(item.batch.start)}</p>
 <table style="width:100%;border-collapse:collapse" cellpadding="6">
 ${row("Course fee", rupees(q.fee))}${q.discount ? row(`Coupon ${order.coupon}`, "−" + rupees(q.discount)) : ""}
 ${row("Taxable value", rupees(q.taxable))}${row("GST (18%)", rupees(q.gst))}
-<tr style="border-top:2px solid #2b2d33;font-weight:700"><td>Total paid</td><td style="text-align:right">${rupees(q.total)}</td></tr></table>
-<p style="color:#6f7482;font-size:12px">Paid by ${esc(order.method ?? "")}. ${esc(CONTACT.address)}</p></body>`;
+<tr style="border-top:2px solid #1a0509;font-weight:700"><td>Total paid</td><td style="text-align:right">${rupees(q.total)}</td></tr></table>
+<p style="color:#6b474c;font-size:12px">Paid by ${esc(order.method ?? "")}. ${esc(CONTACT.address)}</p></body>`;
 }
 
 /* ═════════ C-04 Failed ═════════ */
@@ -390,7 +396,8 @@ export function PaymentFailed() {
         </Button>
       </div>
 
-      <div className="mt-8 rounded-card border-[1.5px] border-white bg-white/75 p-5 text-left backdrop-blur">
+      <div className="wob relative mt-8 rounded-card p-5 text-left">
+        <Glass most={32} />
         <p className="font-hand text-2xl leading-none text-brand-deep">quick tip</p>
         <p className="mt-2 text-sm text-ink/80">
           Try a different method. UPI usually goes through first time. For cards, check that online payments are switched on in your bank app.

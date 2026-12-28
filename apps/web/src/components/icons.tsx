@@ -158,6 +158,11 @@ export const DotsIcon = (p: P) => (
     <circle cx="19" cy="12" r="2" />
   </svg>
 );
+export const MinusIcon = (p: P) => (
+  <svg {...base(p)}>
+    <path d="M5 12h14" />
+  </svg>
+);
 export const ChevronDown = (p: P) => (
   <svg {...base(p)}>
     <path d="M6 9l6 6 6-6" />
@@ -275,6 +280,16 @@ export const WifiOffIcon = (p: P) => (
 export const ChevronRight = (p: P) => (
   <svg {...base(p)}>
     <path d="M9 5l7 7-7 7" />
+  </svg>
+);
+export const VoiceIcon = (p: P) => (
+  <svg {...base(p)}>
+    <path d="M3 10.5v3M7.5 7.5v9M12 4v16M16.5 7.5v9M21 10.5v3" />
+  </svg>
+);
+export const ThumbIcon = (p: P) => (
+  <svg {...base(p)}>
+    <path d="M7 10v11M7 10l4.2-7.2a2.4 2.4 0 0 1 3 3L13.4 9H19a2 2 0 0 1 2 2.4l-1.5 7.9A2 2 0 0 1 17.5 21H4a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1h3" />
   </svg>
 );
 export const PlusIcon = (p: P) => (

@@ -1,5 +1,6 @@
 // The courses on show on /landing-new-5: the first of each kind that still has seats, and the icon that goes with it.
 import { activeCourses, type Category } from '@/lib/catalog';
+import { HUES } from '@/lib/course-hue';
 import { CORE } from '../jelly/engine';
 import { PARADE } from './roles';
 
@@ -7,7 +8,7 @@ const KINDS: [Category, string][] = [['DSA', 'DSA'], ['Aptitude', 'Aptitude'], [
 
 export const SHELF = KINDS.flatMap(([category, word]) => {
   const role = PARADE.find((r) => r.word === word)!;
-  for (const course of activeCourses) { const batch = course.batches.find((b) => b.seatsLeft > 0); if (course.category === category && batch) return [{ course, batch, role }]; }
+  for (const course of activeCourses) { const batch = course.batches.find((b) => b.seatsLeft > 0); if (course.category === category && batch) return [{ course, batch, role, hue: HUES[category] }]; }
   return [];
 });
 /** Where the batches for one of PARADE are: its own kind of course, or all of them when there is no such kind. */

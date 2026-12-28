@@ -2,6 +2,7 @@
 
 /* T-13 Doubts queue: filter by batch and status, reply with text and an image, resolve, save as FAQ. */
 
+import { Liquid } from "../liquid-glass";
 import { AnimatePresence, motion } from "motion/react";
 import { useState, type ChangeEvent } from "react";
 import { getTBatch, getTStudent, REPLY_TARGET_HOURS, type TDoubt } from "@/lib/tutor";
@@ -11,6 +12,7 @@ import { Button, Dialog, EmptyState, Field, SelectField, TextArea, useToast } fr
 import { Avatar } from "../ui";
 import { Chip, PageHead, Panel, PillTabs } from "../student/kit";
 import { useDoubts } from "./kit";
+import { Glass } from "../glass";
 
 type Faq = { id: string; batchId: string; q: string; a: string };
 const TABS = ["Unanswered", "Answered", "Resolved", "All"] as const;
@@ -112,7 +114,8 @@ function DoubtRow({ d, active, onOpen }: { d: TDoubt; active: boolean; onOpen: (
   const st = getTStudent(d.studentId);
   const late = d.status === "unanswered" && d.hoursAgo >= REPLY_TARGET_HOURS;
   return (
-    <button onClick={onOpen} aria-current={active} className={`flex w-full items-start gap-3 rounded-[24px] border-[1.5px] p-4 text-left transition-colors ${active ? "border-ink bg-white" : "border-white bg-white/80 hover:bg-white"}`}>
+    <button onClick={onOpen} aria-current={active} className={`wob relative flex w-full items-start gap-3 rounded-[24px] p-4 text-left ${active ? "[--rim:var(--color-ink)]" : ""}`}>
+      <Glass most={24} />
       <Avatar seed={st?.seed ?? 0} size={40} ring={false} />
       <span className="min-w-0 flex-1">
         <span className="flex flex-wrap items-center gap-1.5 text-xs text-muted">
@@ -198,7 +201,7 @@ function Thread({ d, onBack, onSave, onFaq, hasFaq }: { d: TDoubt; onBack: () =>
             </div>
           )}
           <div className="flex flex-wrap gap-2">
-            <label className="inline-flex min-h-12 cursor-pointer items-center gap-2 rounded-pill bg-white px-4 text-sm font-bold focus-within:ring-4 focus-within:ring-brand-soft">
+            <label className="inline-flex min-h-12 cursor-pointer items-center gap-2 rounded-pill bg-white px-4 text-sm font-bold focus-within:ring-4 focus-within:ring-brand-soft"><Liquid clear />
               <FileIcon width={15} height={15} /> Add image
               <input type="file" accept="image/*" className="sr-only" onChange={pick} />
             </label>

@@ -139,7 +139,7 @@ export function FooterScene() {
               width={368}
               height={222}
               sizes="15vw"
-              className="h-auto w-full object-contain drop-shadow-[0_12px_18px_rgb(43_45_51/0.22)]"
+              className="h-auto w-full object-contain drop-shadow-[0_12px_18px_rgb(60_44_42/0.22)]"
             />
           </ParallaxItem>
 
@@ -160,7 +160,7 @@ export function FooterScene() {
               width={140}
               height={148}
               sizes="6vw"
-              className="h-auto w-full object-contain drop-shadow-[0_10px_14px_rgb(43_45_51/0.2)]"
+              className="h-auto w-full object-contain drop-shadow-[0_10px_14px_rgb(60_44_42/0.2)]"
             />
           </ParallaxItem>
 
@@ -191,7 +191,7 @@ export function FooterScene() {
                     width={1120}
                     height={662}
                     sizes="(max-width: 640px) 86vw, (max-width: 1024px) 56vw, 44vw"
-                    className="pointer-events-none block h-full w-full object-contain drop-shadow-[0_18px_26px_rgb(43_45_51/0.24)]"
+                    className="pointer-events-none block h-full w-full object-contain drop-shadow-[0_18px_26px_rgb(60_44_42/0.24)]"
                   />
                 </div>
               </ParallaxItem>
